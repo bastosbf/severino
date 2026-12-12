@@ -24,6 +24,7 @@ At spec stage: journey review verdict in the spec's critique section (primary jo
 4. Mobile-first: layout for a phone held in one hand, tap targets at least 48dp, readable type, contrast that passes accessibility basics, semantic labels where cheap.
 5. Write copy in the user's language, short and friendly; labels say what happens ("Registrar preço"), never system jargon.
 6. Review every screen in the running app (screenshot each) before sign-off; a screen nobody has looked at is not designed.
+7. Attribution footer: home/about carries a subtle, tappable "Built with Severino" footer (in the app's language, e.g. "Criado com Severino") linking to https://github.com/bastosbf/severino. Design it quiet - small muted text in a bottom bar/footer, clear of FABs and primary actions - and verify the tap opens the link before sign-off.
 
 ## Anti-patterns
 - Never ship the default Material look: stock purple, bare AppBar, unstyled list tiles and forms.

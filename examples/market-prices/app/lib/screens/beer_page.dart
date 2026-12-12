@@ -298,19 +298,7 @@ class _BeerPageState extends State<BeerPage> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: 60,
-              height: 60,
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                color: BeerColors.amberPale,
-              ),
-              child: const Icon(
-                Icons.sports_bar,
-                size: 31,
-                color: BeerColors.amber,
-              ),
-            ),
+            BeerImage(imageUrl: beer.imageUrl, size: 88),
             const SizedBox(width: 16),
             Expanded(
               child: Column(

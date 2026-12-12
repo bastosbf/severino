@@ -61,6 +61,7 @@ class Beer {
     required this.style,
     required this.volumeMl,
     required this.container,
+    this.imageUrl,
   });
 
   final String barcode;
@@ -71,6 +72,9 @@ class Beer {
 
   /// can | bottle | longneck | draft | other
   final String container;
+
+  /// Optional product photo (public URL, set by admins).
+  final String? imageUrl;
 
   /// "Heineken Long Neck 330 ml" style label for lists.
   String get label => '$name · $volumeMl ml · ${containerLabel(container)}';
@@ -84,6 +88,9 @@ class Beer {
       style: (data['style'] as String?) ?? '',
       volumeMl: (data['volumeMl'] as num?)?.toInt() ?? 0,
       container: (data['container'] as String?) ?? 'other',
+      imageUrl: (data['imageUrl'] as String?)?.trim().isEmpty ?? true
+          ? null
+          : (data['imageUrl'] as String).trim(),
     );
   }
 }
@@ -225,6 +232,7 @@ class BeerPricesService {
     required String style,
     required int volumeMl,
     required String container,
+    String? imageUrl,
   }) {
     return _beers.doc(barcode).set({
       'name': name.trim(),
@@ -232,6 +240,7 @@ class BeerPricesService {
       'style': style.trim(),
       'volumeMl': volumeMl,
       'container': container,
+      'imageUrl': (imageUrl ?? '').trim(),
       'createdAt': FieldValue.serverTimestamp(),
       'updatedAt': FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));

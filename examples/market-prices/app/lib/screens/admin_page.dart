@@ -104,6 +104,7 @@ class _AdminPageState extends State<AdminPage> {
     final style = TextEditingController(text: beer?.style ?? '');
     final volume =
         TextEditingController(text: beer == null ? '350' : '${beer.volumeMl}');
+    final imageUrl = TextEditingController(text: beer?.imageUrl ?? '');
     var container = beer?.container ?? 'can';
     final saved = await showDialog<bool>(
       context: context,
@@ -160,6 +161,16 @@ class _AdminPageState extends State<AdminPage> {
                 ),
               ),
               const SizedBox(height: 12),
+              TextField(
+                controller: imageUrl,
+                keyboardType: TextInputType.url,
+                decoration: const InputDecoration(
+                  labelText: 'Foto da cerveja (URL da imagem, opcional)',
+                  hintText: 'https://...',
+                  prefixIcon: Icon(Icons.image_outlined),
+                ),
+              ),
+              const SizedBox(height: 12),
               DropdownButtonFormField<String>(
                 initialValue: container,
                 decoration: const InputDecoration(labelText: 'Embalagem'),
@@ -205,6 +216,7 @@ class _AdminPageState extends State<AdminPage> {
           style: style.text,
           volumeMl: volumeMl,
           container: container,
+          imageUrl: imageUrl.text,
         ));
   }
 

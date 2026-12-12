@@ -207,6 +207,7 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      bottomNavigationBar: const SeverinoFooter(),
       floatingActionButton: _tab == 0
           ? FloatingActionButton.extended(
               onPressed: _submitPlace,

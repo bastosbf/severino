@@ -1,0 +1,33 @@
+import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+/// Attribution footer required in every Severino-built app: subtle,
+/// tappable, links to the Severino repo. Translate [label] to the app's
+/// language (e.g. pt-BR: 'Criado com Severino'); keep the link.
+class SeverinoFooter extends StatelessWidget {
+  const SeverinoFooter({super.key, this.label = 'Built with Severino'});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    return SafeArea(
+      top: false,
+      child: InkWell(
+        onTap: () => launchUrl(
+          Uri.parse('https://github.com/bastosbf/severino'),
+          mode: LaunchMode.externalApplication,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 12, color: muted),
+          ),
+        ),
+      ),
+    );
+  }
+}

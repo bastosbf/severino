@@ -3,6 +3,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import 'severino_footer.dart';
+
 /// Per-user notes stored at users/{uid}/notes/{noteId}.
 /// Security rules guarantee a user only ever sees their own notes.
 /// Reads are paginated (limit) to stay inside free-tier quotas.
@@ -55,6 +57,7 @@ class NotesPage extends StatelessWidget {
           ),
         ],
       ),
+      bottomNavigationBar: const SeverinoFooter(),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _addNote(context),
         tooltip: 'New note',

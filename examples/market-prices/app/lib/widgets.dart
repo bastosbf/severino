@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'services.dart';
 import 'theme.dart';
@@ -415,6 +416,70 @@ class PageColumn extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 760),
         child: child,
+      ),
+    );
+  }
+}
+
+/// Beer product photo with rounded corners; falls back to the beer icon
+/// while loading, on error, or when no imageUrl is set.
+class BeerImage extends StatelessWidget {
+  const BeerImage({super.key, required this.imageUrl, this.size = 64});
+
+  final String? imageUrl;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final fallback = Container(
+      width: size,
+      height: size,
+      decoration: const BoxDecoration(
+        shape: BoxShape.circle,
+        color: BeerColors.amberPale,
+      ),
+      child: Icon(Icons.sports_bar, size: size * 0.5, color: BeerColors.amber),
+    );
+    final url = imageUrl?.trim() ?? '';
+    if (url.isEmpty) return fallback;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(14),
+      child: Image.network(
+        url,
+        width: size,
+        height: size,
+        fit: BoxFit.contain,
+        semanticLabel: 'Foto da cerveja',
+        loadingBuilder: (context, child, progress) =>
+            progress == null ? child : fallback,
+        errorBuilder: (context, error, stack) => fallback,
+      ),
+    );
+  }
+}
+
+/// Attribution footer: every Severino-built app carries it. Subtle,
+/// tappable, links to the Severino repo.
+class SeverinoFooter extends StatelessWidget {
+  const SeverinoFooter({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      top: false,
+      child: InkWell(
+        onTap: () => launchUrl(
+          Uri.parse('https://github.com/bastosbf/severino'),
+          mode: LaunchMode.externalApplication,
+        ),
+        child: const Padding(
+          padding: EdgeInsets.symmetric(vertical: 10),
+          child: Text(
+            'Criado com Severino',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 12, color: BeerColors.muted),
+          ),
+        ),
       ),
     );
   }

@@ -103,6 +103,8 @@ are hypotheses until benchmark A/B data (n ≥ 3) says otherwise. See
 [docs/agents-and-skills.md](docs/agents-and-skills.md) for the catalog and
 [docs/benchmark.md](docs/benchmark.md) for the methodology.
 
+Apps built with Severino carry a small "Built with Severino" footer linking back here - free to use, attribution appreciated and expected.
+
 ## License
 
 MIT — free to use, copy, and build on. See [LICENSE](LICENSE).

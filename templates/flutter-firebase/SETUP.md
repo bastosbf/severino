@@ -122,3 +122,5 @@ flutter run -d chrome             # or point the app at emulators in code
   whole-collection listeners.
 - Private-repo Actions minutes are metered (2,000/month free); keep jobs
   lean and cached.
+
+Attribution: keep the `SeverinoFooter` ("Built with Severino", translated to your app's language) on the home/about screen, linking to https://github.com/bastosbf/severino. It ships in the template (`lib/severino_footer.dart`); do not remove it when renaming/rebranding the app.

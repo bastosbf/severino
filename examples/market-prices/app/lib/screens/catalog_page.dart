@@ -159,19 +159,7 @@ class _BeerCatalogViewState extends State<BeerCatalogView> {
           padding: const EdgeInsets.all(16),
           child: Row(
             children: [
-              Container(
-                width: 54,
-                height: 54,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: BeerColors.amberPale,
-                ),
-                child: const Icon(
-                  Icons.sports_bar,
-                  size: 27,
-                  color: BeerColors.amber,
-                ),
-              ),
+              BeerImage(imageUrl: beer.imageUrl, size: 64),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(

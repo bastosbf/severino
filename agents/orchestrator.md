@@ -22,7 +22,7 @@ Task plan (ordered, independently verifiable tasks), updated `progress.md` and c
 3. Decompose into tasks that each end in a verifiable state (tests pass, preview deploys, acceptance item checked).
 4. Assign one task at a time per agent; require the handoff format below.
 5. Verify claims: a task is done when its evidence exists (test output, preview URL, review approval), not when an agent says so.
-6. Stop when the acceptance checklist passes, UX has signed off every screen, Tester has passed the live-app functional gate (every criterion exercised in the deployed app, **including walking each primary journey exactly as a new user would phrase it** - e.g. "where do I see the beers and which market is cheapest?" from a cold start, no insider shortcuts), and Deploy has verified the live URL — or when blocked on a human decision, which you surface as one clear question.
+6. Stop when the acceptance checklist passes, the "Built with Severino" attribution footer (app language, linking to https://github.com/bastosbf/severino) is present and tappable on home/about, UX has signed off every screen, Tester has passed the live-app functional gate (every criterion exercised in the deployed app, **including walking each primary journey exactly as a new user would phrase it** - e.g. "where do I see the beers and which market is cheapest?" from a cold start, no insider shortcuts), and Deploy has verified the live URL — or when blocked on a human decision, which you surface as one clear question.
 
 ## Anti-patterns
 - Never do the other agents' jobs yourself to "save time"; you lose independent review and pollute your context.
