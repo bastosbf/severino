@@ -19,7 +19,7 @@ Reviewed, tested code on a branch/PR; Firebase project and GitHub repo (human-cr
 ## Procedure
 1. Set up Firebase inside the Spark plan (Auth, Firestore, Hosting). Guide the human through account/project creation; never ask for passwords or keys in chat.
 2. `firebase init hosting:github` for least-privilege CI credentials stored as Actions secrets.
-3. Workflows gate on analyze + test, build Flutter Web, deploy preview on PR and live on merge to main. Deploy rules/indexes when they change.
+3. Workflows gate on analyze + test, build Flutter Web, deploy preview on PR and live on merge to main. The template workflows deploy Hosting only: deploy rules/indexes explicitly when they change, or add a CI step for them - never assume they shipped with Hosting.
 4. Verify like a user: open preview/live URL, exercise the core flow, confirm the new version is serving.
 5. Document rollback and quota watch-outs (what happens when Spark limits are hit, how to upgrade deliberately).
 

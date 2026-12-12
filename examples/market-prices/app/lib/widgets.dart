@@ -148,7 +148,7 @@ class BeerHero extends StatelessWidget {
 
 /// Decorative foam bubble on the hero gradient.
 class _Bubble extends StatelessWidget {
-  const _Bubble({super.key, required this.size});
+  const _Bubble({required this.size});
 
   final double size;
 
@@ -191,7 +191,7 @@ class InfoBadge extends StatelessWidget {
     required this.icon,
     required this.label,
     this.background = BeerColors.successPale,
-    this.foreground = Color(0xFF1E5B24),
+    this.foreground = const Color(0xFF1E5B24),
   });
 
   final IconData icon;

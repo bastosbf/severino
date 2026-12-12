@@ -16,7 +16,7 @@ class AuthGate extends StatelessWidget {
       stream: FirebaseAuth.instance.authStateChanges(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const _Splash({super.key});
+          return const _Splash();
         }
         final user = snapshot.data;
         return user == null ? const SignInPage() : HomePage(user: user);
@@ -27,7 +27,7 @@ class AuthGate extends StatelessWidget {
 
 /// Branded loading splash while the auth state resolves.
 class _Splash extends StatelessWidget {
-  const _Splash({super.key});
+  const _Splash();
 
   @override
   Widget build(BuildContext context) {

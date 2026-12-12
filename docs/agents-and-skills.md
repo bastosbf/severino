@@ -2,13 +2,14 @@
 
 Design rule: **agents are roles with responsibilities and permissions; skills are procedural knowledge any agent can load.** Keep both model-agnostic so any model or harness can run Severino — and so benchmark data compares models, not prompts.
 
-## Agents (7 for v1)
+## Agents (8)
 
 | Agent | Responsibility | Key outputs | Loads skills |
 |---|---|---|---|
 | **Orchestrator** (tech lead) | Decompose the brief, sequence work, keep state, decide when it is done | Task plan, progress file, final summary | plan-tasks, ship-pr |
 | **Spec** (product) | Turn the brief into requirements and testable acceptance criteria | `SPEC.md`, acceptance checklist (JSON) | write-spec |
 | **Architect** | Design, interfaces, data model, trade-offs; keep scope minimal | `DESIGN.md`, ADRs when needed | explore-repo, api-design |
+| **UX Designer** | Visual identity, screens, states, copy; every screen reviewed before ship | Design notes, presentation-layer code | write-spec |
 | **Implementer** | Write code feature by feature, incremental commits | Code + commits | explore-repo, implement-feature, debug-failure |
 | **Tester** (QA) | Write and run tests, verify end-to-end as a user would | Test suite, verification report | write-tests, debug-failure |
 | **Reviewer** | Independent review: correctness, security, simplicity. Never reviews its own code | Review findings, approve/request-changes | review-code, security-review, firebase-security-rules |
@@ -18,7 +19,7 @@ Deliberately out of v1: separate frontend/backend implementers and a docs agent.
 
 Each agent definition (`agents/<name>.md`) specifies: mission, inputs, outputs, allowed tools/permissions, skills it may load, handoff format, and stopping criteria.
 
-## Skills (8 core for v1)
+## Skills (10 core + 3 free-deploy)
 
 Each skill is a folder with `SKILL.md`: trigger description, inputs, procedure, anti-patterns ("never do X" rules first — they outperform example-heavy content), verification steps, and expected outputs.
 
@@ -38,16 +39,14 @@ Each skill is a folder with `SKILL.md`: trigger description, inputs, procedure, 
 | **firebase-security-rules** | Any Firestore/Auth feature | Deny-by-default rules, per-user isolation, rules tests in emulator |
 | **deploy-flutter-firebase** | App ready to go online | GitHub Actions: analyze + test + build web + deploy Hosting; preview per PR, live on merge; verify URL |
 
-The first 8 are the general core; the last 3 are the free-deploy pack for the Flutter + Firebase template and are written first (see `skills/`).
+The first 10 are the general core; the last 3 are the free-deploy pack for the Flutter + Firebase template (see `skills/`).
 
 ## How they compose
 
 ```
-Brief ──▶ Spec ──▶ Architect ──▶ Orchestrator (plan)
-                                      │
-              ┌───────────────────────┼───────────────────────┐
-              ▼                       ▼                       ▼
-         Implementer ──▶ Tester ──▶ Reviewer ──▶ Deploy ──▶ live URL
+Brief ──▶ Spec ──▶ Architect ──▶ UX Designer ──▶ Orchestrator (plan)
+                                                        │
+         Implementer ──▶ Tester (live-app E2E gate) ──▶ Reviewer ──▶ Deploy ──▶ live URL
 ```
 
 State between agents lives in files (`SPEC.md`, `DESIGN.md`, `progress.md`, checklist JSON, git history) — never only in a context window. This is what makes Severino resumable by any model, and benchmark runs reproducible.

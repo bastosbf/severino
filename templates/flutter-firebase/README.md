@@ -3,7 +3,8 @@
 
 Severino's first template: a working Flutter app (email sign-in + per-user notes)
 deployed to Firebase Hosting by GitHub Actions, entirely inside free tiers —
-GitHub public repo (free Actions) + Firebase Spark plan (Auth, Firestore, Hosting).
+private GitHub repo (2,000 free Actions minutes/month) + Firebase Spark plan
+(Auth, Firestore, Hosting).
 
 ## What's inside
 

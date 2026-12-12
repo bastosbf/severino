@@ -21,8 +21,8 @@ description: Deploy a Flutter web app to Firebase Hosting with GitHub Actions �
 1. One-time human-guided setup: service account JSON goes user -> `FIREBASE_SERVICE_ACCOUNT` Actions secret directly (warn first: never paste/upload it in chat). Expect integration limits: it cannot create repos or push `.github/workflows/*` (403) - create workflow files browser-assisted via the GitHub web editor after the user authenticates, and say so up front, not after the failure.
 2. Adapt the workflows (template: `templates/flutter-firebase/.github/workflows/`):
    - **Pull request:** checkout → pinned Flutter SDK → `flutter pub get` → `flutter analyze` → `flutter test` → `flutter build web --release` → deploy to an expiring Hosting **preview channel**; comment the preview URL on the PR.
-   - **Push to main:** same build → deploy to the **live channel**; also deploy Firestore rules/indexes if they changed.
-3. Pin Flutter and action versions; cache pub dependencies. App repos are private by default (deliverable rule); Actions minutes are metered there, so keep jobs lean and cache aggressively.
+   - **Push to main:** same build → deploy to the **live channel**. NOTE: the template workflows deploy Hosting only - they do NOT deploy Firestore rules/indexes. Deploy rules changes explicitly (`firebase deploy --only firestore:rules,firestore:indexes`) or add a CI step with a service account holding Firebase Rules Admin + Cloud Datastore Index Admin + Service Usage Consumer; never assume a rules change shipped because Hosting did.
+3. Pin Flutter and action versions (the template currently tracks Flutter `stable` unpinned - pin it for reproducible builds); cache pub dependencies. App repos are private by default (deliverable rule); Actions minutes are metered there, so keep jobs lean and cache aggressively.
 4. `firebase.json` serves `build/web` with SPA rewrites and long cache headers for hashed assets, no-cache for `index.html`.
 
 ## Verification

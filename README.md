@@ -8,7 +8,7 @@ Severino is a set of AI **agents** and reusable **skills** that helps people bui
 
 Most people do not need a code snippet. They need a friend who can take an idea, ask the right questions, design something simple, build it, test it, review it, and put it online. Severino packages that friend as:
 
-- **Agents** — specialized roles (spec, architect, implementer, tester, reviewer, deploy) that collaborate like a small software team.
+- **Agents** — specialized roles (orchestrator, spec, architect, UX designer, implementer, tester, reviewer, deploy) that collaborate like a small software team.
 - **Skills** — procedural `SKILL.md` modules agents load on demand: how to write a spec, explore a repo, debug a failure, set up Firebase, write security rules, deploy with GitHub Actions.
 - **Templates** — opinionated, free-tier-friendly starting points. First target: **Flutter + Firebase + GitHub Actions**, so an app can be built by CI and deployed to Firebase Hosting at no cost.
 

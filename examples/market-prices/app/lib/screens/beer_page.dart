@@ -38,6 +38,7 @@ class _BeerPageState extends State<BeerPage> {
   List<LatestPrice> _latest = [];
   List<DailyPrice> _history = [];
   String? _error;
+  final _placeNames = <String, String>{};
 
   @override
   void initState() {
@@ -62,6 +63,12 @@ class _BeerPageState extends State<BeerPage> {
         _latest = await _service.latestPricesFor(widget.barcode);
         _history =
             await _service.priceHistory(widget.barcode, widget.place.id);
+        for (final price in _latest) {
+          if (_placeName(price.placeId) == 'Outro lugar') {
+            final place = await _service.placeById(price.placeId);
+            if (place != null) _placeNames[place.id] = place.name;
+          }
+        }
       }
     } catch (_) {
       _error = 'Não foi possível carregar esta cerveja. '
@@ -74,7 +81,8 @@ class _BeerPageState extends State<BeerPage> {
     for (final place in widget.nearbyPlaces) {
       if (place.id == placeId) return place.name;
     }
-    return placeId == widget.place.id ? widget.place.name : 'Outro lugar';
+    if (placeId == widget.place.id) return widget.place.name;
+    return _placeNames[placeId] ?? 'Outro lugar';
   }
 
   Future<void> _recordPrice() async {

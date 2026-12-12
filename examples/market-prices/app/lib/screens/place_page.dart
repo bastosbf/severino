@@ -169,7 +169,7 @@ class _PlacePageState extends State<PlacePage> {
 
 /// Amber viewfinder frame with a hint pill over the camera preview.
 class _ScanFrame extends StatelessWidget {
-  const _ScanFrame({super.key});
+  const _ScanFrame();
 
   @override
   Widget build(BuildContext context) {

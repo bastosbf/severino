@@ -178,6 +178,11 @@ class BeerPricesService {
       ..sort((a, b) => a.name.compareTo(b.name));
   }
 
+  Future<Place?> placeById(String id) async {
+    final doc = await _places.doc(id).get();
+    return doc.exists ? Place.fromDoc(doc) : null;
+  }
+
   /// Submits a place (bar/market/restaurant/other) at the user's GPS point. It stays pending
   /// (invisible to other users) until an admin approves it.
   Future<void> submitPlace({
