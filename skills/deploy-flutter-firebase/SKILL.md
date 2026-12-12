@@ -1,0 +1,32 @@
+---
+name: deploy-flutter-firebase
+description: Deploy a Flutter web app to Firebase Hosting with GitHub Actions — preview channel per pull request, live deploy on merge to main. Use when an app is ready to go online or its pipeline needs fixing.
+---
+
+# Deploy Flutter to Firebase Hosting via GitHub Actions
+
+## Anti-patterns first
+
+- Never commit service-account JSON or tokens to the repo. CI credentials live only in GitHub Actions secrets.
+- Never deploy untested code: analyze + test gate the deploy job.
+- Never deploy from a laptop as the normal path; if CI cannot deploy it, the pipeline is broken — fix the pipeline.
+- Never claim "deployed" without opening the live URL and verifying the new version responds.
+
+## Procedure
+
+1. One-time human-guided setup: run `firebase init hosting:github` in the app repo. It creates a least-privilege service account, stores it as the `FIREBASE_SERVICE_ACCOUNT` Actions secret, and writes starter workflows.
+2. Adapt the workflows (template: `templates/flutter-firebase/.github/workflows/`):
+   - **Pull request:** checkout → pinned Flutter SDK → `flutter pub get` → `flutter analyze` → `flutter test` → `flutter build web --release` → deploy to an expiring Hosting **preview channel**; comment the preview URL on the PR.
+   - **Push to main:** same build → deploy to the **live channel**; also deploy Firestore rules/indexes if they changed.
+3. Pin Flutter and action versions; cache pub dependencies. Public repo = free Actions minutes; keep jobs lean anyway.
+4. `firebase.json` serves `build/web` with SPA rewrites and long cache headers for hashed assets, no-cache for `index.html`.
+
+## Verification
+
+- Preview URL from a test PR loads the app and shows the change.
+- After merge, the live URL serves the new build (check a visible change or version string).
+- A deliberately failing test blocks deploy (pipeline actually gates).
+
+## Outputs
+
+Working workflows, preview URLs on PRs, live URL verified, and rollback instructions (`firebase hosting:rollback` or redeploy previous commit) in the app repo's README.
