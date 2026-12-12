@@ -24,3 +24,17 @@ What it does:
 
 Single-shot is a deliberate v1 limitation: it measures the model+skills, not
 an agentic loop. The loop harness is the next iteration.
+
+## Harness v2 (agentic loop)
+
+`run_loop.py` gives the model real tools (list/read/write files, run public
+tests) in a temp workspace and scores with hidden tests afterwards. It
+authenticates to OpenRouter through the Muse custom-connector surrogate
+credential, so it runs in this environment rather than anywhere with a raw
+key. Native tool calling, with a ```tool JSON-block fallback.
+
+```bash
+python3 run_loop.py --task ../tasks/s2-bugfix-inventory \
+  --model nvidia/nemotron-3.5-lightning:free --condition B \
+  --hidden-tests /path/outside/repo/test_hidden.py
+```

@@ -5,6 +5,8 @@ description: Threat-focused review of auth, authorization, data exposure, secret
 
 # Security Review
 
+> Execution contract: deliver the task's artifact in the task's format (it wins over Outputs below); execute steps, never narrate or simulate them; no tool = reason silently and still deliver; final = artifact + brief evidence. See `AGENTS.md`.
+
 ## Anti-patterns first
 - Never trust the client: authorization enforced in rules/server, not UI hiding.
 - Never store secrets in the repo, app bundle, or chat. Actions secrets / platform secret stores only.

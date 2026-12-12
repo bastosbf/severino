@@ -5,6 +5,8 @@ description: Map an unfamiliar codebase before changing it — structure, entry 
 
 # Explore Repo
 
+> Execution contract: deliver the task's artifact in the task's format (it wins over Outputs below); execute steps, never narrate or simulate them; no tool = reason silently and still deliver; final = artifact + brief evidence. See `AGENTS.md`.
+
 ## Anti-patterns first
 - Never start editing before you can build and test. If you cannot run it, you cannot verify changes.
 - Never read the whole repo into context. Map first, then read only what the task touches.

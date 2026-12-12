@@ -5,6 +5,8 @@ description: Turn a vague idea into SPEC.md plus a JSON acceptance checklist —
 
 # Write Spec
 
+> Execution contract: deliver the task's artifact in the task's format (it wins over Outputs below); execute steps, never narrate or simulate them; no tool = reason silently and still deliver; final = artifact + brief evidence. See `AGENTS.md`.
+
 ## Anti-patterns first
 - Never write unverifiable criteria ("fast", "intuitive"). Every criterion is observable behavior or has a measurable proxy.
 - Never smuggle implementation into criteria ("uses Firestore"). Criteria describe what the user can do.

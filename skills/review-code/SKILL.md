@@ -5,6 +5,8 @@ description: Review a diff for correctness, security, simplicity, and spec drift
 
 # Review Code
 
+> Execution contract: deliver the task's artifact in the task's format (it wins over Outputs below); execute steps, never narrate or simulate them; no tool = reason silently and still deliver; final = artifact + brief evidence. See `AGENTS.md`.
+
 ## Anti-patterns first
 - Never approve your own code, and never rubber-stamp because CI is green.
 - Never block on style that formatter/linter owns.

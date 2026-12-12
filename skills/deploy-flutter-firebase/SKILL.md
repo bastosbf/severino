@@ -5,6 +5,9 @@ description: Deploy a Flutter web app to Firebase Hosting with GitHub Actions â€
 
 # Deploy Flutter to Firebase Hosting via GitHub Actions
 
+> Execution contract: deliver the task's artifact in the task's format (it wins over Outputs below); execute steps, never narrate or simulate them; no tool = reason silently and still deliver; final = artifact + brief evidence. See `AGENTS.md`.
+> Credentials: user generates keys themselves - give exact console steps, separate public client config (safe to commit) from secrets (never in chat/repo), name the exact Actions secret/vault entry, verify by use without seeing the value.
+
 ## Anti-patterns first
 
 - Never commit service-account JSON or tokens to the repo. CI credentials live only in GitHub Actions secrets.

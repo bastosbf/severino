@@ -5,6 +5,8 @@ description: Design interfaces and module boundaries contract-first — smallest
 
 # API Design
 
+> Execution contract: deliver the task's artifact in the task's format (it wins over Outputs below); execute steps, never narrate or simulate them; no tool = reason silently and still deliver; final = artifact + brief evidence. See `AGENTS.md`.
+
 ## Anti-patterns first
 - Never expose internal data structures as the contract; design for the caller.
 - Never leave errors unspecified: every failure mode has a shape and a meaning.

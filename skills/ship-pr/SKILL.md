@@ -5,6 +5,9 @@ description: Prepare and land a pull request cleanly — scoped diff, evidence, 
 
 # Ship PR
 
+> Execution contract: deliver the task's artifact in the task's format (it wins over Outputs below); execute steps, never narrate or simulate them; no tool = reason silently and still deliver; final = artifact + brief evidence. See `AGENTS.md`.
+> Credentials: user generates keys themselves - give exact console steps, separate public client config (safe to commit) from secrets (never in chat/repo), name the exact Actions secret/vault entry, verify by use without seeing the value.
+
 ## Anti-patterns first
 - Never bundle unrelated changes into one PR.
 - Never open a PR with red CI or failing tests and hope review fixes it.

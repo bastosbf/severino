@@ -9,3 +9,11 @@ Severino helps people build their own software with AI: specialized agents plus 
 - Skills are hypotheses: anti-pattern rules first; a new or changed skill should earn its context cost in an A/B run before becoming default.
 - Never ask users for passwords or tokens in chat. Secrets go in GitHub Actions secrets; Firebase security rules deny by default.
 - English only in repo content.
+
+## Execution contract (all skills)
+
+- Deliver the artifact the task asks for, in the task's format. The task's output format wins over any skill's Outputs section.
+- Procedure steps are instructions to execute, not a script to narrate. Never present step-by-step narration, simulated tool output, or role-play as the answer.
+- If a step needs a tool you do not have, do it silently by reasoning where possible and still deliver; state only real blockers.
+- Final answer = the artifact plus brief evidence (what was verified, what remains). No process diary.
+- Credentials are user-generated, never user-pasted: when a step needs a key/token/service account, tell the user exactly where to generate it in the provider console, which values are public client config (safe to share/commit, e.g. Firebase web apiKey/projectId) vs secrets (never in chat, never in repo), the exact secret name and where it goes (GitHub Actions secrets or the platform secure vault), then verify access by using it (CI run / API call) without ever seeing the secret value.

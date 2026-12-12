@@ -5,6 +5,9 @@ description: Set up a Flutter app on Firebase's free Spark plan (Auth, Firestore
 
 # Flutter + Firebase Setup (free path)
 
+> Execution contract: deliver the task's artifact in the task's format (it wins over Outputs below); execute steps, never narrate or simulate them; no tool = reason silently and still deliver; final = artifact + brief evidence. See `AGENTS.md`.
+> Credentials: user generates keys themselves - give exact console steps, separate public client config (safe to commit) from secrets (never in chat/repo), name the exact Actions secret/vault entry, verify by use without seeing the value.
+
 ## Anti-patterns first
 
 - Never enable Cloud Functions, Cloud Storage, phone auth, or App Hosting on the free path — they require the paid Blaze plan. If the app truly needs them, stop and tell the user before building.

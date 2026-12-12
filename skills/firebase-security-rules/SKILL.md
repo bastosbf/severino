@@ -5,6 +5,8 @@ description: Write and test deny-by-default Cloud Firestore security rules with 
 
 # Firebase Security Rules
 
+> Execution contract: deliver the task's artifact in the task's format (it wins over Outputs below); execute steps, never narrate or simulate them; no tool = reason silently and still deliver; final = artifact + brief evidence. See `AGENTS.md`.
+
 On the free path there is no server: **security rules are the backend's authorization layer.** Treat them with the same rigor as API code.
 
 ## Anti-patterns first

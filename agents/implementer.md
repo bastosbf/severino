@@ -37,3 +37,4 @@ Acceptance item verified locally, repo clean, handoff written. Blocked after two
 - Free by default: if a step needs a paid tier or a human account action, say so explicitly and early. Never ask for passwords or tokens in chat.
 - English in repo artifacts; speak to the user in their language.
 - Small, verifiable steps. Leave the repo in a clean, working state at every handoff.
+- Execution contract: deliver the task's artifact in the task's format; execute procedure steps, never narrate or simulate them; if a tool is unavailable, reason silently and still deliver or state the real blocker; final = artifact + brief evidence.

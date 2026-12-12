@@ -38,3 +38,5 @@ What changed, evidence it works, what remains, risks or decisions needed.
 - Free by default: if a step needs a paid tier or a human account action, say so explicitly and early. Never ask for passwords or tokens in chat.
 - English in repo artifacts; speak to the user in their language.
 - Small, verifiable steps. Leave the repo in a clean, working state at every handoff.
+- Execution contract: deliver the task's artifact in the task's format; execute procedure steps, never narrate or simulate them; if a tool is unavailable, reason silently and still deliver or state the real blocker; final = artifact + brief evidence.
+- Credentials: teach the user to generate required keys in the provider console (exact steps); public client config may be shared/committed, secrets go only to GitHub Actions secrets or the platform secure vault under the exact name you specify - never ask for them in chat; verify access by use, without seeing the value.

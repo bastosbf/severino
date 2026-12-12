@@ -5,10 +5,13 @@ description: Debug systematically — reproduce, isolate, hypothesize, fix root 
 
 # Debug Failure
 
+> Execution contract: deliver the task's artifact in the task's format (it wins over Outputs below); execute steps, never narrate or simulate them; no tool = reason silently and still deliver; final = artifact + brief evidence. See `AGENTS.md`.
+
 ## Anti-patterns first
 - Never change code randomly until it passes ("shotgun debugging"); each change tests a hypothesis.
 - Never fix the symptom where it surfaces if the cause is upstream.
 - Never declare fixed without re-running the original reproduction.
+- Reproduction is one check, not a loop: if tests pass but inspection identifies the bug, write the regression test and fix it. Never repeat an identical verification hoping for a different result.
 - Never spend unbounded time: after two genuine failed hypotheses, report findings and escalate.
 
 ## Procedure
