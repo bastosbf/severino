@@ -5,7 +5,7 @@ Human steps are marked 👤. Everything else Severino (or you) can automate.
 Never paste passwords or service-account keys into chat.
 
 ## 1. 👤 Create the accounts/projects
-- GitHub account + a **public** repo for your app (public = free Actions minutes).
+- GitHub account + a **private** repo for your app (your code stays yours; the free plan's 2,000 Actions minutes/month cover this flow).
 - Firebase project on the **Spark** plan (free, no credit card): https://console.firebase.google.com
   - Enable **Authentication → Email/Password**.
   - Create **Cloud Firestore** (production mode — rules in this template deny by default).

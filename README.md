@@ -26,7 +26,7 @@ Idea ──▶ Severino agents + skills ──▶ Flutter app in a GitHub repo
 Design constraints for the free path:
 
 - Stay inside the Firebase **Spark** plan: Auth, Firestore, and Hosting. No Cloud Functions, no Cloud Storage (both require the paid Blaze plan as of 2026) — design features to not need them, or flag the upgrade explicitly.
-- Public GitHub repo, so Actions minutes are free.
+- Private GitHub repo for your app (your code stays yours). Note: GitHub's free plan includes 2,000 Actions minutes/month for private repos - plenty for this flow, but not unlimited.
 - Secrets only in GitHub Actions secrets; security rules deny by default.
 
 See [docs/deploy-flutter-firebase.md](docs/deploy-flutter-firebase.md).

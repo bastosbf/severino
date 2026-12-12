@@ -6,7 +6,7 @@ Goal: a person with an idea ends up with a **live app URL**, paying nothing, wit
 
 - **Flutter** — one codebase for web (deployable today) and mobile (later, same code).
 - **Firebase Spark (free, no credit card)** — Authentication, Cloud Firestore, and Hosting cover most small apps. Quotas are enforced by stopping service, not by billing, so there are no surprise charges on Spark.
-- **GitHub Actions** — free minutes for public repos; builds Flutter Web and deploys to Firebase Hosting on merge, with preview channels per pull request.
+- **GitHub Actions** — builds Flutter Web and deploys to Firebase Hosting on merge, with preview channels per pull request. Private repos include 2,000 free minutes/month on GitHub's free plan; public repos are unlimited.
 
 ## What "free" actually includes (verify before promising)
 
