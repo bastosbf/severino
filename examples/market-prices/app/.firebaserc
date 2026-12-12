@@ -1,6 +1,5 @@
-
 {
   "projects": {
-    "default": "YOUR_FIREBASE_PROJECT_ID"
+    "default": "beermeup-4b086"
   }
 }
