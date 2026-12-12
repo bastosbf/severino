@@ -1,1 +1,9 @@
 date,task_id,tier,condition,model_id,harness,run_index,correctness_pass_rate,acceptance_met,acceptance_total,wall_clock_min,tokens_total,tool_calls,iterations,human_interventions,throttled,notes,log_url
+2026-12-12,s2-bugfix-inventory,S,A,nvidia/nemotron-3-ultra-550b-a55b:free,harness-v1-single-shot,1,1.0,,4,3.98,6546,1,1,0,no,tests 11/11,
+2026-12-12,s2-bugfix-inventory,S,B,nvidia/nemotron-3-ultra-550b-a55b:free,harness-v1-single-shot,1,0,,4,15.0,,1,1,0,yes,timeout after 900s no response,
+2026-12-12,s2-bugfix-inventory,S,A,nvidia/nemotron-3.5-lightning:free,harness-v1-single-shot,1,0.9091,,4,1.28,7473,1,1,0,no,tests 10/11,
+2026-12-12,s2-bugfix-inventory,S,B,nvidia/nemotron-3.5-lightning:free,harness-v1-single-shot,1,0,,4,0.98,8350,1,1,0,no,no extractable code file in response (narrated skill procedure instead),
+2026-12-12,s2-bugfix-inventory,S,A,google/gemma-4-31b-it:free,harness-v1-single-shot,1,0,,4,,,1,1,0,yes,HTTP 429 rate limited on free tier (retried once),
+2026-12-12,s2-bugfix-inventory,S,B,google/gemma-4-31b-it:free,harness-v1-single-shot,1,0,,4,,,1,1,0,yes,HTTP 429 rate limited on free tier,
+2026-12-12,s2-bugfix-inventory,S,A,google/gemma-4-26b-a4b-it:free,harness-v1-single-shot,1,0,,4,,,1,1,0,yes,HTTP 429 rate limited on free tier,
+2026-12-12,s2-bugfix-inventory,S,B,google/gemma-4-26b-a4b-it:free,harness-v1-single-shot,1,0,,4,,,1,1,0,yes,HTTP 429 rate limited on free tier,
