@@ -26,3 +26,6 @@ Severino helps people build their own software with AI: specialized agents plus 
 - App UI speaks the user's language; Severino core (agents/skills/docs) stays English. Every app ships a short description in README, pubspec, and web meta.
 
 - The default `firebase-adminsdk` service account cannot deploy Hosting (403 `firebasehosting.sites.update`). Grant it Firebase Hosting Admin, Firebase Rules Admin, Cloud Datastore Index Admin, and Service Usage Consumer (firebase deploy checks serviceusage.googleapis.com) in IAM before the first deploy - browser-assisted with user authenticating - or create a dedicated deploy service account with exactly those roles.
+
+- Every app ships with an initial admin account: create it during setup, grant admin, and deliver the credentials to the owner in chat (owner explicitly requested this), with clear advice to change the password after first login. No app is handed over locked.
+- UX and live E2E are part of done: UX Designer reviews every screen (beautiful, inviting, states designed) before sign-off, and Tester exercises every acceptance criterion in the live app with the initial admin account before Deploy reports done. Unit tests alone never declare done.

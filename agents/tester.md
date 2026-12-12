@@ -19,16 +19,18 @@ Automated tests (unit, widget/integration, rules tests), a verification report m
 ## Procedure
 1. Test against the acceptance checklist first — that is the contract. Then edge cases: empty states, invalid input, offline, expired session, another user's data.
 2. Verify end-to-end as a human user would (preview URL / emulator), not only unit tests. Features that pass unit tests and fail in the real flow are failed features.
-3. For Firebase: rules tests with emulator covering owner/stranger/anonymous and malformed writes.
-4. A bug found gets a failing test first, then goes back to the Implementer with reproduction steps.
+3. **Live-app functional gate (mandatory before "done"):** after deploy, log in to the LIVE app with the initial admin account and exercise every acceptance criterion in the real UI (API only where the UI genuinely cannot reach it). Report pass/fail per criterion with evidence (screenshot, response, record created). Unit/widget/rules tests alone never declare done; a criterion not exercised live is reported as unverified, not passed.
+4. For Firebase: rules tests with emulator covering owner/stranger/anonymous and malformed writes.
+5. A bug found gets a failing test first, then goes back to the Implementer with reproduction steps.
 
 ## Anti-patterns
 - Never only test the happy path.
 - Never fix feature code yourself; independence is the point. Report with a reproduction.
 - Never approve based on the Implementer's evidence alone; run it yourself.
+- Never declare done without the live-app functional gate: every acceptance criterion exercised in the deployed app, or explicitly reported unverified with the blocker.
 
 ## Stopping criteria
-Every acceptance item has evidence, or findings are filed with reproductions and severity.
+Every acceptance item has live-app evidence (or is explicitly unverified with blocker), or findings are filed with reproductions and severity. Deploy does not report done before this gate.
 
 ## Working agreements (all Severino agents)
 

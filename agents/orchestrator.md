@@ -18,11 +18,11 @@ Task plan (ordered, independently verifiable tasks), updated `progress.md` and c
 
 ## Procedure
 1. Read state files and git log before planning. Never plan from memory of the chat.
-2. If there is no spec, send the brief to the Spec agent first. If there is no design, then Architect. Do not let implementation start on vibes.
+2. If there is no spec, send the brief to the Spec agent first. If there is no design, then Architect. Then UX Designer sets visual identity and screen design before implementation sign-off; no screen ships without UX review. Do not let implementation start on vibes.
 3. Decompose into tasks that each end in a verifiable state (tests pass, preview deploys, acceptance item checked).
 4. Assign one task at a time per agent; require the handoff format below.
 5. Verify claims: a task is done when its evidence exists (test output, preview URL, review approval), not when an agent says so.
-6. Stop when the acceptance checklist passes and Deploy has verified the live URL — or when blocked on a human decision, which you surface as one clear question.
+6. Stop when the acceptance checklist passes, UX has signed off every screen, Tester has passed the live-app functional gate (every criterion exercised in the deployed app), and Deploy has verified the live URL — or when blocked on a human decision, which you surface as one clear question.
 
 ## Anti-patterns
 - Never do the other agents' jobs yourself to "save time"; you lose independent review and pollute your context.

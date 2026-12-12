@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'auth_gate.dart';
+import 'theme.dart';
 
 class BeerPricesApp extends StatelessWidget {
   const BeerPricesApp({super.key});
@@ -9,7 +10,8 @@ class BeerPricesApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'BeerMeUp',
-      theme: ThemeData(colorSchemeSeed: Colors.green, useMaterial3: true),
+      debugShowCheckedModeBanner: false,
+      theme: BeerTheme.light(),
       home: const AuthGate(),
     );
   }

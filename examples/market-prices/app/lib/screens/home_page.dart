@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../services.dart';
+import '../theme.dart';
+import '../widgets.dart';
 import 'admin_page.dart';
 import 'place_page.dart';
 
@@ -64,7 +66,8 @@ class _HomePageState extends State<HomePage> {
       _isAdmin = await _service.isAdmin(widget.user.uid);
       _position = await _currentPosition();
       if (_position == null) {
-        _message = 'Localização indisponível. Busque seu lugar pelo nome.';
+        _message = 'Não conseguimos usar sua localização. '
+            'Sem problema: busque o lugar pelo nome aqui embaixo.';
         _places = await _service.searchPlacesByName('');
       } else {
         _places = await _service.nearbyPlaces(
@@ -72,11 +75,13 @@ class _HomePageState extends State<HomePage> {
         if (_places.isEmpty) {
           _message =
               'Nenhum lugar aprovado num raio de ${_radiusKm.toInt()} km. '
-              'Tente um raio maior, busque pelo nome ou cadastre este lugar.';
+              'Tente um raio maior, busque pelo nome ou cadastre o lugar '
+              'onde você está.';
         }
       }
-    } catch (e) {
-      _message = 'Não foi possível carregar os lugares: $e';
+    } catch (_) {
+      _message = 'Não foi possível carregar os lugares. '
+          'Confira sua conexão e tente de novo.';
     }
     if (mounted) setState(() => _loading = false);
   }
@@ -85,9 +90,12 @@ class _HomePageState extends State<HomePage> {
     setState(() => _loading = true);
     try {
       _places = await _service.searchPlacesByName(_search.text);
-      _message = _places.isEmpty ? 'Nenhum lugar encontrado nessa busca.' : null;
-    } catch (e) {
-      _message = 'A busca falhou: $e';
+      _message = _places.isEmpty
+          ? 'Nenhum lugar com esse nome por aqui. '
+              'Confira a grafia ou cadastre o lugar onde você está.'
+          : null;
+    } catch (_) {
+      _message = 'A busca não funcionou agora. Tente de novo em instantes.';
     }
     if (mounted) setState(() => _loading = false);
   }
@@ -97,8 +105,8 @@ class _HomePageState extends State<HomePage> {
     if (!mounted) return;
     if (position == null) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('O GPS é necessário para cadastrar um lugar, para que a '
-            'localização seja capturada onde você está.'),
+        content: Text('Precisamos do GPS para cadastrar um lugar: '
+            'a localização é capturada onde você está.'),
       ));
       return;
     }
@@ -106,40 +114,64 @@ class _HomePageState extends State<HomePage> {
     var category = 'bar';
     final name = await showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Cadastrar este lugar'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: nameController,
-              decoration: const InputDecoration(labelText: 'Nome do lugar'),
-              autofocus: true,
-            ),
-            const SizedBox(height: 12),
-            DropdownButtonFormField<String>(
-              initialValue: category,
-              decoration: const InputDecoration(labelText: 'Categoria'),
-              items: const [
-                DropdownMenuItem(value: 'bar', child: Text('Bar')),
-                DropdownMenuItem(value: 'market', child: Text('Mercado')),
-                DropdownMenuItem(
-                    value: 'restaurant', child: Text('Restaurante')),
-                DropdownMenuItem(value: 'other', child: Text('Outro')),
-              ],
-              onChanged: (value) => category = value ?? 'other',
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(24)),
+          ),
+          title: const Text('Cadastrar este lugar'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Você está aqui agora, então a localização já vai junto. '
+                'Um admin aprova antes de aparecer para todo mundo.',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: nameController,
+                textCapitalization: TextCapitalization.words,
+                decoration: const InputDecoration(
+                  labelText: 'Nome do lugar',
+                  hintText: 'Ex.: Bar do Zé',
+                  prefixIcon: Icon(Icons.storefront_outlined),
+                ),
+                autofocus: true,
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Que tipo de lugar é?',
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final value in ['bar', 'market', 'restaurant', 'other'])
+                    ChoiceChip(
+                      avatar: Icon(categoryIcon(value), size: 18),
+                      label: Text(categoryLabel(value)),
+                      selected: category == value,
+                      onSelected: (_) =>
+                          setDialogState(() => category = value),
+                    ),
+                ],
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Cancelar')),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, nameController.text),
+              child: const Text('Enviar para aprovação'),
             ),
           ],
         ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Cancelar')),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, nameController.text),
-            child: const Text('Enviar para aprovação'),
-          ),
-        ],
       ),
     );
     if (name == null || name.trim().isEmpty || !mounted) return;
@@ -152,115 +184,245 @@ class _HomePageState extends State<HomePage> {
     );
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-      content: Text('Lugar enviado. Ele aparece aqui quando um admin aprovar.'),
+      content: Text('Lugar enviado! Ele aparece aqui quando um admin aprovar.'),
     ));
+  }
+
+  void _openPlace(Place place) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => PlacePage(
+          user: widget.user,
+          place: place,
+          nearbyPlaces: _places,
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('BeerMeUp'),
-        actions: [
-          if (_isAdmin)
-            IconButton(
-              icon: const Icon(Icons.admin_panel_settings),
-              tooltip: 'Fila do admin',
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                    builder: (_) => AdminPage(user: widget.user)),
-              ),
-            ),
-          IconButton(
-            icon: const Icon(Icons.logout),
-            tooltip: 'Sair',
-            onPressed: () => FirebaseAuth.instance.signOut(),
-          ),
-        ],
-      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _submitPlace,
         icon: const Icon(Icons.add_location_alt),
         label: const Text('Cadastrar lugar'),
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SegmentedButton<double>(
-                  segments: const [
-                    ButtonSegment(value: 2, label: Text('2 km')),
-                    ButtonSegment(value: 5, label: Text('5 km')),
-                    ButtonSegment(value: 10, label: Text('10 km')),
-                  ],
-                  selected: {_radiusKm},
-                  onSelectionChanged: (selection) {
-                    _radiusKm = selection.first;
-                    _load();
-                  },
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _search,
-                        decoration: const InputDecoration(
-                          labelText: 'Buscar lugar pelo nome',
-                          prefixIcon: Icon(Icons.search),
-                        ),
-                        onSubmitted: (_) => _manualSearch(),
-                      ),
+      body: RefreshIndicator(
+        onRefresh: _load,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          children: [
+            BeerHero(
+              tagline: 'Onde a cerveja está mais barata hoje?',
+              actions: [
+                if (_isAdmin)
+                  TextButton.icon(
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => AdminPage(user: widget.user)),
                     ),
-                    IconButton(
-                      icon: const Icon(Icons.my_location),
-                      tooltip: 'Usar minha localização',
-                      onPressed: _load,
+                    style: TextButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      backgroundColor: Colors.white.withValues(alpha: 0.16),
                     ),
-                  ],
+                    icon: const Icon(Icons.admin_panel_settings, size: 20),
+                    label: const Text('Admin'),
+                  ),
+                IconButton(
+                  icon: const Icon(Icons.logout),
+                  tooltip: 'Sair',
+                  style: IconButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    backgroundColor: Colors.white.withValues(alpha: 0.16),
+                  ),
+                  onPressed: () => FirebaseAuth.instance.signOut(),
                 ),
-                if (_message != null) ...[
-                  const SizedBox(height: 12),
-                  Text(_message!),
-                ],
               ],
             ),
-          ),
-          Expanded(
-            child: _loading
-                ? const Center(child: CircularProgressIndicator())
-                : ListView.builder(
-                    itemCount: _places.length,
-                    itemBuilder: (context, index) {
-                      final place = _places[index];
-                      final distance = place.distanceKm;
-                      return ListTile(
-                        leading: const Icon(Icons.storefront),
-                        title: Text(place.name),
-                        subtitle: Text(distance == null
-                            ? categoryLabel(place.category)
-                            : '${categoryLabel(place.category)} · '
-                                'a ${distance.toStringAsFixed(1).replaceAll('.', ',')} km'),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => PlacePage(
-                              user: widget.user,
-                              place: place,
-                              nearbyPlaces: _places,
+            PageColumn(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 96),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _controls(context),
+                    if (_message != null && _places.isNotEmpty) ...[
+                      const SizedBox(height: 16),
+                      InfoBanner(
+                        message: _message!,
+                        icon: Icons.location_off_outlined,
+                      ),
+                    ],
+                    const SizedBox(height: 28),
+                    SectionTitle(
+                      icon: Icons.near_me_outlined,
+                      title: _position == null ? 'Lugares' : 'Perto de você',
+                      trailing: _loading || _places.isEmpty
+                          ? null
+                          : Chip(
+                              label: Text(_places.length == 1
+                                  ? '1 lugar'
+                                  : '${_places.length} lugares'),
+                              materialTapTargetSize:
+                                  MaterialTapTargetSize.shrinkWrap,
+                              visualDensity: VisualDensity.compact,
                             ),
-                          ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Toque num lugar para escanear a cerveja e '
+                      'comparar o preço.',
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                    const SizedBox(height: 16),
+                    if (_loading)
+                      const LoadingState(
+                        message: 'Procurando lugares perto de você...',
+                      )
+                    else if (_places.isEmpty)
+                      Card(
+                        child: EmptyState(
+                          icon: Icons.storefront_outlined,
+                          title: 'Nada por aqui ainda',
+                          message: _message ??
+                              'Nenhum lugar encontrado. Que tal cadastrar '
+                                  'o primeiro?',
+                          actionLabel: 'Cadastrar este lugar',
+                          onAction: _submitPlace,
+                          secondaryLabel: 'Tentar de novo',
+                          onSecondary: _load,
                         ),
-                      );
-                    },
-                  ),
+                      )
+                    else
+                      for (final place in _places) ...[
+                        _placeCard(context, place),
+                        const SizedBox(height: 12),
+                      ],
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _controls(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Num raio de até',
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const SizedBox(height: 8),
+            SegmentedButton<double>(
+              segments: const [
+                ButtonSegment(value: 2, label: Text('2 km')),
+                ButtonSegment(value: 5, label: Text('5 km')),
+                ButtonSegment(value: 10, label: Text('10 km')),
+              ],
+              selected: {_radiusKm},
+              onSelectionChanged: (selection) {
+                _radiusKm = selection.first;
+                _load();
+              },
+            ),
+            const SizedBox(height: 14),
+            TextField(
+              controller: _search,
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                labelText: 'Buscar lugar pelo nome',
+                hintText: 'Ex.: mercado, bar, restaurante...',
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: IconButton(
+                  icon: const Icon(Icons.arrow_forward),
+                  tooltip: 'Buscar',
+                  onPressed: _manualSearch,
+                ),
+              ),
+              onSubmitted: (_) => _manualSearch(),
+            ),
+            const SizedBox(height: 6),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: _load,
+                icon: const Icon(Icons.my_location, size: 20),
+                label: const Text('Usar minha localização'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _placeCard(BuildContext context, Place place) {
+    final textTheme = Theme.of(context).textTheme;
+    final distance = place.distanceKm;
+    return Card(
+      child: InkWell(
+        onTap: () => _openPlace(place),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Container(
+                width: 54,
+                height: 54,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: BeerColors.amberPale,
+                ),
+                child: Icon(
+                  categoryIcon(place.category),
+                  size: 27,
+                  color: BeerColors.amber,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      place.name,
+                      style: textTheme.titleMedium,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 6),
+                    CategoryChip(category: place.category),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              if (distance != null)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      formatDistanceKm(distance),
+                      style: textTheme.titleLarge
+                          ?.copyWith(color: BeerColors.amber),
+                    ),
+                    Text('de você', style: textTheme.bodySmall),
+                  ],
+                ),
+              const SizedBox(width: 4),
+              const Icon(Icons.chevron_right, color: BeerColors.muted),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 
 import '../services.dart';
 import '../stats.dart';
+import '../theme.dart';
+import '../widgets.dart';
 import 'price_chart.dart';
 
 /// One catalog beer in one place: current prices across nearby places, the
@@ -61,8 +63,9 @@ class _BeerPageState extends State<BeerPage> {
         _history =
             await _service.priceHistory(widget.barcode, widget.place.id);
       }
-    } catch (e) {
-      _error = 'Não foi possível carregar esta cerveja: $e';
+    } catch (_) {
+      _error = 'Não foi possível carregar esta cerveja. '
+          'Confira sua conexão e tente de novo.';
     }
     if (mounted) setState(() => _loading = false);
   }
@@ -94,13 +97,15 @@ class _BeerPageState extends State<BeerPage> {
       await _load();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Preço registrado. Valeu por ajudar outros caçadores de cerveja!'),
+          content: Text(
+              'Preço registrado. Valeu por ajudar outros caçadores de cerveja!'),
         ));
       }
-    } catch (e) {
+    } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Não foi possível registrar: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Não foi possível registrar agora. Tente de novo.'),
+        ));
       }
     }
     if (mounted) setState(() => _busy = false);
@@ -110,85 +115,409 @@ class _BeerPageState extends State<BeerPage> {
   Widget build(BuildContext context) {
     final beer = _beer;
     return Scaffold(
-      appBar: AppBar(title: Text('Código ${widget.barcode}')),
+      appBar: beerAppBar(context, beer?.name ?? 'Cerveja'),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(
+              child: LoadingState(message: 'Buscando os preços...'),
+            )
           : ListView(
-              padding: const EdgeInsets.all(16),
               children: [
-                if (_error != null) Text(_error!),
-                if (beer == null) ..._notInCatalog(),
-                if (beer != null) ..._catalogBeer(beer),
+                PageColumn(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (_error != null) ...[
+                          InfoBanner(
+                            message: _error!,
+                            icon: Icons.cloud_off_outlined,
+                            isError: true,
+                            actionLabel: 'Tentar de novo',
+                            onAction: _load,
+                          ),
+                          const SizedBox(height: 16),
+                        ],
+                        if (beer == null && _error == null)
+                          ..._notInCatalog(context),
+                        if (beer != null) ..._catalogBeer(context, beer),
+                      ],
+                    ),
+                  ),
+                ),
               ],
             ),
     );
   }
 
-  List<Widget> _notInCatalog() {
+  List<Widget> _notInCatalog(BuildContext context) {
     return [
-      const Icon(Icons.search_off, size: 48),
+      Card(
+        child: EmptyState(
+          icon: Icons.search_off,
+          title: 'Ainda não está no catálogo',
+          message: 'As cervejas são pré-cadastradas pelos admins. '
+              'Passe este código para um admin e ele adiciona para você:',
+          actionLabel: 'Voltar e escanear outra',
+          actionIcon: Icons.qr_code_scanner,
+          onAction: () => Navigator.pop(context),
+        ),
+      ),
       const SizedBox(height: 16),
-      const Text('Esta cerveja ainda não está no catálogo.'),
-      const SizedBox(height: 8),
-      Text('As cervejas são pré-cadastradas pelos admins. Passe este código '
-          'para um admin e ele pode adicioná-la: ${widget.barcode}'),
+      Card(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              const Icon(Icons.barcode_reader, color: BeerColors.amber),
+              const SizedBox(width: 12),
+              Expanded(
+                child: SelectableText(
+                  widget.barcode,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     ];
   }
 
-  List<Widget> _catalogBeer(Beer beer) {
+  List<Widget> _catalogBeer(BuildContext context, Beer beer) {
+    // latestPricesFor returns cheapest first.
+    final cheapest = _latest.isEmpty ? null : _latest.first;
     return [
-      Text(beer.name, style: Theme.of(context).textTheme.headlineSmall),
-      Text('${beer.brand} · ${beer.style} · ${beer.volumeMl} ml · '
-          '${containerLabel(beer.container)}'),
+      _beerHeader(context, beer),
       const SizedBox(height: 20),
-      Text('Preços atuais', style: Theme.of(context).textTheme.titleMedium),
+      if (cheapest != null) ...[
+        _cheapestCard(context, cheapest),
+        const SizedBox(height: 24),
+      ],
+      const SectionTitle(icon: Icons.sell_outlined, title: 'Preços atuais'),
+      const SizedBox(height: 4),
+      Text(
+        'Mediana do dia mais recente em cada lugar, do mais barato '
+        'para o mais caro.',
+        style: Theme.of(context).textTheme.bodyMedium,
+      ),
+      const SizedBox(height: 14),
       if (_latest.isEmpty)
-        const Padding(
-          padding: EdgeInsets.symmetric(vertical: 8),
-          child: Text('Nenhum preço registrado ainda. Seja o primeiro abaixo.'),
+        const Card(
+          child: EmptyState(
+            icon: Icons.sell_outlined,
+            title: 'Nenhum preço ainda',
+            message: 'Ninguém registrou esta cerveja por aqui. '
+                'Seja o primeiro no formulário abaixo!',
+          ),
+        )
+      else
+        for (final price in _latest) ...[
+          _priceCard(context, price, isCheapest: price == cheapest),
+          const SizedBox(height: 10),
+        ],
+      const SizedBox(height: 14),
+      SectionTitle(
+        icon: Icons.show_chart,
+        title: 'Histórico em ${widget.place.name}',
+      ),
+      const SizedBox(height: 4),
+      Text(
+        'Um ponto por dia: a mediana dos preços registrados naquele dia.',
+        style: Theme.of(context).textTheme.bodyMedium,
+      ),
+      const SizedBox(height: 14),
+      Card(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 16, 16, 12),
+          child: PriceChart(points: _history),
         ),
-      for (final price in _latest)
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: Icon(price.placeId == widget.place.id
-              ? Icons.storefront
-              : Icons.storefront_outlined),
-          title: Text(_placeName(price.placeId)),
-          subtitle: Text(
-              '${price.dateKey} · ${price.recordCount} registro(s) naquele dia'),
-          trailing: Text(formatCents(price.medianCents),
-              style: Theme.of(context).textTheme.titleMedium),
-        ),
-      const SizedBox(height: 20),
-      Text('Histórico em ${widget.place.name} (um ponto por dia)',
-          style: Theme.of(context).textTheme.titleMedium),
-      const SizedBox(height: 8),
-      PriceChart(points: _history),
+      ),
       const SizedBox(height: 24),
-      Text('Registre o preço da prateleira aqui',
-          style: Theme.of(context).textTheme.titleMedium),
-      const SizedBox(height: 8),
-      Row(
-        children: [
-          Expanded(
-            child: TextField(
-              controller: _priceInput,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(
-                labelText: 'Preço (R\$)',
-                hintText: '12,99',
+      _recordForm(context),
+    ];
+  }
+
+  Widget _beerHeader(BuildContext context, Beer beer) {
+    final textTheme = Theme.of(context).textTheme;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 60,
+              height: 60,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                color: BeerColors.amberPale,
               ),
-              onSubmitted: (_) => _busy ? null : _recordPrice(),
+              child: const Icon(
+                Icons.sports_bar,
+                size: 31,
+                color: BeerColors.amber,
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(beer.name, style: textTheme.headlineSmall),
+                  const SizedBox(height: 3),
+                  Text(
+                    '${beer.brand} · ${beer.style}',
+                    style: textTheme.bodyLarge,
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      Chip(
+                        avatar: const Icon(Icons.local_drink_outlined,
+                            size: 18),
+                        label: Text(
+                            '${beer.volumeMl} ml · '
+                            '${containerLabel(beer.container)}'),
+                        materialTapTargetSize:
+                            MaterialTapTargetSize.shrinkWrap,
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      Chip(
+                        avatar:
+                            const Icon(Icons.barcode_reader, size: 18),
+                        label: Text(widget.barcode),
+                        materialTapTargetSize:
+                            MaterialTapTargetSize.shrinkWrap,
+                        visualDensity: VisualDensity.compact,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _cheapestCard(BuildContext context, LatestPrice cheapest) {
+    final textTheme = Theme.of(context).textTheme;
+    final isHere = cheapest.placeId == widget.place.id;
+    LatestPrice? here;
+    for (final price in _latest) {
+      if (price.placeId == widget.place.id) here = price;
+    }
+    final saving =
+        here == null ? 0 : here.medianCents - cheapest.medianCents;
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: BeerColors.heroGradient,
+        borderRadius: const BorderRadius.all(Radius.circular(20)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const InfoBadge(
+                icon: Icons.emoji_events_outlined,
+                label: 'Mais barato por perto',
+              ),
+              const Spacer(),
+              if (isHere)
+                const InfoBadge(
+                  icon: Icons.place,
+                  label: 'É aqui!',
+                  background: BeerColors.amberPale,
+                  foreground: Color(0xFF5C3A08),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Semantics(
+            label: 'Menor preço: ${formatCents(cheapest.medianCents)} '
+                'em ${_placeName(cheapest.placeId)}',
+            child: ExcludeSemantics(
+              child: Text(
+                formatCents(cheapest.medianCents),
+                style: textTheme.displaySmall?.copyWith(
+                  color: Colors.white,
+                  fontSize: 44,
+                ),
+              ),
             ),
           ),
-          const SizedBox(width: 12),
-          FilledButton(
-            onPressed: _busy ? null : _recordPrice,
-            child: const Text('Registrar'),
+          const SizedBox(height: 4),
+          Text(
+            isHere
+                ? 'Em ${widget.place.name}, onde você está. '
+                    'Pode pegar sem culpa!'
+                : 'Em ${_placeName(cheapest.placeId)}'
+                    '${saving > 0 ? ' — você economiza '
+                        '${formatCents(saving)} em relação a '
+                        '${widget.place.name}.' : '.'}',
+            style: textTheme.bodyLarge
+                ?.copyWith(color: const Color(0xFFFFE9C7)),
           ),
         ],
       ),
-    ];
+    );
+  }
+
+  Widget _priceCard(
+    BuildContext context,
+    LatestPrice price, {
+    required bool isCheapest,
+  }) {
+    final textTheme = Theme.of(context).textTheme;
+    final isHere = price.placeId == widget.place.id;
+    return Card(
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.all(Radius.circular(20)),
+        side: BorderSide(
+          color: isCheapest ? BeerColors.success : BeerColors.outline,
+          width: isCheapest ? 2 : 1,
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: isCheapest
+                    ? BeerColors.successPale
+                    : const Color(0xFFFFF0D6),
+              ),
+              child: Icon(
+                isHere ? Icons.place : Icons.storefront_outlined,
+                size: 24,
+                color: isCheapest ? BeerColors.success : BeerColors.amber,
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    _placeName(price.placeId),
+                    style: textTheme.titleMedium,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    '${formatDateKey(price.dateKey)} · '
+                    '${price.recordCount} '
+                    '${price.recordCount == 1 ? 'registro' : 'registros'} '
+                    'naquele dia',
+                    style: textTheme.bodySmall,
+                  ),
+                  if (isCheapest || isHere) ...[
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        if (isCheapest)
+                          const InfoBadge(
+                            icon: Icons.savings_outlined,
+                            label: 'Mais barato',
+                          ),
+                        if (isHere)
+                          const InfoBadge(
+                            icon: Icons.place,
+                            label: 'Você está aqui',
+                            background: BeerColors.amberPale,
+                            foreground: Color(0xFF5C3A08),
+                          ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            Text(
+              formatCents(price.medianCents),
+              style: textTheme.headlineSmall?.copyWith(
+                color: isCheapest ? BeerColors.success : BeerColors.ink,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _recordForm(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.edit_note, color: BeerColors.amber, size: 26),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Viu o preço na prateleira?',
+                    style: textTheme.titleLarge,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Registre quanto está custando aqui em ${widget.place.name} '
+              'e ajude o próximo caçador de cerveja.',
+              style: textTheme.bodyMedium,
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _priceInput,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              textInputAction: TextInputAction.done,
+              style: textTheme.titleLarge,
+              decoration: const InputDecoration(
+                labelText: 'Preço na prateleira',
+                hintText: '12,99',
+                prefixText: 'R\$ ',
+                helperText: 'Use vírgula para os centavos: 12,99.',
+              ),
+              onSubmitted: (_) => _busy ? null : _recordPrice(),
+            ),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: _busy ? null : _recordPrice,
+              icon: _busy
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        color: Colors.white,
+                      ),
+                    )
+                  : const Icon(Icons.check),
+              label: Text(_busy ? 'Registrando...' : 'Registrar preço'),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
