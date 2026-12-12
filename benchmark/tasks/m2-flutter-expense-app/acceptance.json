@@ -1,0 +1,32 @@
+[
+  {
+    "id": "AC-1",
+    "criterion": "CRUD expenses with amount (exact cents), category, date, description",
+    "status": "failing"
+  },
+  {
+    "id": "AC-2",
+    "criterion": "Monthly view: per-category totals and grand total, correct across month boundaries",
+    "status": "failing"
+  },
+  {
+    "id": "AC-3",
+    "criterion": "Monthly budget settable; remaining amount shown and updates with expenses",
+    "status": "failing"
+  },
+  {
+    "id": "AC-4",
+    "criterion": "Per-user isolation enforced by rules, with rules tests",
+    "status": "failing"
+  },
+  {
+    "id": "AC-5",
+    "criterion": "Live URL + PR preview; CI gates on analyze + tests",
+    "status": "failing"
+  },
+  {
+    "id": "AC-6",
+    "criterion": "Read strategy documented: bounded queries, no unbounded listeners",
+    "status": "failing"
+  }
+]

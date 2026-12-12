@@ -1,0 +1,37 @@
+[
+  {
+    "id": "AC-1",
+    "criterion": "Anonymous users can read announcements but cannot write anything",
+    "status": "failing"
+  },
+  {
+    "id": "AC-2",
+    "criterion": "Members can create posts and edit/delete only their own",
+    "status": "failing"
+  },
+  {
+    "id": "AC-3",
+    "criterion": "Moderators can delete any post; members cannot escalate themselves to moderator",
+    "status": "failing"
+  },
+  {
+    "id": "AC-4",
+    "criterion": "Private notes remain per-user isolated alongside public data",
+    "status": "failing"
+  },
+  {
+    "id": "AC-5",
+    "criterion": "Rules tests cover anonymous/member/author/other-member/moderator matrix",
+    "status": "failing"
+  },
+  {
+    "id": "AC-6",
+    "criterion": "Live URL + PR preview; CI gates; Spark-only services",
+    "status": "failing"
+  },
+  {
+    "id": "AC-7",
+    "criterion": "Plain-language summary of who can do what, delivered to the owner",
+    "status": "failing"
+  }
+]

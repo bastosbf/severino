@@ -1,0 +1,32 @@
+[
+  {
+    "id": "AC-1",
+    "criterion": "add creates an expense with a stable id and persists it across runs",
+    "status": "failing"
+  },
+  {
+    "id": "AC-2",
+    "criterion": "list shows expenses (id, date, amount, category, description), filterable by month",
+    "status": "failing"
+  },
+  {
+    "id": "AC-3",
+    "criterion": "summary shows per-category totals and grand total for the month, exact to the cent",
+    "status": "failing"
+  },
+  {
+    "id": "AC-4",
+    "criterion": "delete removes exactly the given id; deleting a missing id errors cleanly",
+    "status": "failing"
+  },
+  {
+    "id": "AC-5",
+    "criterion": "invalid amount, missing arguments, and malformed month exit non-zero without traceback",
+    "status": "failing"
+  },
+  {
+    "id": "AC-6",
+    "criterion": "corrupt/missing data file is handled without data loss or crash",
+    "status": "failing"
+  }
+]

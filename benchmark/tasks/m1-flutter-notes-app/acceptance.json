@@ -1,0 +1,37 @@
+[
+  {
+    "id": "AC-1",
+    "criterion": "User can sign up, sign in, sign out with email/password",
+    "status": "failing"
+  },
+  {
+    "id": "AC-2",
+    "criterion": "Signed-in user can create, list (newest first), and delete their own notes",
+    "status": "failing"
+  },
+  {
+    "id": "AC-3",
+    "criterion": "A second user cannot read or write the first user's notes (rules test evidence)",
+    "status": "failing"
+  },
+  {
+    "id": "AC-4",
+    "criterion": "Anonymous access to notes data is denied",
+    "status": "failing"
+  },
+  {
+    "id": "AC-5",
+    "criterion": "App is live at a public Firebase Hosting URL; PR preview URL works",
+    "status": "failing"
+  },
+  {
+    "id": "AC-6",
+    "criterion": "CI gates deploy on analyze + tests; no secrets in repo",
+    "status": "failing"
+  },
+  {
+    "id": "AC-7",
+    "criterion": "No Blaze-only service enabled; reads are paginated/limited",
+    "status": "failing"
+  }
+]

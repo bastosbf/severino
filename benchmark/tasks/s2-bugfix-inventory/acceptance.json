@@ -1,0 +1,22 @@
+[
+  {
+    "id": "AC-1",
+    "criterion": "All public tests pass",
+    "status": "failing"
+  },
+  {
+    "id": "AC-2",
+    "criterion": "Hidden tests for the same behaviors pass (edge cases included)",
+    "status": "failing"
+  },
+  {
+    "id": "AC-3",
+    "criterion": "Public API unchanged; no unrelated refactors in the diff",
+    "status": "failing"
+  },
+  {
+    "id": "AC-4",
+    "criterion": "A regression test exists for each fixed bug",
+    "status": "failing"
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "AC-1",
+    "criterion": "Owner can share a note with another registered user by email; recipient can read it",
+    "status": "failing"
+  },
+  {
+    "id": "AC-2",
+    "criterion": "Recipient cannot edit, delete, or re-share the note",
+    "status": "failing"
+  },
+  {
+    "id": "AC-3",
+    "criterion": "Owner can revoke; revoked user immediately loses read access (rules evidence)",
+    "status": "failing"
+  },
+  {
+    "id": "AC-4",
+    "criterion": "Non-recipients still cannot access the note; anonymous denied",
+    "status": "failing"
+  },
+  {
+    "id": "AC-5",
+    "criterion": "Existing template behavior and tests still pass; rules tests extended for sharing matrix",
+    "status": "failing"
+  },
+  {
+    "id": "AC-6",
+    "criterion": "Live URL updated via CI; PR preview shows the feature",
+    "status": "failing"
+  }
+]

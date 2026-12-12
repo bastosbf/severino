@@ -1,0 +1,1 @@
+date,task_id,tier,condition,model_id,harness,run_index,correctness_pass_rate,acceptance_met,acceptance_total,wall_clock_min,tokens_total,tool_calls,iterations,human_interventions,throttled,notes,log_url
