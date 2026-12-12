@@ -1,6 +1,6 @@
 
 {
-  "name": "market-prices-rules-tests",
+  "name": "beer-prices-rules-tests",
   "private": true,
   "type": "module",
   "scripts": {

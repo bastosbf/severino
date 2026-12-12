@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:market_prices/geo.dart';
-import 'package:market_prices/stats.dart';
+import 'package:beer_prices/geo.dart';
+import 'package:beer_prices/stats.dart';
 
 void main() {
   group('geohashEncode', () {

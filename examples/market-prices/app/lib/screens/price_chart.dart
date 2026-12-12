@@ -17,7 +17,7 @@ class PriceChart extends StatelessWidget {
     if (points.isEmpty) {
       return const Padding(
         padding: EdgeInsets.all(16),
-        child: Text('No price history in this market yet. '
+        child: Text('No price history in this place yet. '
             'Record the first price below.'),
       );
     }

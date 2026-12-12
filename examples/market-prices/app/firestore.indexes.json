@@ -1,7 +1,7 @@
 {
   "indexes": [
     {
-      "collectionGroup": "markets",
+      "collectionGroup": "places",
       "queryScope": "COLLECTION",
       "fields": [
         {
@@ -15,21 +15,7 @@
       ]
     },
     {
-      "collectionGroup": "markets",
-      "queryScope": "COLLECTION",
-      "fields": [
-        {
-          "fieldPath": "status",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "createdAt",
-          "order": "ASCENDING"
-        }
-      ]
-    },
-    {
-      "collectionGroup": "products",
+      "collectionGroup": "places",
       "queryScope": "COLLECTION",
       "fields": [
         {
@@ -51,7 +37,7 @@
           "order": "ASCENDING"
         },
         {
-          "fieldPath": "marketId",
+          "fieldPath": "placeId",
           "order": "ASCENDING"
         },
         {
@@ -69,7 +55,7 @@
           "order": "ASCENDING"
         },
         {
-          "fieldPath": "marketId",
+          "fieldPath": "placeId",
           "order": "ASCENDING"
         },
         {

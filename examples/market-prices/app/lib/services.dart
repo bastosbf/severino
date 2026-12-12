@@ -3,14 +3,15 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'geo.dart';
 import 'stats.dart';
 
-/// Firestore access for Market Prices. All queries are bounded (limit()) —
+/// Firestore access for Beer Prices. All queries are bounded (limit()) —
 /// Firestore meters reads per document and this app lives on the free
 /// Spark plan. Security rules, not this code, are the authorization layer.
 
-class Market {
-  const Market({
+class Place {
+  const Place({
     required this.id,
     required this.name,
+    required this.category,
     required this.lat,
     required this.lng,
     required this.status,
@@ -19,27 +20,32 @@ class Market {
 
   final String id;
   final String name;
+
+  /// bar | market | restaurant | other
+  final String category;
   final double lat;
   final double lng;
   final String status; // pending | approved | rejected
 
-  /// Set when the market came from a nearby search.
+  /// Set when the place came from a nearby search.
   final double? distanceKm;
 
-  factory Market.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
+  factory Place.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
     final data = doc.data() ?? {};
-    return Market(
+    return Place(
       id: doc.id,
       name: (data['name'] as String?) ?? '',
+      category: (data['category'] as String?) ?? 'other',
       lat: (data['lat'] as num?)?.toDouble() ?? 0,
       lng: (data['lng'] as num?)?.toDouble() ?? 0,
       status: (data['status'] as String?) ?? 'pending',
     );
   }
 
-  Market withDistance(double km) => Market(
+  Place withDistance(double km) => Place(
         id: id,
         name: name,
+        category: category,
         lat: lat,
         lng: lng,
         status: status,
@@ -47,31 +53,42 @@ class Market {
       );
 }
 
-class Product {
-  const Product({
+class Beer {
+  const Beer({
     required this.barcode,
     required this.name,
     required this.brand,
-    required this.status,
+    required this.style,
+    required this.volumeMl,
+    required this.container,
   });
 
   final String barcode;
   final String name;
   final String brand;
-  final String status;
+  final String style;
+  final int volumeMl;
 
-  factory Product.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
+  /// can | bottle | longneck | draft | other
+  final String container;
+
+  /// "Heineken Long Neck 330 ml" style label for lists.
+  String get label => '$name · $volumeMl ml · $container';
+
+  factory Beer.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
     final data = doc.data() ?? {};
-    return Product(
+    return Beer(
       barcode: doc.id,
       name: (data['name'] as String?) ?? '',
       brand: (data['brand'] as String?) ?? '',
-      status: (data['status'] as String?) ?? 'pending',
+      style: (data['style'] as String?) ?? '',
+      volumeMl: (data['volumeMl'] as num?)?.toInt() ?? 0,
+      container: (data['container'] as String?) ?? 'other',
     );
   }
 }
 
-/// One chart point: the median price of one day in one market.
+/// One chart point: the median price of one day in one place.
 class DailyPrice {
   const DailyPrice({
     required this.dateKey,
@@ -84,31 +101,31 @@ class DailyPrice {
   final int recordCount;
 }
 
-/// Current price of a product in one market (latest day's median).
+/// Current price of a beer in one place (latest day's median).
 class LatestPrice {
   const LatestPrice({
-    required this.marketId,
+    required this.placeId,
     required this.medianCents,
     required this.dateKey,
     required this.recordCount,
   });
 
-  final String marketId;
+  final String placeId;
   final int medianCents;
   final String dateKey;
   final int recordCount;
 }
 
-class MarketPricesService {
-  MarketPricesService([FirebaseFirestore? firestore])
+class BeerPricesService {
+  BeerPricesService([FirebaseFirestore? firestore])
       : _db = firestore ?? FirebaseFirestore.instance;
 
   final FirebaseFirestore _db;
 
-  CollectionReference<Map<String, dynamic>> get _markets =>
-      _db.collection('markets');
-  CollectionReference<Map<String, dynamic>> get _products =>
-      _db.collection('products');
+  CollectionReference<Map<String, dynamic>> get _places =>
+      _db.collection('places');
+  CollectionReference<Map<String, dynamic>> get _beers =>
+      _db.collection('beers');
   CollectionReference<Map<String, dynamic>> get _prices =>
       _db.collection('prices');
   CollectionReference<Map<String, dynamic>> get _dailyPrices =>
@@ -121,20 +138,20 @@ class MarketPricesService {
     return doc.exists;
   }
 
-  /// Approved markets within [radiusKm] of a point, nearest first.
+  /// Approved places within [radiusKm] of a point, nearest first.
   /// Geohash range queries find candidates; exact distance filters them.
-  Future<List<Market>> nearbyMarkets(
+  Future<List<Place>> nearbyPlaces(
       double lat, double lng, double radiusKm) async {
-    final found = <String, Market>{};
+    final found = <String, Place>{};
     for (final (start, end) in geohashQueryBounds(lat, lng, radiusKm)) {
-      final snap = await _markets
+      final snap = await _places
           .where('status', isEqualTo: 'approved')
           .where('geohash', isGreaterThanOrEqualTo: start)
           .where('geohash', isLessThanOrEqualTo: end)
           .limit(50)
           .get();
       for (final doc in snap.docs) {
-        found[doc.id] = Market.fromDoc(doc);
+        found[doc.id] = Place.fromDoc(doc);
       }
     }
     final nearby = found.values
@@ -146,31 +163,33 @@ class MarketPricesService {
   }
 
   /// Manual fallback when GPS is unavailable. MVP-simple: fetch a bounded
-  /// page of approved markets and filter by name on the client. Fine while
-  /// the market count is small; revisit with a search index later.
-  Future<List<Market>> searchMarketsByName(String query) async {
-    final snap = await _markets
+  /// page of approved places and filter by name on the client. Fine while
+  /// the place count is small; revisit with a search index later.
+  Future<List<Place>> searchPlacesByName(String query) async {
+    final snap = await _places
         .where('status', isEqualTo: 'approved')
         .limit(100)
         .get();
     final q = query.trim().toLowerCase();
     return snap.docs
-        .map(Market.fromDoc)
+        .map(Place.fromDoc)
         .where((m) => q.isEmpty || m.name.toLowerCase().contains(q))
         .toList()
       ..sort((a, b) => a.name.compareTo(b.name));
   }
 
-  /// Submits a market at the shopper's current GPS point. It stays pending
-  /// (invisible to other shoppers) until an admin approves it.
-  Future<void> submitMarket({
+  /// Submits a place (bar/market/restaurant/other) at the user's GPS point. It stays pending
+  /// (invisible to other users) until an admin approves it.
+  Future<void> submitPlace({
     required String name,
+    required String category,
     required double lat,
     required double lng,
     required String uid,
   }) {
-    return _markets.add({
+    return _places.add({
       'name': name.trim(),
+      'category': category,
       'lat': lat,
       'lng': lng,
       'geohash': geohashEncode(lat, lng),
@@ -180,27 +199,41 @@ class MarketPricesService {
     });
   }
 
-  Future<Product?> productByBarcode(String barcode) async {
-    final doc = await _products.doc(barcode).get();
-    return doc.exists ? Product.fromDoc(doc) : null;
+  Future<Beer?> beerByBarcode(String barcode) async {
+    final doc = await _beers.doc(barcode).get();
+    return doc.exists ? Beer.fromDoc(doc) : null;
   }
 
-  /// Submits an unknown product for approval. The barcode is the document
-  /// id, so the same product can never be registered twice.
-  Future<void> submitProduct({
+  /// The pre-registered catalog, name order. Bounded; the catalog is
+  /// curated by admins and expected to stay small in v1.
+  Future<List<Beer>> catalog({int limit = 200}) async {
+    final snap = await _beers.orderBy('name').limit(limit).get();
+    return snap.docs.map(Beer.fromDoc).toList();
+  }
+
+  /// Admin-only by security rules: add or edit a catalog beer. The barcode
+  /// is the document id, so the same beer can never be registered twice.
+  Future<void> upsertBeer({
     required String barcode,
     required String name,
     required String brand,
-    required String uid,
+    required String style,
+    required int volumeMl,
+    required String container,
   }) {
-    return _products.doc(barcode).set({
+    return _beers.doc(barcode).set({
       'name': name.trim(),
       'brand': brand.trim(),
-      'status': 'pending',
-      'submittedBy': uid,
+      'style': style.trim(),
+      'volumeMl': volumeMl,
+      'container': container,
       'createdAt': FieldValue.serverTimestamp(),
-    });
+      'updatedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
   }
+
+  /// Admin-only by security rules.
+  Future<void> deleteBeer(String barcode) => _beers.doc(barcode).delete();
 
   /// Records one shelf price, then refreshes the denormalized daily and
   /// latest median documents. Multiple records per day are expected; the
@@ -208,7 +241,7 @@ class MarketPricesService {
   /// median trade-off (no Cloud Functions on the free plan).
   Future<void> recordPrice({
     required String barcode,
-    required String marketId,
+    required String placeId,
     required int priceCents,
     required String uid,
     DateTime? now,
@@ -216,7 +249,7 @@ class MarketPricesService {
     final day = dateKey(now ?? DateTime.now());
     await _prices.add({
       'barcode': barcode,
-      'marketId': marketId,
+      'placeId': placeId,
       'priceCents': priceCents,
       'currency': 'BRL',
       'userId': uid,
@@ -226,7 +259,7 @@ class MarketPricesService {
 
     final daySnap = await _prices
         .where('barcode', isEqualTo: barcode)
-        .where('marketId', isEqualTo: marketId)
+        .where('placeId', isEqualTo: placeId)
         .where('dateKey', isEqualTo: day)
         .limit(200)
         .get();
@@ -235,22 +268,22 @@ class MarketPricesService {
         .toList();
     final median = medianCents(cents);
 
-    await _dailyPrices.doc('${barcode}_${marketId}_$day').set({
+    await _dailyPrices.doc('${barcode}_${placeId}_$day').set({
       'barcode': barcode,
-      'marketId': marketId,
+      'placeId': placeId,
       'dateKey': day,
       'medianCents': median,
       'recordCount': cents.length,
       'updatedAt': FieldValue.serverTimestamp(),
     });
 
-    final latestRef = _latestPrices.doc('${barcode}_$marketId');
+    final latestRef = _latestPrices.doc('${barcode}_$placeId');
     final latest = await latestRef.get();
     final latestDay = latest.data()?['dateKey'] as String?;
     if (latestDay == null || day.compareTo(latestDay) >= 0) {
       await latestRef.set({
         'barcode': barcode,
-        'marketId': marketId,
+        'placeId': placeId,
         'dateKey': day,
         'medianCents': median,
         'recordCount': cents.length,
@@ -259,7 +292,7 @@ class MarketPricesService {
     }
   }
 
-  /// Current price of a product across markets (latest day's median each).
+  /// Current price of a beer across places (latest day's median each).
   Future<List<LatestPrice>> latestPricesFor(String barcode) async {
     final snap = await _latestPrices
         .where('barcode', isEqualTo: barcode)
@@ -268,7 +301,7 @@ class MarketPricesService {
     return snap.docs.map((doc) {
       final data = doc.data();
       return LatestPrice(
-        marketId: (data['marketId'] as String?) ?? '',
+        placeId: (data['placeId'] as String?) ?? '',
         medianCents: (data['medianCents'] as num?)?.toInt() ?? 0,
         dateKey: (data['dateKey'] as String?) ?? '',
         recordCount: (data['recordCount'] as num?)?.toInt() ?? 0,
@@ -278,11 +311,11 @@ class MarketPricesService {
   }
 
   /// Price history for the chart: one point per day, oldest first.
-  Future<List<DailyPrice>> priceHistory(String barcode, String marketId,
+  Future<List<DailyPrice>> priceHistory(String barcode, String placeId,
       {int maxDays = 90}) async {
     final snap = await _dailyPrices
         .where('barcode', isEqualTo: barcode)
-        .where('marketId', isEqualTo: marketId)
+        .where('placeId', isEqualTo: placeId)
         .orderBy('dateKey', descending: true)
         .limit(maxDays)
         .get();
@@ -298,36 +331,22 @@ class MarketPricesService {
 
   // --- Admin ---------------------------------------------------------------
 
-  Future<List<Market>> pendingMarkets() async {
-    final snap = await _markets
+  Future<List<Place>> pendingPlaces() async {
+    final snap = await _places
         .where('status', isEqualTo: 'pending')
         .orderBy('createdAt')
         .limit(50)
         .get();
-    return snap.docs.map(Market.fromDoc).toList();
+    return snap.docs.map(Place.fromDoc).toList();
   }
 
-  Future<List<Product>> pendingProducts() async {
-    final snap = await _products
-        .where('status', isEqualTo: 'pending')
-        .orderBy('createdAt')
-        .limit(50)
-        .get();
-    return snap.docs.map(Product.fromDoc).toList();
-  }
 
-  /// Admin-only by security rules; a shopper calling this gets denied.
-  Future<void> setMarketStatus(String marketId, String status, String uid) {
-    return _markets.doc(marketId).update({
+  /// Admin-only by security rules; a user calling this gets denied.
+  Future<void> setPlaceStatus(String placeId, String status, String uid) {
+    return _places.doc(placeId).update({
       'status': status,
       'approvedBy': uid,
     });
   }
 
-  Future<void> setProductStatus(String barcode, String status, String uid) {
-    return _products.doc(barcode).update({
-      'status': status,
-      'approvedBy': uid,
-    });
-  }
 }

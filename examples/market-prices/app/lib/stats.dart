@@ -14,7 +14,7 @@ int medianCents(List<int> values) {
 }
 
 /// Local calendar day key, `YYYY-MM-DD`. Price records group by the
-/// shopper's local day, so this deliberately uses local time, not UTC.
+/// user's local day, so this deliberately uses local time, not UTC.
 String dateKey(DateTime dateTime) {
   final local = dateTime.toLocal();
   final y = local.year.toString().padLeft(4, '0');

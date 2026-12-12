@@ -1,51 +1,56 @@
 [
   {
     "id": "AC-1",
-    "criterion": "Shopper sees approved markets within the radius from GPS and can pick one when several are in range",
+    "criterion": "User sees approved places (bar/market/restaurant/other) within the radius from GPS and can pick one when several are in range",
     "status": "failing"
   },
   {
     "id": "AC-2",
-    "criterion": "GPS denied or empty radius falls back to manual market search",
+    "criterion": "GPS denied or empty radius falls back to manual place search",
     "status": "failing"
   },
   {
     "id": "AC-3",
-    "criterion": "Submitted market captures current GPS, stays pending and invisible until admin approval",
+    "criterion": "Submitted place captures current GPS and a valid category, stays pending and invisible until admin approval",
     "status": "failing"
   },
   {
     "id": "AC-4",
-    "criterion": "Scanning an approved product barcode shows current price per nearby market and the history chart",
+    "criterion": "Scanning a catalog beer barcode shows current price per nearby place and the history chart",
     "status": "failing"
   },
   {
     "id": "AC-5",
-    "criterion": "Scanning an unknown barcode offers product submission; product stays pending until admin approval",
+    "criterion": "Scanning an unknown barcode shows a not-in-catalog state with the barcode; users have no way to add beers",
     "status": "failing"
   },
   {
     "id": "AC-6",
-    "criterion": "Multiple price records per product/market/day are accepted and kept with author and timestamp",
+    "criterion": "Beer catalog is pre-registered by admins only: user writes to beers are denied in rules, admin add/edit works",
     "status": "failing"
   },
   {
     "id": "AC-7",
-    "criterion": "Chart shows exactly one point per day: the median of that day's records",
+    "criterion": "Multiple price records per beer/place/day are accepted and kept with author and timestamp",
     "status": "failing"
   },
   {
     "id": "AC-8",
-    "criterion": "Non-admin cannot approve submissions or grant admin; rules tests cover shopper/admin/anonymous",
+    "criterion": "Chart shows exactly one point per day: the median of that day's records",
     "status": "failing"
   },
   {
     "id": "AC-9",
-    "criterion": "Price records are immutable and validated (positive cents, own uid) in security rules",
+    "criterion": "Non-admin cannot approve places or grant admin; rules tests cover user/admin/anonymous and place category validation",
     "status": "failing"
   },
   {
     "id": "AC-10",
+    "criterion": "Price records are immutable and validated (positive cents, own uid) in security rules",
+    "status": "failing"
+  },
+  {
+    "id": "AC-11",
     "criterion": "App live on Firebase Hosting via CI; Spark-only services; bounded queries documented",
     "status": "failing"
   }

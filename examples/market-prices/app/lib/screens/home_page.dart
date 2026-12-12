@@ -4,10 +4,10 @@ import 'package:geolocator/geolocator.dart';
 
 import '../services.dart';
 import 'admin_page.dart';
-import 'market_page.dart';
+import 'place_page.dart';
 
-/// Home: nearby approved markets from GPS, radius selector, manual search
-/// fallback, market submission, and the admin queue entry for admins.
+/// Home: nearby approved places from GPS, radius selector, manual search
+/// fallback, place submission, and the admin queue entry for admins.
 class HomePage extends StatefulWidget {
   const HomePage({super.key, required this.user});
 
@@ -18,12 +18,12 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  final _service = MarketPricesService();
+  final _service = BeerPricesService();
   final _search = TextEditingController();
 
   double _radiusKm = 5;
   Position? _position;
-  List<Market> _markets = [];
+  List<Place> _places = [];
   bool _loading = true;
   bool _isAdmin = false;
   String? _message;
@@ -64,19 +64,19 @@ class _HomePageState extends State<HomePage> {
       _isAdmin = await _service.isAdmin(widget.user.uid);
       _position = await _currentPosition();
       if (_position == null) {
-        _message = 'Location unavailable. Search for your market by name.';
-        _markets = await _service.searchMarketsByName('');
+        _message = 'Location unavailable. Search for your place by name.';
+        _places = await _service.searchPlacesByName('');
       } else {
-        _markets = await _service.nearbyMarkets(
+        _places = await _service.nearbyPlaces(
             _position!.latitude, _position!.longitude, _radiusKm);
-        if (_markets.isEmpty) {
+        if (_places.isEmpty) {
           _message =
-              'No approved markets within ${_radiusKm.toInt()} km. '
-              'Try a larger radius, search by name, or submit this market.';
+              'No approved places within ${_radiusKm.toInt()} km. '
+              'Try a larger radius, search by name, or submit this place.';
         }
       }
     } catch (e) {
-      _message = 'Could not load markets: $e';
+      _message = 'Could not load places: $e';
     }
     if (mounted) setState(() => _loading = false);
   }
@@ -84,33 +84,52 @@ class _HomePageState extends State<HomePage> {
   Future<void> _manualSearch() async {
     setState(() => _loading = true);
     try {
-      _markets = await _service.searchMarketsByName(_search.text);
-      _message = _markets.isEmpty ? 'No markets match that search.' : null;
+      _places = await _service.searchPlacesByName(_search.text);
+      _message = _places.isEmpty ? 'No places match that search.' : null;
     } catch (e) {
       _message = 'Search failed: $e';
     }
     if (mounted) setState(() => _loading = false);
   }
 
-  Future<void> _submitMarket() async {
+  Future<void> _submitPlace() async {
     final position = _position ?? await _currentPosition();
     if (!mounted) return;
     if (position == null) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('GPS is required to submit a market, so its '
+        content: Text('GPS is required to submit a place, so its '
             'location is captured where you are standing.'),
       ));
       return;
     }
     final nameController = TextEditingController();
+    var category = 'bar';
     final name = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Submit this market'),
-        content: TextField(
-          controller: nameController,
-          decoration: const InputDecoration(labelText: 'Market name'),
-          autofocus: true,
+        title: const Text('Submit this place'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: nameController,
+              decoration: const InputDecoration(labelText: 'Place name'),
+              autofocus: true,
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              value: category,
+              decoration: const InputDecoration(labelText: 'Category'),
+              items: const [
+                DropdownMenuItem(value: 'bar', child: Text('Bar')),
+                DropdownMenuItem(value: 'market', child: Text('Market')),
+                DropdownMenuItem(
+                    value: 'restaurant', child: Text('Restaurant')),
+                DropdownMenuItem(value: 'other', child: Text('Other')),
+              ],
+              onChanged: (value) => category = value ?? 'other',
+            ),
+          ],
         ),
         actions: [
           TextButton(
@@ -124,15 +143,16 @@ class _HomePageState extends State<HomePage> {
       ),
     );
     if (name == null || name.trim().isEmpty || !mounted) return;
-    await _service.submitMarket(
+    await _service.submitPlace(
       name: name,
+      category: category,
       lat: position.latitude,
       lng: position.longitude,
       uid: widget.user.uid,
     );
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-      content: Text('Market submitted. It appears here once an admin approves it.'),
+      content: Text('Place submitted. It appears here once an admin approves it.'),
     ));
   }
 
@@ -140,7 +160,7 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Market Prices'),
+        title: const Text('Beer Prices'),
         actions: [
           if (_isAdmin)
             IconButton(
@@ -160,9 +180,9 @@ class _HomePageState extends State<HomePage> {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: _submitMarket,
+        onPressed: _submitPlace,
         icon: const Icon(Icons.add_location_alt),
-        label: const Text('Submit market'),
+        label: const Text('Submit place'),
       ),
       body: Column(
         children: [
@@ -190,7 +210,7 @@ class _HomePageState extends State<HomePage> {
                       child: TextField(
                         controller: _search,
                         decoration: const InputDecoration(
-                          labelText: 'Search market by name',
+                          labelText: 'Search place by name',
                           prefixIcon: Icon(Icons.search),
                         ),
                         onSubmitted: (_) => _manualSearch(),
@@ -214,24 +234,25 @@ class _HomePageState extends State<HomePage> {
             child: _loading
                 ? const Center(child: CircularProgressIndicator())
                 : ListView.builder(
-                    itemCount: _markets.length,
+                    itemCount: _places.length,
                     itemBuilder: (context, index) {
-                      final market = _markets[index];
-                      final distance = market.distanceKm;
+                      final place = _places[index];
+                      final distance = place.distanceKm;
                       return ListTile(
                         leading: const Icon(Icons.storefront),
-                        title: Text(market.name),
-                        subtitle: distance == null
-                            ? null
-                            : Text('${distance.toStringAsFixed(1)} km away'),
+                        title: Text(place.name),
+                        subtitle: Text(distance == null
+                            ? place.category
+                            : '${place.category} · '
+                                '${distance.toStringAsFixed(1)} km away'),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () => Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (_) => MarketPage(
+                            builder: (_) => PlacePage(
                               user: widget.user,
-                              market: market,
-                              nearbyMarkets: _markets,
+                              place: place,
+                              nearbyPlaces: _places,
                             ),
                           ),
                         ),

@@ -1,9 +1,10 @@
 rules_version = '2';
 
-// Market Prices rules: deny by default. Rules are the authorization layer
+// Beer Prices rules: deny by default. Beers are a pre-registered,
+// admin-curated catalog; places are user-submitted with admin approval. Rules are the authorization layer
 // (no backend on the free Spark plan). See ../ARCHITECTURE.md.
 //
-// Roles: shoppers are any signed-in user. Admins are uids with a document
+// Roles: users are any signed-in user. Admins are uids with a document
 // in admins/{uid}; the project owner bootstraps the first admin in the
 // Firebase console. Nobody can approve their own submission.
 service cloud.firestore {
@@ -18,10 +19,12 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
 
-    function validMarket(data) {
+    function validPlace(data) {
       return data.keys().hasOnly(
-            ['name', 'lat', 'lng', 'geohash', 'status', 'submittedBy', 'createdAt'])
+            ['name', 'category', 'lat', 'lng', 'geohash', 'status',
+             'submittedBy', 'createdAt'])
         && data.name is string && data.name.size() > 0 && data.name.size() <= 120
+        && data.category in ['bar', 'market', 'restaurant', 'other']
         && data.lat is number && data.lat >= -90 && data.lat <= 90
         && data.lng is number && data.lng >= -180 && data.lng <= 180
         && data.geohash is string && data.geohash.size() >= 1
@@ -29,12 +32,17 @@ service cloud.firestore {
         && data.createdAt is timestamp;
     }
 
-    function validProduct(data) {
+    function validBeer(data) {
       return data.keys().hasOnly(
-            ['name', 'brand', 'status', 'submittedBy', 'createdAt'])
+            ['name', 'brand', 'style', 'volumeMl', 'container',
+             'createdAt', 'updatedAt'])
         && data.name is string && data.name.size() > 0 && data.name.size() <= 160
         && data.brand is string && data.brand.size() <= 80
-        && data.createdAt is timestamp;
+        && data.style is string && data.style.size() <= 80
+        && data.volumeMl is int && data.volumeMl > 0 && data.volumeMl <= 5000
+        && data.container in ['can', 'bottle', 'longneck', 'draft', 'other']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
     }
 
     // Admin status transition: only status/approvedBy may change, and the
@@ -47,13 +55,13 @@ service cloud.firestore {
     }
 
     match /admins/{uid} {
-      // A shopper may check their own admin status; admins manage the list.
+      // A user may check their own admin status; admins manage the list.
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
       allow write: if isAdmin();
     }
 
-    match /markets/{marketId} {
-      // Approved markets are visible to shoppers; pending ones only to the
+    match /places/{placeId} {
+      // Approved places are visible to users; pending ones only to the
       // submitter and admins.
       allow read: if signedIn()
         && (resource.data.status == 'approved'
@@ -62,21 +70,16 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.status == 'pending'
         && request.resource.data.submittedBy == request.auth.uid
-        && validMarket(request.resource.data);
+        && validPlace(request.resource.data);
       allow update: if isAdmin() && validDecision();
       allow delete: if isAdmin();
     }
 
-    match /products/{barcode} {
-      allow read: if signedIn()
-        && (resource.data.status == 'approved'
-            || resource.data.submittedBy == request.auth.uid
-            || isAdmin());
-      allow create: if signedIn()
-        && request.resource.data.status == 'pending'
-        && request.resource.data.submittedBy == request.auth.uid
-        && validProduct(request.resource.data);
-      allow update: if isAdmin() && validDecision();
+    match /beers/{barcode} {
+      // Pre-registered catalog: signed-in users read, only admins write.
+      // There is deliberately no user submission path for beers.
+      allow read: if signedIn();
+      allow create, update: if isAdmin() && validBeer(request.resource.data);
       allow delete: if isAdmin();
     }
 
@@ -86,13 +89,13 @@ service cloud.firestore {
       // Corrections are new records; the daily median absorbs typos.
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(
-             ['barcode', 'marketId', 'priceCents', 'currency', 'userId',
+             ['barcode', 'placeId', 'priceCents', 'currency', 'userId',
               'dateKey', 'createdAt'])
         && request.resource.data.barcode is string
         && request.resource.data.barcode.size() > 0
         && request.resource.data.barcode.size() <= 32
-        && request.resource.data.marketId is string
-        && request.resource.data.marketId.size() > 0
+        && request.resource.data.placeId is string
+        && request.resource.data.placeId.size() > 0
         && request.resource.data.priceCents is int
         && request.resource.data.priceCents > 0
         && request.resource.data.priceCents <= 10000000
@@ -109,10 +112,10 @@ service cloud.firestore {
     // is auditable against prices/ and corrected by the next honest write.
     function validMedianDoc(data) {
       return data.keys().hasOnly(
-            ['barcode', 'marketId', 'dateKey', 'medianCents', 'recordCount',
+            ['barcode', 'placeId', 'dateKey', 'medianCents', 'recordCount',
              'updatedAt'])
         && data.barcode is string && data.barcode.size() > 0
-        && data.marketId is string && data.marketId.size() > 0
+        && data.placeId is string && data.placeId.size() > 0
         && data.dateKey is string
         && data.dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
         && data.medianCents is int && data.medianCents > 0

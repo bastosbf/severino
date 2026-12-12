@@ -1,4 +1,4 @@
-# Setup — Market Prices from MVP to live app (free)
+# Setup — Beer Prices from MVP to live app (free)
 
 Human steps are marked 👤. Everything else Severino (or you) can automate.
 Never paste passwords or service-account keys into chat.
@@ -48,9 +48,16 @@ can add admins — so the first one is created by hand:
    Firebase console → Authentication.
 2. Firebase console → Firestore → create collection `admins`, document id =
    your UID, any field (for example `since: "2026-12-12"`).
-3. Reload the app: the admin queue icon appears in the top bar.
+3. Reload the app: the admin icon appears in the top bar.
 
-## 7. Local development with emulators
+## 7. 👤 Seed the beer catalog
+Beers are pre-registered by admins only; users cannot add them. Fill real
+EAN barcodes into `seed/beers.json` (placeholders must be replaced — see
+[seed/README.md](seed/README.md)), then load it via the admin screen, the
+seed script, or the Firebase console. Verify by scanning one seeded beer:
+it should open the beer page, not the "not in catalog" state.
+
+## 8. Local development with emulators
 ```bash
 firebase emulators:start          # Auth + Firestore + Hosting locally
 npm install && npm run test:rules # security rules tests
@@ -62,7 +69,7 @@ flutter run -d chrome
 - Spark quotas stop service when exceeded — they never bill you. Check
   current limits at https://firebase.google.com/pricing.
 - No Cloud Functions / Cloud Storage / phone auth on Spark (Blaze-only):
-  no product photos in v1, and the daily median is computed on the client
+  no photos in v1, and the daily median is computed on the client
   (documented trade-off in ../ARCHITECTURE.md).
 - Firestore reads are metered per document: every query here is bounded
   with `limit()`, and charts read denormalized daily medians, not raw prices.
