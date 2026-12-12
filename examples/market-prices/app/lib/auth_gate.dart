@@ -2,11 +2,10 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import 'screens/home_page.dart';
-import 'sign_in_page.dart';
 import 'theme.dart';
 
-/// Shows the home page when signed in, the sign-in page otherwise.
-/// Anonymous reads are disabled in v1 (see ARCHITECTURE.md).
+/// Login is optional: home opens signed-out for browsing; account is
+/// only needed to record prices, submit places, or administer.
 class AuthGate extends StatelessWidget {
   const AuthGate({super.key});
 
@@ -19,7 +18,7 @@ class AuthGate extends StatelessWidget {
           return const _Splash();
         }
         final user = snapshot.data;
-        return user == null ? const SignInPage() : HomePage(user: user);
+        return HomePage(user: user);
       },
     );
   }

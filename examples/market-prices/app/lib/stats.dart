@@ -39,3 +39,27 @@ String formatCents(int cents) {
   final rest = (cents % 100).toString().padLeft(2, '0');
   return 'R\$ $reais,$rest';
 }
+
+/// True when a flyer price's [validUntil] (`YYYY-MM-DD`) is before today.
+/// No [validUntil] means a community-recorded shelf price: no expiry.
+/// A price valid *until* today is still valid today.
+bool isValidUntilExpired(String? validUntil, {DateTime? now}) {
+  if (validUntil == null || validUntil.isEmpty) return false;
+  return validUntil.compareTo(dateKey(now ?? DateTime.now())) < 0;
+}
+
+/// `2026-12-13` -> `13/12`; anything unexpected passes through.
+String formatDayMonth(String dateKeyValue) {
+  final parts = dateKeyValue.split('-');
+  if (parts.length != 3) return dateKeyValue;
+  return '${parts[2]}/${parts[1]}';
+}
+
+/// pt-BR validity label for a price row, or null for community prices
+/// (no [validUntil], nothing to warn about).
+String? validityLabel(String? validUntil, {DateTime? now}) {
+  if (validUntil == null || validUntil.isEmpty) return null;
+  return isValidUntilExpired(validUntil, now: now)
+      ? 'oferta vencida (válido até ${formatDayMonth(validUntil)})'
+      : 'válido até ${formatDayMonth(validUntil)}';
+}

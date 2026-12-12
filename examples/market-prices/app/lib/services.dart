@@ -101,11 +101,18 @@ class DailyPrice {
     required this.dateKey,
     required this.medianCents,
     required this.recordCount,
+    this.validUntil,
   });
 
   final String dateKey;
   final int medianCents;
   final int recordCount;
+
+  /// Flyer expiry (`YYYY-MM-DD`) when seeded from a market flyer;
+  /// null for community-recorded prices (no expiry).
+  final String? validUntil;
+
+  bool get isExpired => isValidUntilExpired(validUntil);
 }
 
 /// Current price of a beer in one place (latest day's median).
@@ -115,12 +122,25 @@ class LatestPrice {
     required this.medianCents,
     required this.dateKey,
     required this.recordCount,
+    this.validUntil,
   });
 
   final String placeId;
   final int medianCents;
   final String dateKey;
   final int recordCount;
+
+  /// Flyer expiry (`YYYY-MM-DD`) when seeded from a market flyer;
+  /// null for community-recorded prices (no expiry).
+  final String? validUntil;
+
+  bool get isExpired => isValidUntilExpired(validUntil);
+}
+
+/// Parses the optional `validUntil` field; empty/missing means no expiry.
+String? _validUntilOf(Map<String, dynamic> data) {
+  final value = (data['validUntil'] as String?)?.trim();
+  return (value == null || value.isEmpty) ? null : value;
 }
 
 class BeerPricesService {
@@ -281,6 +301,15 @@ class BeerPricesService {
         .map((d) => (d.data()['priceCents'] as num).toInt())
         .toList();
     final median = medianCents(cents);
+    // The user's own record has no expiry, but if flyer records fed this
+    // day's median, keep the earliest flyer expiry on the denormalized
+    // docs so an expired offer never poses as a fresh community price.
+    final expiries = daySnap.docs
+        .map((d) => _validUntilOf(d.data()))
+        .whereType<String>()
+        .toList()
+      ..sort();
+    final validUntil = expiries.isEmpty ? null : expiries.first;
 
     await _dailyPrices.doc('${barcode}_${placeId}_$day').set({
       'barcode': barcode,
@@ -288,6 +317,7 @@ class BeerPricesService {
       'dateKey': day,
       'medianCents': median,
       'recordCount': cents.length,
+      if (validUntil != null) 'validUntil': validUntil,
       'updatedAt': FieldValue.serverTimestamp(),
     });
 
@@ -301,6 +331,7 @@ class BeerPricesService {
         'dateKey': day,
         'medianCents': median,
         'recordCount': cents.length,
+        if (validUntil != null) 'validUntil': validUntil,
         'updatedAt': FieldValue.serverTimestamp(),
       });
     }
@@ -319,9 +350,16 @@ class BeerPricesService {
         medianCents: (data['medianCents'] as num?)?.toInt() ?? 0,
         dateKey: (data['dateKey'] as String?) ?? '',
         recordCount: (data['recordCount'] as num?)?.toInt() ?? 0,
+        validUntil: _validUntilOf(data),
       );
     }).toList()
-      ..sort((a, b) => a.medianCents.compareTo(b.medianCents));
+      // Cheapest valid offer first; expired flyer prices sink to the
+      // bottom (still shown, muted) so they never win "mais barato"
+      // while a non-expired alternative exists.
+      ..sort((a, b) {
+        if (a.isExpired != b.isExpired) return a.isExpired ? 1 : -1;
+        return a.medianCents.compareTo(b.medianCents);
+      });
   }
 
   /// Cheapest known current price per beer, keyed by barcode. One bounded
@@ -339,9 +377,16 @@ class BeerPricesService {
         medianCents: (data['medianCents'] as num?)?.toInt() ?? 0,
         dateKey: (data['dateKey'] as String?) ?? '',
         recordCount: (data['recordCount'] as num?)?.toInt() ?? 0,
+        validUntil: _validUntilOf(data),
       );
       final current = cheapest[barcode];
-      if (current == null || price.medianCents < current.medianCents) {
+      // A non-expired price always beats an expired flyer price; within
+      // the same expiry status the cheaper one wins. If every price is
+      // expired, the cheapest expired one is kept (shown with warning).
+      if (current == null ||
+          (current.isExpired && !price.isExpired) ||
+          (current.isExpired == price.isExpired &&
+              price.medianCents < current.medianCents)) {
         cheapest[barcode] = price;
       }
     }
@@ -363,6 +408,7 @@ class BeerPricesService {
         dateKey: (data['dateKey'] as String?) ?? '',
         medianCents: (data['medianCents'] as num?)?.toInt() ?? 0,
         recordCount: (data['recordCount'] as num?)?.toInt() ?? 0,
+        validUntil: _validUntilOf(data),
       );
     }).toList();
   }

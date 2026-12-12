@@ -11,9 +11,9 @@ import 'beer_page.dart';
 /// price. Tapping a beer opens its comparison (cheapest place, prices per
 /// place, history chart) without needing a place or a barcode scan first.
 class BeerCatalogView extends StatefulWidget {
-  const BeerCatalogView({super.key, required this.user});
+  const BeerCatalogView({super.key, this.user});
 
-  final User user;
+  final User? user;
 
   @override
   State<BeerCatalogView> createState() => _BeerCatalogViewState();
@@ -189,14 +189,15 @@ class _BeerCatalogViewState extends State<BeerCatalogView> {
                       )
                     else
                       Text(
-                        cheapestPlace == null
-                            ? 'Mais barato: '
-                                '${formatCents(cheapest.medianCents)}'
-                            : 'Mais barato: '
+                        '${cheapestPlace == null ? 'Mais barato: '
+                                '${formatCents(cheapest.medianCents)}' : 'Mais barato: '
                                 '${formatCents(cheapest.medianCents)} '
-                                'em $cheapestPlace',
+                                'em $cheapestPlace'}'
+                        '${validityLabel(cheapest.validUntil) == null ? '' : ' · ${validityLabel(cheapest.validUntil)}'}',
                         style: textTheme.bodyMedium?.copyWith(
-                          color: BeerColors.success,
+                          color: cheapest.isExpired
+                              ? BeerColors.muted
+                              : BeerColors.success,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -210,10 +211,18 @@ class _BeerCatalogViewState extends State<BeerCatalogView> {
                   children: [
                     Text(
                       formatCents(cheapest.medianCents),
-                      style: textTheme.titleLarge
-                          ?.copyWith(color: BeerColors.success),
+                      style: textTheme.titleLarge?.copyWith(
+                        color: cheapest.isExpired
+                            ? BeerColors.muted
+                            : BeerColors.success,
+                      ),
                     ),
-                    Text('menor preço', style: textTheme.bodySmall),
+                    Text(
+                      cheapest.isExpired ? 'oferta vencida' : 'menor preço',
+                      style: textTheme.bodySmall?.copyWith(
+                        color: cheapest.isExpired ? BeerColors.muted : null,
+                      ),
+                    ),
                   ],
                 ),
               const SizedBox(width: 4),

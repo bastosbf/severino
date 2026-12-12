@@ -3,6 +3,43 @@ import 'package:flutter/material.dart';
 
 import 'widgets.dart';
 
+/// Friendly prompt when a signed-out visitor tries an action that needs
+/// an account. Returns true if they signed in.
+Future<bool> promptSignIn(BuildContext context,
+    {String message = 'Entre para registrar preços e ajudar a comunidade.'}) async {
+  final go = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(24)),
+      ),
+      icon: const Icon(Icons.sports_bar_outlined, size: 36),
+      title: const Text('Entre para registrar preços'),
+      content: Text(
+        '$message Você pode continuar navegando sem conta: '
+        'lugares, cervejas, preços e gráficos são abertos.',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('Continuar sem conta'),
+        ),
+        FilledButton.icon(
+          onPressed: () => Navigator.pop(context, true),
+          icon: const Icon(Icons.login),
+          label: const Text('Entrar'),
+        ),
+      ],
+    ),
+  );
+  if (go != true || !context.mounted) return false;
+  await Navigator.push(
+    context,
+    MaterialPageRoute(builder: (_) => const SignInPage()),
+  );
+  return FirebaseAuth.instance.currentUser != null;
+}
+
 /// Email/password sign-in and sign-up. Free on the Spark plan.
 /// (Google sign-in can be added later; phone auth is Blaze-only.)
 class SignInPage extends StatefulWidget {
@@ -62,6 +99,7 @@ class _SignInPageState extends State<SignInPage> {
           password: _password.text,
         );
       }
+      if (mounted && Navigator.canPop(context)) Navigator.pop(context);
     } on FirebaseAuthException catch (e) {
       if (mounted) setState(() => _error = _errorMessage(e));
     } finally {
@@ -98,8 +136,9 @@ class _SignInPageState extends State<SignInPage> {
                       _isSignUp
                           ? 'Leva menos de um minuto. Depois é só '
                               'escanear e comparar.'
-                          : 'Entre para comparar preços e ajudar a '
-                              'comunidade a economizar.',
+                          : 'Entrar é opcional: navegue à vontade. '
+                              'Com conta, você registra preços e '
+                              'ajuda a comunidade a economizar.',
                       textAlign: TextAlign.center,
                       style: textTheme.bodyMedium,
                     ),
@@ -173,6 +212,12 @@ class _SignInPageState extends State<SignInPage> {
                                       : 'Entrar'),
                             ),
                             const SizedBox(height: 8),
+                            TextButton(
+                              onPressed: _busy
+                                  ? null
+                                  : () => Navigator.maybePop(context),
+                              child: const Text('Continuar sem conta'),
+                            ),
                             TextButton(
                               onPressed: _busy
                                   ? null

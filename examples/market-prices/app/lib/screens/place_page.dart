@@ -11,12 +11,12 @@ import 'beer_page.dart';
 class PlacePage extends StatefulWidget {
   const PlacePage({
     super.key,
-    required this.user,
+    this.user,
     required this.place,
     required this.nearbyPlaces,
   });
 
-  final User user;
+  final User? user;
   final Place place;
 
   /// Places the user could compare against (from the home search).

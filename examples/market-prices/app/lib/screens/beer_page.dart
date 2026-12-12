@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../services.dart';
+import '../sign_in_page.dart';
 import '../stats.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -16,13 +17,13 @@ import 'price_chart.dart';
 class BeerPage extends StatefulWidget {
   const BeerPage({
     super.key,
-    required this.user,
+    this.user,
     this.place,
     this.nearbyPlaces = const [],
     required this.barcode,
   });
 
-  final User user;
+  final User? user;
 
   /// Place the user is standing in, when opened from a place page.
   final Place? place;
@@ -119,6 +120,10 @@ class _BeerPageState extends State<BeerPage> {
   Future<void> _recordPrice() async {
     final place = widget.place;
     if (place == null) return;
+    if (FirebaseAuth.instance.currentUser == null) {
+      await promptSignIn(context);
+      return;
+    }
     final cents = parsePriceToCents(_priceInput.text);
     if (cents == null) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
@@ -132,7 +137,7 @@ class _BeerPageState extends State<BeerPage> {
         barcode: widget.barcode,
         placeId: place.id,
         priceCents: cents,
-        uid: widget.user.uid,
+        uid: FirebaseAuth.instance.currentUser!.uid,
       );
       _priceInput.clear();
       await _load();
@@ -226,7 +231,9 @@ class _BeerPageState extends State<BeerPage> {
   }
 
   List<Widget> _catalogBeer(BuildContext context, Beer beer) {
-    // latestPricesFor returns cheapest first.
+    // latestPricesFor returns cheapest valid first, expired flyer prices
+    // last; so first is the highlight, or the cheapest expired offer
+    // (shown with a vencida warning) when everything has expired.
     final cheapest = _latest.isEmpty ? null : _latest.first;
     return [
       _beerHeader(context, beer),
@@ -284,7 +291,13 @@ class _BeerPageState extends State<BeerPage> {
         const SizedBox(height: 24),
       ],
       if (widget.place != null)
-        _recordForm(context)
+        StreamBuilder<User?>(
+          stream: FirebaseAuth.instance.authStateChanges(),
+          initialData: FirebaseAuth.instance.currentUser,
+          builder: (context, snapshot) => snapshot.data == null
+              ? _signInPromptCard(context)
+              : _recordForm(context),
+        )
       else
         _pickPlacePrompt(context),
     ];
@@ -404,6 +417,32 @@ class _BeerPageState extends State<BeerPage> {
             style: textTheme.bodyLarge
                 ?.copyWith(color: const Color(0xFFFFE9C7)),
           ),
+          if (validityLabel(cheapest.validUntil) != null) ...[
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Icon(
+                  cheapest.isExpired
+                      ? Icons.event_busy_outlined
+                      : Icons.event_available_outlined,
+                  size: 18,
+                  color: const Color(0xFFFFE9C7),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    cheapest.isExpired
+                        ? 'Oferta vencida — ${validityLabel(cheapest.validUntil)}. '
+                            'Confira o preço atual na loja.'
+                        : 'Oferta de folheto, '
+                            '${validityLabel(cheapest.validUntil)}.',
+                    style: textTheme.bodyMedium
+                        ?.copyWith(color: const Color(0xFFFFE9C7)),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );
@@ -417,6 +456,8 @@ class _BeerPageState extends State<BeerPage> {
     final textTheme = Theme.of(context).textTheme;
     final isHere = price.placeId == widget.place?.id;
     final isSelected = price.placeId == _historyPlaceId;
+    final expired = price.isExpired;
+    final validity = validityLabel(price.validUntil);
     return Card(
       shape: RoundedRectangleBorder(
         borderRadius: const BorderRadius.all(Radius.circular(20)),
@@ -440,14 +481,20 @@ class _BeerPageState extends State<BeerPage> {
               height: 48,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: isCheapest
-                    ? BeerColors.successPale
-                    : const Color(0xFFFFF0D6),
+                color: expired
+                    ? const Color(0xFFF0E6D8)
+                    : isCheapest
+                        ? BeerColors.successPale
+                        : const Color(0xFFFFF0D6),
               ),
               child: Icon(
                 isHere ? Icons.place : Icons.storefront_outlined,
                 size: 24,
-                color: isCheapest ? BeerColors.success : BeerColors.amber,
+                color: expired
+                    ? BeerColors.muted
+                    : isCheapest
+                        ? BeerColors.success
+                        : BeerColors.amber,
               ),
             ),
             const SizedBox(width: 14),
@@ -457,7 +504,9 @@ class _BeerPageState extends State<BeerPage> {
                 children: [
                   Text(
                     _placeName(price.placeId),
-                    style: textTheme.titleMedium,
+                    style: textTheme.titleMedium?.copyWith(
+                      color: expired ? BeerColors.muted : null,
+                    ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -466,10 +515,13 @@ class _BeerPageState extends State<BeerPage> {
                     '${formatDateKey(price.dateKey)} · '
                     '${price.recordCount} '
                     '${price.recordCount == 1 ? 'registro' : 'registros'} '
-                    'naquele dia',
-                    style: textTheme.bodySmall,
+                    'naquele dia'
+                    '${validity == null ? '' : ' · $validity'}',
+                    style: textTheme.bodySmall?.copyWith(
+                      color: expired ? BeerColors.muted : null,
+                    ),
                   ),
-                  if (isCheapest || isHere) ...[
+                  if (isCheapest || isHere || expired) ...[
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 8,
@@ -487,6 +539,13 @@ class _BeerPageState extends State<BeerPage> {
                             background: BeerColors.amberPale,
                             foreground: Color(0xFF5C3A08),
                           ),
+                        if (expired)
+                          const InfoBadge(
+                            icon: Icons.event_busy_outlined,
+                            label: 'Oferta vencida',
+                            background: Color(0xFFF0E6D8),
+                            foreground: BeerColors.muted,
+                          ),
                       ],
                     ),
                   ],
@@ -500,7 +559,11 @@ class _BeerPageState extends State<BeerPage> {
                 Text(
                   formatCents(price.medianCents),
                   style: textTheme.headlineSmall?.copyWith(
-                    color: isCheapest ? BeerColors.success : BeerColors.ink,
+                    color: expired
+                        ? BeerColors.muted
+                        : isCheapest
+                            ? BeerColors.success
+                            : BeerColors.ink,
                   ),
                 ),
                 if (isSelected) ...[
@@ -517,6 +580,20 @@ class _BeerPageState extends State<BeerPage> {
           ],
         ),
         ),
+      ),
+    );
+  }
+
+  Widget _signInPromptCard(BuildContext context) {
+    return Card(
+      child: EmptyState(
+        icon: Icons.login,
+        title: 'Entre para registrar preços',
+        message: 'Navegar é livre, sem conta. Para registrar o preço '
+            'que você viu na prateleira, entre rapidinho.',
+        actionLabel: 'Entrar',
+        actionIcon: Icons.login,
+        onAction: () => promptSignIn(context),
       ),
     );
   }

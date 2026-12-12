@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../services.dart';
+import '../sign_in_page.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'admin_page.dart';
@@ -13,9 +14,9 @@ import 'place_page.dart';
 /// selector, manual search, place submission) and Cervejas (browse the
 /// catalog, cheapest price per beer, comparison + history chart).
 class HomePage extends StatefulWidget {
-  const HomePage({super.key, required this.user});
+  const HomePage({super.key, this.user});
 
-  final User user;
+  final User? user;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -37,6 +38,12 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void didUpdateWidget(HomePage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.user?.uid != widget.user?.uid) _load();
   }
 
   @override
@@ -66,7 +73,8 @@ class _HomePageState extends State<HomePage> {
       _message = null;
     });
     try {
-      _isAdmin = await _service.isAdmin(widget.user.uid);
+      _isAdmin = widget.user != null &&
+          await _service.isAdmin(widget.user!.uid);
       _position = await _currentPosition();
       if (_position == null) {
         _message = 'Não conseguimos usar sua localização. '
@@ -104,6 +112,11 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _submitPlace() async {
+    if (FirebaseAuth.instance.currentUser == null) {
+      final signedIn = await promptSignIn(context,
+          message: 'Entre para cadastrar lugares.');
+      if (!signedIn || !mounted) return;
+    }
     final position = _position ?? await _currentPosition();
     if (!mounted) return;
     if (position == null) {
@@ -183,7 +196,7 @@ class _HomePageState extends State<HomePage> {
       category: category,
       lat: position.latitude,
       lng: position.longitude,
-      uid: widget.user.uid,
+      uid: FirebaseAuth.instance.currentUser!.uid,
     );
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
@@ -228,7 +241,7 @@ class _HomePageState extends State<HomePage> {
                     onPressed: () => Navigator.push(
                       context,
                       MaterialPageRoute(
-                          builder: (_) => AdminPage(user: widget.user)),
+                          builder: (_) => AdminPage(user: widget.user!)),
                     ),
                     style: TextButton.styleFrom(
                       foregroundColor: Colors.white,
@@ -237,6 +250,21 @@ class _HomePageState extends State<HomePage> {
                     icon: const Icon(Icons.admin_panel_settings, size: 20),
                     label: const Text('Admin'),
                   ),
+                if (widget.user == null)
+                  TextButton.icon(
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => const SignInPage()),
+                    ),
+                    style: TextButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      backgroundColor: Colors.white.withValues(alpha: 0.16),
+                    ),
+                    icon: const Icon(Icons.login, size: 20),
+                    label: const Text('Entrar'),
+                  )
+                else
                 IconButton(
                   icon: const Icon(Icons.logout),
                   tooltip: 'Sair',
