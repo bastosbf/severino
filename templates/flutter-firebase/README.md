@@ -1,12 +1,30 @@
+
 # Template: Flutter + Firebase (free path)
 
-Starter pieces for Severino's first template: a Flutter app deployed to Firebase Hosting by GitHub Actions, inside the free Spark plan.
+Severino's first template: a working Flutter app (email sign-in + per-user notes)
+deployed to Firebase Hosting by GitHub Actions, entirely inside free tiers —
+GitHub public repo (free Actions) + Firebase Spark plan (Auth, Firestore, Hosting).
 
-Included so far:
+## What's inside
 
-- `.github/workflows/deploy-preview.yml` — preview channel per pull request (expires in 7 days).
-- `.github/workflows/deploy-live.yml` — live deploy on merge to `main`.
+- `lib/` — app code: auth gate, sign-in/sign-up, per-user notes CRUD.
+  `lib/firebase_options.dart` is a placeholder replaced by `flutterfire configure`.
+- `firestore.rules` — deny-by-default, per-user isolation, write validation.
+- `test/rules.test.mjs` — security rules tests (owner/stranger/anonymous/malformed).
+- `test/widget_test.dart` — widget smoke test.
+- `firebase.json` — Hosting (SPA rewrite, cache headers) + emulator config.
+- `.github/workflows/` — preview channel per PR, live deploy on merge to `main`,
+  gated on `flutter analyze` + `flutter test`.
+- `SETUP.md` — the guided path from template to live URL, with human steps marked.
 
-Both gate on `flutter analyze` + `flutter test`, build Flutter Web, and deploy `build/web`. Replace `YOUR_FIREBASE_PROJECT_ID` and create the `FIREBASE_SERVICE_ACCOUNT` secret via `firebase init hosting:github`.
+## Design choices worth copying
 
-Still to add: Flutter app scaffold, `firebase.json`, Firestore rules + tests, emulator config. See `docs/deploy-flutter-firebase.md` and the skills in `skills/flutter-firebase-setup`, `skills/firebase-security-rules`, and `skills/deploy-flutter-firebase`.
+- **No backend**: client + security rules are the whole system (Spark has no
+  Cloud Functions). Rules are tested like code.
+- **Read-efficient**: notes query is `orderBy + limit(50)`; Firestore meters reads.
+- **Immutable notes** (edit = delete + create) keep rules trivially auditable.
+- **Secrets only in Actions secrets**; nothing sensitive in the repo.
+
+Start with [SETUP.md](SETUP.md). Background: `docs/deploy-flutter-firebase.md`
+and the skills `flutter-firebase-setup`, `firebase-security-rules`,
+`deploy-flutter-firebase` in the Severino repo.

@@ -1,0 +1,33 @@
+
+rules_version = '2';
+
+// Severino template rules: deny by default, per-user data isolation.
+// Data model: users/{uid}/notes/{noteId} — a note is { text, createdAt }.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedInAs(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function validNote(data) {
+      return data.keys().hasOnly(['text', 'createdAt'])
+        && data.text is string
+        && data.text.size() > 0
+        && data.text.size() <= 2000
+        && data.createdAt is timestamp;
+    }
+
+    match /users/{uid}/notes/{noteId} {
+      allow read, delete: if signedInAs(uid);
+      allow create: if signedInAs(uid) && validNote(request.resource.data);
+      // Notes are immutable in this template: edit = delete + create.
+      allow update: if false;
+    }
+
+    // Everything else is denied.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
