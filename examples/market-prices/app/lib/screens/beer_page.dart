@@ -7,20 +7,25 @@ import '../theme.dart';
 import '../widgets.dart';
 import 'price_chart.dart';
 
-/// One catalog beer in one place: current prices across nearby places, the
-/// daily-median history chart, and the record-price form. Unknown barcodes
-/// show a not-in-catalog state; beers are pre-registered by admins only.
+/// One catalog beer: cheapest place highlighted, current prices across
+/// places, and the daily-median history chart (tap a place to see its
+/// history). [place] is optional - opened from the catalog there is no
+/// place context, so no record-price form; opened inside a place, the
+/// form records there. Unknown barcodes show a not-in-catalog state;
+/// beers are pre-registered by admins only.
 class BeerPage extends StatefulWidget {
   const BeerPage({
     super.key,
     required this.user,
-    required this.place,
-    required this.nearbyPlaces,
+    this.place,
+    this.nearbyPlaces = const [],
     required this.barcode,
   });
 
   final User user;
-  final Place place;
+
+  /// Place the user is standing in, when opened from a place page.
+  final Place? place;
   final List<Place> nearbyPlaces;
   final String barcode;
 
@@ -39,6 +44,11 @@ class _BeerPageState extends State<BeerPage> {
   List<DailyPrice> _history = [];
   String? _error;
   final _placeNames = <String, String>{};
+
+  /// Place whose history the chart shows (defaults to the current place,
+  /// or the cheapest place when browsing from the catalog).
+  String? _historyPlaceId;
+  bool _historyLoading = false;
 
   @override
   void initState() {
@@ -61,14 +71,17 @@ class _BeerPageState extends State<BeerPage> {
       _beer = await _service.beerByBarcode(widget.barcode);
       if (_beer != null) {
         _latest = await _service.latestPricesFor(widget.barcode);
-        _history =
-            await _service.priceHistory(widget.barcode, widget.place.id);
         for (final price in _latest) {
           if (_placeName(price.placeId) == 'Outro lugar') {
             final place = await _service.placeById(price.placeId);
             if (place != null) _placeNames[place.id] = place.name;
           }
         }
+        _historyPlaceId ??= widget.place?.id ??
+            (_latest.isEmpty ? null : _latest.first.placeId);
+        _history = _historyPlaceId == null
+            ? []
+            : await _service.priceHistory(widget.barcode, _historyPlaceId!);
       }
     } catch (_) {
       _error = 'Não foi possível carregar esta cerveja. '
@@ -81,11 +94,31 @@ class _BeerPageState extends State<BeerPage> {
     for (final place in widget.nearbyPlaces) {
       if (place.id == placeId) return place.name;
     }
-    if (placeId == widget.place.id) return widget.place.name;
+    if (placeId == widget.place?.id) return widget.place!.name;
     return _placeNames[placeId] ?? 'Outro lugar';
   }
 
+  Future<void> _selectHistory(String placeId) async {
+    if (placeId == _historyPlaceId || _historyLoading) return;
+    setState(() {
+      _historyPlaceId = placeId;
+      _historyLoading = true;
+    });
+    try {
+      _history = await _service.priceHistory(widget.barcode, placeId);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Não foi possível carregar o histórico desse lugar.'),
+        ));
+      }
+    }
+    if (mounted) setState(() => _historyLoading = false);
+  }
+
   Future<void> _recordPrice() async {
+    final place = widget.place;
+    if (place == null) return;
     final cents = parsePriceToCents(_priceInput.text);
     if (cents == null) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
@@ -97,7 +130,7 @@ class _BeerPageState extends State<BeerPage> {
     try {
       await _service.recordPrice(
         barcode: widget.barcode,
-        placeId: widget.place.id,
+        placeId: place.id,
         priceCents: cents,
         uid: widget.user.uid,
       );
@@ -211,12 +244,15 @@ class _BeerPageState extends State<BeerPage> {
       ),
       const SizedBox(height: 14),
       if (_latest.isEmpty)
-        const Card(
+        Card(
           child: EmptyState(
             icon: Icons.sell_outlined,
             title: 'Nenhum preço ainda',
-            message: 'Ninguém registrou esta cerveja por aqui. '
-                'Seja o primeiro no formulário abaixo!',
+            message: widget.place == null
+                ? 'Ninguém registrou esta cerveja ainda. '
+                    'Entre num lugar e registre o primeiro preço!'
+                : 'Ninguém registrou esta cerveja por aqui. '
+                    'Seja o primeiro no formulário abaixo!',
           ),
         )
       else
@@ -225,24 +261,32 @@ class _BeerPageState extends State<BeerPage> {
           const SizedBox(height: 10),
         ],
       const SizedBox(height: 14),
-      SectionTitle(
-        icon: Icons.show_chart,
-        title: 'Histórico em ${widget.place.name}',
-      ),
-      const SizedBox(height: 4),
-      Text(
-        'Um ponto por dia: a mediana dos preços registrados naquele dia.',
-        style: Theme.of(context).textTheme.bodyMedium,
-      ),
-      const SizedBox(height: 14),
-      Card(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 16, 16, 12),
-          child: PriceChart(points: _history),
+      if (_historyPlaceId != null) ...[
+        SectionTitle(
+          icon: Icons.show_chart,
+          title: 'Histórico em ${_placeName(_historyPlaceId!)}',
         ),
-      ),
-      const SizedBox(height: 24),
-      _recordForm(context),
+        const SizedBox(height: 4),
+        Text(
+          'Um ponto por dia: a mediana dos preços registrados naquele dia. '
+          'Toque num lugar acima para ver o histórico dele.',
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+        const SizedBox(height: 14),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 16, 16, 12),
+            child: _historyLoading
+                ? const LoadingState(message: 'Carregando o histórico...')
+                : PriceChart(points: _history),
+          ),
+        ),
+        const SizedBox(height: 24),
+      ],
+      if (widget.place != null)
+        _recordForm(context)
+      else
+        _pickPlacePrompt(context),
     ];
   }
 
@@ -314,10 +358,10 @@ class _BeerPageState extends State<BeerPage> {
 
   Widget _cheapestCard(BuildContext context, LatestPrice cheapest) {
     final textTheme = Theme.of(context).textTheme;
-    final isHere = cheapest.placeId == widget.place.id;
+    final isHere = cheapest.placeId == widget.place?.id;
     LatestPrice? here;
     for (final price in _latest) {
-      if (price.placeId == widget.place.id) here = price;
+      if (price.placeId == widget.place?.id) here = price;
     }
     final saving =
         here == null ? 0 : here.medianCents - cheapest.medianCents;
@@ -334,7 +378,7 @@ class _BeerPageState extends State<BeerPage> {
             children: [
               const InfoBadge(
                 icon: Icons.emoji_events_outlined,
-                label: 'Mais barato por perto',
+                label: 'Mais barato',
               ),
               const Spacer(),
               if (isHere)
@@ -363,12 +407,12 @@ class _BeerPageState extends State<BeerPage> {
           const SizedBox(height: 4),
           Text(
             isHere
-                ? 'Em ${widget.place.name}, onde você está. '
-                    'Pode pegar sem culpa!'
-                : 'Em ${_placeName(cheapest.placeId)}'
+                ? 'Mais barato: ${_placeName(cheapest.placeId)}, '
+                    'onde você está. Pode pegar sem culpa!'
+                : 'Mais barato: ${_placeName(cheapest.placeId)}'
                     '${saving > 0 ? ' — você economiza '
                         '${formatCents(saving)} em relação a '
-                        '${widget.place.name}.' : '.'}',
+                        '${widget.place!.name}.' : '.'}',
             style: textTheme.bodyLarge
                 ?.copyWith(color: const Color(0xFFFFE9C7)),
           ),
@@ -383,16 +427,23 @@ class _BeerPageState extends State<BeerPage> {
     required bool isCheapest,
   }) {
     final textTheme = Theme.of(context).textTheme;
-    final isHere = price.placeId == widget.place.id;
+    final isHere = price.placeId == widget.place?.id;
+    final isSelected = price.placeId == _historyPlaceId;
     return Card(
       shape: RoundedRectangleBorder(
         borderRadius: const BorderRadius.all(Radius.circular(20)),
         side: BorderSide(
-          color: isCheapest ? BeerColors.success : BeerColors.outline,
-          width: isCheapest ? 2 : 1,
+          color: isCheapest
+              ? BeerColors.success
+              : isSelected
+                  ? BeerColors.amber
+                  : BeerColors.outline,
+          width: isCheapest || isSelected ? 2 : 1,
         ),
       ),
-      child: Padding(
+      child: InkWell(
+        onTap: () => _selectHistory(price.placeId),
+        child: Padding(
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
@@ -455,14 +506,43 @@ class _BeerPageState extends State<BeerPage> {
               ),
             ),
             const SizedBox(width: 10),
-            Text(
-              formatCents(price.medianCents),
-              style: textTheme.headlineSmall?.copyWith(
-                color: isCheapest ? BeerColors.success : BeerColors.ink,
-              ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  formatCents(price.medianCents),
+                  style: textTheme.headlineSmall?.copyWith(
+                    color: isCheapest ? BeerColors.success : BeerColors.ink,
+                  ),
+                ),
+                if (isSelected) ...[
+                  const SizedBox(height: 4),
+                  const InfoBadge(
+                    icon: Icons.show_chart,
+                    label: 'No gráfico',
+                    background: BeerColors.amberPale,
+                    foreground: Color(0xFF5C3A08),
+                  ),
+                ],
+              ],
             ),
           ],
         ),
+        ),
+      ),
+    );
+  }
+
+  Widget _pickPlacePrompt(BuildContext context) {
+    return Card(
+      child: EmptyState(
+        icon: Icons.storefront_outlined,
+        title: 'Viu essa cerveja por aí?',
+        message: 'Para registrar um preço, escolha primeiro o lugar '
+            'onde você está, na aba Lugares.',
+        actionLabel: 'Ver lugares',
+        actionIcon: Icons.near_me_outlined,
+        onAction: () => Navigator.pop(context),
       ),
     );
   }
@@ -489,7 +569,7 @@ class _BeerPageState extends State<BeerPage> {
             ),
             const SizedBox(height: 6),
             Text(
-              'Registre quanto está custando aqui em ${widget.place.name} '
+              'Registre quanto está custando aqui em ${widget.place!.name} '
               'e ajude o próximo caçador de cerveja.',
               style: textTheme.bodyMedium,
             ),

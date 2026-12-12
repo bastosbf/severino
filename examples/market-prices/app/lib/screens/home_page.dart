@@ -6,10 +6,12 @@ import '../services.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'admin_page.dart';
+import 'catalog_page.dart';
 import 'place_page.dart';
 
-/// Home: nearby approved places from GPS, radius selector, manual search
-/// fallback, place submission, and the admin queue entry for admins.
+/// Home with two tabs: Lugares (nearby approved places from GPS, radius
+/// selector, manual search, place submission) and Cervejas (browse the
+/// catalog, cheapest price per beer, comparison + history chart).
 class HomePage extends StatefulWidget {
   const HomePage({super.key, required this.user});
 
@@ -28,6 +30,7 @@ class _HomePageState extends State<HomePage> {
   List<Place> _places = [];
   bool _loading = true;
   bool _isAdmin = false;
+  int _tab = 0; // 0 = Lugares, 1 = Cervejas
   String? _message;
 
   @override
@@ -204,11 +207,13 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _submitPlace,
-        icon: const Icon(Icons.add_location_alt),
-        label: const Text('Cadastrar lugar'),
-      ),
+      floatingActionButton: _tab == 0
+          ? FloatingActionButton.extended(
+              onPressed: _submitPlace,
+              icon: const Icon(Icons.add_location_alt),
+              label: const Text('Cadastrar lugar'),
+            )
+          : null,
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(
@@ -248,6 +253,38 @@ class _HomePageState extends State<HomePage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    SegmentedButton<int>(
+                      segments: const [
+                        ButtonSegment(
+                          value: 0,
+                          icon: Icon(Icons.storefront_outlined),
+                          label: Text('Lugares'),
+                        ),
+                        ButtonSegment(
+                          value: 1,
+                          icon: Icon(Icons.sports_bar_outlined),
+                          label: Text('Cervejas'),
+                        ),
+                      ],
+                      selected: {_tab},
+                      onSelectionChanged: (selection) =>
+                          setState(() => _tab = selection.first),
+                    ),
+                    const SizedBox(height: 20),
+                    if (_tab == 1) ...[
+                      const SectionTitle(
+                        icon: Icons.sports_bar_outlined,
+                        title: 'Ver cervejas',
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'Toque numa cerveja para ver em que lugar ela '
+                        'está mais barata e o gráfico de preços.',
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                      const SizedBox(height: 16),
+                      BeerCatalogView(user: widget.user),
+                    ] else ...[
                     _controls(context),
                     if (_message != null && _places.isNotEmpty) ...[
                       const SizedBox(height: 16),
@@ -301,6 +338,7 @@ class _HomePageState extends State<HomePage> {
                         _placeCard(context, place),
                         const SizedBox(height: 12),
                       ],
+                    ],
                   ],
                 ),
               ),

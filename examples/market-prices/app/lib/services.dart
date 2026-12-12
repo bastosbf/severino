@@ -315,6 +315,30 @@ class BeerPricesService {
       ..sort((a, b) => a.medianCents.compareTo(b.medianCents));
   }
 
+  /// Cheapest known current price per beer, keyed by barcode. One bounded
+  /// read of latestPrices so the catalog can show "a partir de R$ X"
+  /// without a query per beer.
+  Future<Map<String, LatestPrice>> cheapestByBeer({int limit = 500}) async {
+    final snap = await _latestPrices.limit(limit).get();
+    final cheapest = <String, LatestPrice>{};
+    for (final doc in snap.docs) {
+      final data = doc.data();
+      final barcode = (data['barcode'] as String?) ?? '';
+      if (barcode.isEmpty) continue;
+      final price = LatestPrice(
+        placeId: (data['placeId'] as String?) ?? '',
+        medianCents: (data['medianCents'] as num?)?.toInt() ?? 0,
+        dateKey: (data['dateKey'] as String?) ?? '',
+        recordCount: (data['recordCount'] as num?)?.toInt() ?? 0,
+      );
+      final current = cheapest[barcode];
+      if (current == null || price.medianCents < current.medianCents) {
+        cheapest[barcode] = price;
+      }
+    }
+    return cheapest;
+  }
+
   /// Price history for the chart: one point per day, oldest first.
   Future<List<DailyPrice>> priceHistory(String barcode, String placeId,
       {int maxDays = 90}) async {
