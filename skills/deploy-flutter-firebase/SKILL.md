@@ -20,8 +20,8 @@ description: Deploy a Flutter web app to Firebase Hosting with GitHub Actions �
 
 1. One-time human-guided setup: service account JSON goes user -> `FIREBASE_SERVICE_ACCOUNT` Actions secret directly (warn first: never paste/upload it in chat). Expect integration limits: it cannot create repos or push `.github/workflows/*` (403) - create workflow files browser-assisted via the GitHub web editor after the user authenticates, and say so up front, not after the failure.
 2. Adapt the workflows (template: `templates/flutter-firebase/.github/workflows/`):
-   - **Pull request:** checkout → pinned Flutter SDK → `flutter pub get` → `flutter analyze` → `flutter test` → `flutter build web --release` → deploy to an expiring Hosting **preview channel**; comment the preview URL on the PR.
-   - **Push to main:** same build → deploy to the **live channel**. NOTE: the template workflows deploy Hosting only - they do NOT deploy Firestore rules/indexes. Deploy rules changes explicitly (`firebase deploy --only firestore:rules,firestore:indexes`) or add a CI step with a service account holding Firebase Rules Admin + Cloud Datastore Index Admin + Service Usage Consumer; never assume a rules change shipped because Hosting did.
+   - **Pull request:** checkout → Flutter SDK (stable channel, unpinned in template) → `flutter pub get` → `flutter analyze` → `flutter test` → `flutter build web --release` → deploy to an expiring Hosting **preview channel**; comment the preview URL on the PR.
+   - **Push to main:** same build → deploy to the **live channel**. The template live workflow also deploys Firestore rules/indexes (`firebase deploy --only firestore`) using the same service account, which therefore needs Firebase Rules Admin + Cloud Datastore Index Admin + Service Usage Consumer in addition to Hosting Admin (see PREFLIGHT). Preview deploys Hosting only; never assume a rules change shipped unless the live run's rules step is green.
 3. Pin Flutter and action versions (the template currently tracks Flutter `stable` unpinned - pin it for reproducible builds); cache pub dependencies. App repos are private by default (deliverable rule); Actions minutes are metered there, so keep jobs lean and cache aggressively.
 4. `firebase.json` serves `build/web` with SPA rewrites and long cache headers for hashed assets, no-cache for `index.html`.
 
@@ -39,3 +39,7 @@ Working workflows, preview URLs on PRs, live URL verified, and rollback instruct
 - The deliverable is a working app at a live URL, not code in a folder. Each app gets its own private GitHub repo on the user's account (app at repo root, workflows active). If the integration cannot create repos, guide the user to create the private repo and select it in the app installation, then push. Set up deploy secrets via the credential rule, trigger CI, verify the live URL responds and the app loads, and only then report done - with the link first.
 
 - The default `firebase-adminsdk` service account cannot deploy Hosting (403 `firebasehosting.sites.update`). Grant it Firebase Hosting Admin, Firebase Rules Admin, Cloud Datastore Index Admin, and Service Usage Consumer (firebase deploy checks serviceusage.googleapis.com) in IAM before the first deploy - browser-assisted with user authenticating - or create a dedicated deploy service account with exactly those roles.
+
+## Preflight (mandatory before first deploy)
+
+Run `templates/flutter-firebase/PREFLIGHT.md` and present owner actions once via `docs/human-steps-card.md`. IAM roles, exact secret name, and workflow-file limits are verified there, not discovered through failed deploys.

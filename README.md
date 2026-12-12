@@ -4,6 +4,48 @@
 
 Severino is a set of AI **agents** and reusable **skills** that helps people build their own software with AI — from idea to a deployed app, ideally for free.
 
+## Quickstart (5 minutes to start)
+
+You need: a GitHub account, a Google account, and an AI coding agent
+(any harness that can read files and run tools).
+
+1. **Clone Severino** and point your agent at it:
+   `git clone https://github.com/bastosbf/severino`
+2. **Tell your agent:** "Read `AGENTS.md` in severino, then build me
+   <your app idea>. Follow the Severino flow."
+3. **Answer the spec questions.** The Spec agent turns your idea into a
+   spec and acceptance criteria before any code; the UX Designer owns how
+   it looks; you approve the shape, not the code.
+4. **Do the human steps — one card, up front.** Your app lives in *your*
+   private GitHub repo and *your* free Firebase project, so a few steps
+   are yours alone: create the repo, create the Firebase project, put the
+   deploy secret straight into GitHub Actions (never in chat). The agent
+   presents them batched with direct links — see
+   [docs/human-steps-card.md](docs/human-steps-card.md) — and offers a
+   browser-assisted route where you authenticate and it clicks.
+5. **Get the live URL.** CI builds and deploys; the Tester exercises every
+   acceptance criterion in the live app with an initial admin account
+   (credentials handed to you — change the password). "Done" means a
+   working app at a URL, tested, not code in a folder.
+
+No agent handy? The template also works by hand:
+[templates/flutter-firebase/SETUP.md](templates/flutter-firebase/SETUP.md),
+with [PREFLIGHT.md](templates/flutter-firebase/PREFLIGHT.md) before your
+first deploy.
+
+### Free-tier walls (stated up front, not discovered later)
+
+| Wall | Limit | What happens when you hit it |
+|---|---|---|
+| Firebase Spark plan | Auth + Firestore + Hosting only; **no Cloud Functions, no Cloud Storage** (paid Blaze) | Server-side features need a redesign (client-side) or an explicit, owner-approved upgrade |
+| Firestore quotas | 50k reads/day, 20k writes/day, 1 GiB storage | App pauses serving until quota resets (midnight Pacific) |
+| GitHub Actions (private repo) | 2,000 minutes/month on the free plan | CI stops until the month resets; keep jobs lean and cached |
+| Free AI models (benchmark/agents) | Provider rate limits (e.g. ~50 requests/day on some free tiers) | Runs stall mid-task; budget work against quota |
+
+Free is real for personal and community apps. If your app outgrows a wall,
+that is a decision made explicitly at spec time — nothing silently starts
+costing money.
+
 ## The idea
 
 Most people do not need a code snippet. They need a friend who can take an idea, ask the right questions, design something simple, build it, test it, review it, and put it online. Severino packages that friend as:
@@ -52,4 +94,16 @@ docs/         Architecture, catalog, and methodology
 
 ## Status
 
-Early design. See [docs/agents-and-skills.md](docs/agents-and-skills.md) for the catalog and [docs/benchmark.md](docs/benchmark.md) for how we will collect comparison data (free models first).
+v0.1.0 — first end-to-end proof shipped 2026-12-12 (BeerMeUp: idea to live,
+tested app in one day; see `examples/market-prices/` and the honest
+critiques in `docs/flow-critique-2026-12-12.md` and
+`docs/clean-room-2026-12-12.md`). Not yet stranger-proven: a clean-room run
+with fresh accounts, following only these docs, is the next gate. Skills
+are hypotheses until benchmark A/B data (n ≥ 3) says otherwise. See
+[docs/agents-and-skills.md](docs/agents-and-skills.md) for the catalog and
+[docs/benchmark.md](docs/benchmark.md) for the methodology.
+
+## License
+
+MIT — free to use, copy, and build on. See [LICENSE](LICENSE).
+Contributions: [CONTRIBUTING.md](CONTRIBUTING.md).

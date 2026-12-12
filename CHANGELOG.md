@@ -1,0 +1,62 @@
+# Changelog
+
+All notable changes to Severino. Versions follow semver loosely while
+pre-1.0: minor = new capability, patch = fixes/docs.
+
+## [0.1.0] — 2026-12-12
+
+First end-to-end proof: **BeerMeUp** (`examples/market-prices/`, live at
+https://beermeup-4b086.web.app) went from idea to deployed, functionally
+tested app in one day, on free tiers only.
+
+### Added
+
+- **8 agents**: Orchestrator, Spec, Architect, UX Designer, Implementer,
+  Tester, Reviewer, Deploy. Flow: Spec → Architect → UX Designer →
+  Orchestrator → Implementer → Tester (live-app E2E gate) → Reviewer →
+  Deploy → live URL.
+- **13 skills** (10 core + 3 deploy), each carrying the execution
+  contract: deliver the artifact, execute procedure instead of narrating
+  it, final answer = artifact + brief evidence.
+- **Flutter + Firebase template** (`templates/flutter-firebase/`): login,
+  per-user notes, deny-by-default Firestore rules with rules tests,
+  GitHub Actions preview/live workflows (Hosting **and** Firestore
+  rules/indexes on merge), SETUP + PREFLIGHT checklists.
+- **Benchmark**: 6 tasks (S/M/L), A/B/C conditions, hidden tests kept out
+  of the public repo, single-shot harness v1 and agentic-loop harness v2.
+  First results (S2, n=1, directional): skills initially hurt, stopped
+  hurting after the execution contract, have not yet paid their context
+  cost. Recorded honestly in `benchmark/results/`.
+- **Rules learned the hard way** (`docs/lessons-2026-12-12.md`, encoded in
+  `AGENTS.md`): deliverable = live URL in the user's private repo; initial
+  admin account created and handed over with every app; UX review + live
+  E2E are part of "done"; secret warning in the same message that asks
+  for the secret, exact name and destination; anticipate integration
+  limits (repo creation, workflow-file pushes); IAM roles for the deploy
+  service account (Hosting Admin, Rules Admin, Datastore Index Admin,
+  Service Usage Consumer) granted before first deploy; Firestore test
+  mode treated as a live risk; app UI in the user's language.
+- **Stranger packaging**: MIT LICENSE, README quickstart with free-tier
+  walls table, CONTRIBUTING (skills are hypotheses, A/B evidence
+  required), reusable human-steps card (`docs/human-steps-card.md`),
+  preflight checklist (`templates/flutter-firebase/PREFLIGHT.md`).
+- **Honest critiques**: `docs/flow-critique-2026-12-12.md` and
+  `docs/clean-room-2026-12-12.md` — what worked, where humans were the
+  bottleneck, and why release waits for a clean-room run with fresh
+  accounts.
+
+### Fixed
+
+- Stale-cache headers: `main.dart.js` / `index.html` /
+  `flutter_service_worker.js` are `no-cache` (immutable caching served
+  stale apps after deploy).
+- Template CI now deploys Firestore rules/indexes; docs no longer claim
+  more (or less) than CI does.
+- Secret-name trap documented: `firebase init hosting:github` creates
+  `FIREBASE_SERVICE_ACCOUNT_<PROJECT_ID>`; workflows read
+  `FIREBASE_SERVICE_ACCOUNT`.
+- Stale claims: private-repo Actions minutes (2,000/month free), agent
+  catalog counts, unpinned Flutter `stable`.
+
+> Tag note: `v0.1.0` to be created by the owner (or an integration with
+> tag permission) pointing at the commit that lands this changelog.

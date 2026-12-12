@@ -34,3 +34,7 @@ description: Set up a Flutter app on Firebase's free Spark plan (Auth, Firestore
 ## Outputs
 
 Configured repo, `firebase.json`, rules + indexes files, emulator setup, and a short `SETUP.md` listing the human steps already done and any remaining.
+
+## Preflight (mandatory before first deploy)
+
+Run `templates/flutter-firebase/PREFLIGHT.md` and present owner actions once via `docs/human-steps-card.md`. IAM roles, exact secret name, and workflow-file limits are verified there, not discovered through failed deploys.

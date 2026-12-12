@@ -87,15 +87,18 @@ paste it **directly** into the `FIREBASE_SERVICE_ACCOUNT` Actions secret.
 Do not paste or upload that JSON in chat — if you do, revoke the key and
 generate a fresh one.
 
-## 5. Deploy rules + first release
+## 5. Preflight, then first release
+Run [PREFLIGHT.md](PREFLIGHT.md) end to end first — repo selected in the
+installation, secret named exactly `FIREBASE_SERVICE_ACCOUNT`, all four IAM
+roles granted, Auth enabled, Firestore not in test mode, web app
+registered, zero placeholders left. Then:
 ```bash
-firebase deploy --only firestore:rules,firestore:indexes
-git push origin main   # Actions builds Flutter Web and deploys Hosting
+git push origin main   # Actions: analyze + test + build, deploy Hosting
+                       # AND Firestore rules/indexes (live workflow)
 ```
-⚠️ The template workflows deploy **Hosting only** — Firestore rules/indexes
-are *not* deployed by CI. Re-run the `firebase deploy` line above whenever
-rules change, or add a CI step for it. A green Hosting deploy does not mean
-new rules shipped.
+The live workflow deploys rules/indexes too; the preview workflow deploys
+Hosting only. A rules change has shipped only when the live run's
+"Deploy Firestore rules and indexes" step is green.
 
 Your app is live at `https://YOUR_FIREBASE_PROJECT_ID.web.app`. Verify it
 like a user: open the URL, create an account, sign in, add a note. If your
@@ -103,6 +106,7 @@ app has an admin role, create the initial admin account now and hand the
 credentials to the owner — never hand over a locked app.
 
 ## 6. Local development with emulators
+Needs Node.js (firebase-tools) and a JDK (Firestore emulator runs on Java).
 ```bash
 firebase emulators:start          # Auth + Firestore + Hosting locally
 npm install && npm run test:rules # security rules tests

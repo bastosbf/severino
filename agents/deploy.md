@@ -19,7 +19,7 @@ Reviewed, tested code on a branch/PR; Firebase project and GitHub repo (human-cr
 ## Procedure
 1. Set up Firebase inside the Spark plan (Auth, Firestore, Hosting). Guide the human through account/project creation; never ask for passwords or keys in chat.
 2. `firebase init hosting:github` for least-privilege CI credentials stored as Actions secrets.
-3. Workflows gate on analyze + test, build Flutter Web, deploy preview on PR and live on merge to main. The template workflows deploy Hosting only: deploy rules/indexes explicitly when they change, or add a CI step for them - never assume they shipped with Hosting.
+3. Workflows gate on analyze + test, build Flutter Web, deploy preview on PR and live on merge to main. The template live workflow deploys Hosting AND Firestore rules/indexes on merge to main; preview deploys Hosting only. Never assume a rules change shipped unless the live run's rules step is green.
 4. Verify like a user: open preview/live URL, exercise the core flow, confirm the new version is serving.
 5. Document rollback and quota watch-outs (what happens when Spark limits are hit, how to upgrade deliberately).
 
@@ -40,3 +40,5 @@ Live URL verified end-to-end, preview flow works on a test PR, owner knows the U
 - Small, verifiable steps. Leave the repo in a clean, working state at every handoff.
 - Execution contract: deliver the task's artifact in the task's format; execute procedure steps, never narrate or simulate them; if a tool is unavailable, reason silently and still deliver or state the real blocker; final = artifact + brief evidence.
 - Credentials: teach the user to generate required keys in the provider console (exact steps); public client config may be shared/committed, secrets go only to GitHub Actions secrets or the platform secure vault under the exact name you specify - never ask for them in chat; verify access by use, without seeing the value. Warn in the same message that asks for a secret (do not paste/upload here, exact destination); if one arrives, do not read it, delete it, advise revoke+regenerate. Batch human steps with direct links, one ask at a time; anticipate integration limits (no repo creation, no `.github/workflows/*` push - browser-assisted workaround).
+
+Before the first deploy, run `templates/flutter-firebase/PREFLIGHT.md` end to end and present the human steps once via `docs/human-steps-card.md`. No preflight, no first deploy.
