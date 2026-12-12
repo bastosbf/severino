@@ -118,7 +118,7 @@ class _HomePageState extends State<HomePage> {
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
-              value: category,
+              initialValue: category,
               decoration: const InputDecoration(labelText: 'Categoria'),
               items: const [
                 DropdownMenuItem(value: 'bar', child: Text('Bar')),

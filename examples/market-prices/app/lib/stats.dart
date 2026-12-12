@@ -1,4 +1,4 @@
-/// Pure-Dart helpers for prices and dates. Money is always integer cents.
+// Pure-Dart helpers for prices and dates. Money is always integer cents.
 
 /// Median of [values] (cents). For an even count, the average of the two
 /// middle values, rounded to the nearest cent. Throws on an empty list:

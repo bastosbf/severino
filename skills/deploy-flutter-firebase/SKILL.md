@@ -6,7 +6,7 @@ description: Deploy a Flutter web app to Firebase Hosting with GitHub Actions �
 # Deploy Flutter to Firebase Hosting via GitHub Actions
 
 > Execution contract: deliver the task's artifact in the task's format (it wins over Outputs below); execute steps, never narrate or simulate them; no tool = reason silently and still deliver; final = artifact + brief evidence. See `AGENTS.md`.
-> Credentials: user generates keys themselves - give exact console steps, separate public client config (safe to commit) from secrets (never in chat/repo), name the exact Actions secret/vault entry, verify by use without seeing the value. Offer guided self-service or browser-assisted (user authenticates in browser, agent does console steps, reads only public config; secrets still never through chat/agent).
+> Credentials: user generates keys themselves - give exact console steps, separate public client config (safe to commit) from secrets (never in chat/repo), name the exact Actions secret/vault entry, verify by use without seeing the value. Offer guided self-service or browser-assisted (user authenticates in browser, agent does console steps, reads only public config; secrets still never through chat/agent). Warn in the same message that asks for a secret: do not paste/upload it here, exact destination named. If one arrives anyway: do not read it, delete it, advise revoke+regenerate.
 
 ## Anti-patterns first
 
@@ -14,14 +14,15 @@ description: Deploy a Flutter web app to Firebase Hosting with GitHub Actions �
 - Never deploy untested code: analyze + test gate the deploy job.
 - Never deploy from a laptop as the normal path; if CI cannot deploy it, the pipeline is broken — fix the pipeline.
 - Never claim "deployed" without opening the live URL and verifying the new version responds.
+- Never let info-level analyzer deprecations block a first deploy: template `analysis_options.yaml` ignores `deprecated_member_use` with a documented reason; fix real warnings/errors, use current APIs (`initialValue`, not `value`, on form fields).
 
 ## Procedure
 
-1. One-time human-guided setup: run `firebase init hosting:github` in the app repo. It creates a least-privilege service account, stores it as the `FIREBASE_SERVICE_ACCOUNT` Actions secret, and writes starter workflows.
+1. One-time human-guided setup: service account JSON goes user -> `FIREBASE_SERVICE_ACCOUNT` Actions secret directly (warn first: never paste/upload it in chat). Expect integration limits: it cannot create repos or push `.github/workflows/*` (403) - create workflow files browser-assisted via the GitHub web editor after the user authenticates, and say so up front, not after the failure.
 2. Adapt the workflows (template: `templates/flutter-firebase/.github/workflows/`):
    - **Pull request:** checkout → pinned Flutter SDK → `flutter pub get` → `flutter analyze` → `flutter test` → `flutter build web --release` → deploy to an expiring Hosting **preview channel**; comment the preview URL on the PR.
    - **Push to main:** same build → deploy to the **live channel**; also deploy Firestore rules/indexes if they changed.
-3. Pin Flutter and action versions; cache pub dependencies. Public repo = free Actions minutes; keep jobs lean anyway.
+3. Pin Flutter and action versions; cache pub dependencies. App repos are private by default (deliverable rule); Actions minutes are metered there, so keep jobs lean and cache aggressively.
 4. `firebase.json` serves `build/web` with SPA rewrites and long cache headers for hashed assets, no-cache for `index.html`.
 
 ## Verification

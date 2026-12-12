@@ -115,7 +115,7 @@ class _AdminPageState extends State<AdminPage> {
                 decoration: const InputDecoration(labelText: 'Volume (ml)'),
               ),
               DropdownButtonFormField<String>(
-                value: container,
+                initialValue: container,
                 decoration: const InputDecoration(labelText: 'Embalagem'),
                 items: const [
                   DropdownMenuItem(value: 'can', child: Text('Lata')),

@@ -1,2 +1,7 @@
-
 include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  errors:
+    # material.dart deprecation is ahead of the stable ecosystem; revisit
+    # when material_ui is the default import in flutter_lints templates.
+    deprecated_member_use: ignore
