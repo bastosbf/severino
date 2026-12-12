@@ -26,3 +26,6 @@ description: Prepare and land a pull request cleanly — scoped diff, evidence, 
 
 ## Outputs
 Mergeable PR with evidence and preview link.
+
+## Deliverable
+- The deliverable is a working app at a live URL, not code in a folder. Each app gets its own private GitHub repo on the user's account (app at repo root, workflows active). If the integration cannot create repos, guide the user to create the private repo and select it in the app installation, then push. Set up deploy secrets via the credential rule, trigger CI, verify the live URL responds and the app loads, and only then report done - with the link first.

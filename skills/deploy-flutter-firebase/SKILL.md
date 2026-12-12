@@ -33,3 +33,6 @@ description: Deploy a Flutter web app to Firebase Hosting with GitHub Actions â€
 ## Outputs
 
 Working workflows, preview URLs on PRs, live URL verified, and rollback instructions (`firebase hosting:rollback` or redeploy previous commit) in the app repo's README.
+
+## Deliverable
+- The deliverable is a working app at a live URL, not code in a folder. Each app gets its own private GitHub repo on the user's account (app at repo root, workflows active). If the integration cannot create repos, guide the user to create the private repo and select it in the app installation, then push. Set up deploy secrets via the credential rule, trigger CI, verify the live URL responds and the app loads, and only then report done - with the link first.
