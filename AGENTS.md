@@ -24,3 +24,5 @@ Severino helps people build their own software with AI: specialized agents plus 
 - Human steps are the bottleneck: batch them, give direct links, offer the browser-assisted route, one clear ask at a time. Never make the user guess where a setting lives.
 - Firestore test mode is a live risk, not a setup detail: if a project has open test-mode rules, flag it with its expiry date and make replacing them part of the first deploy, before sharing the URL.
 - App UI speaks the user's language; Severino core (agents/skills/docs) stays English. Every app ships a short description in README, pubspec, and web meta.
+
+- The default `firebase-adminsdk` service account cannot deploy Hosting (403 `firebasehosting.sites.update`). Grant it Firebase Hosting Admin, Firebase Rules Admin, and Cloud Datastore Index Admin in IAM before the first deploy - browser-assisted with user authenticating - or create a dedicated deploy service account with exactly those roles.

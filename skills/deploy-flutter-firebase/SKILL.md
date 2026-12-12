@@ -37,3 +37,5 @@ Working workflows, preview URLs on PRs, live URL verified, and rollback instruct
 
 ## Deliverable
 - The deliverable is a working app at a live URL, not code in a folder. Each app gets its own private GitHub repo on the user's account (app at repo root, workflows active). If the integration cannot create repos, guide the user to create the private repo and select it in the app installation, then push. Set up deploy secrets via the credential rule, trigger CI, verify the live URL responds and the app loads, and only then report done - with the link first.
+
+- The default `firebase-adminsdk` service account cannot deploy Hosting (403 `firebasehosting.sites.update`). Grant it Firebase Hosting Admin, Firebase Rules Admin, and Cloud Datastore Index Admin in IAM before the first deploy - browser-assisted with user authenticating - or create a dedicated deploy service account with exactly those roles.
