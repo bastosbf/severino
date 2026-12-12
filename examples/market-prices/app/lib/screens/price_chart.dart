@@ -17,8 +17,8 @@ class PriceChart extends StatelessWidget {
     if (points.isEmpty) {
       return const Padding(
         padding: EdgeInsets.all(16),
-        child: Text('No price history in this place yet. '
-            'Record the first price below.'),
+        child: Text('Ainda não há histórico de preço neste lugar. '
+            'Registre o primeiro preço abaixo.'),
       );
     }
     final cents = points.map((p) => p.medianCents).toList();
@@ -41,7 +41,7 @@ class PriceChart extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(points.first.dateKey),
-            Text('min ${formatCents(minCents)} · max ${formatCents(maxCents)}'),
+            Text('mín ${formatCents(minCents)} · máx ${formatCents(maxCents)}'),
             Text(points.last.dateKey),
           ],
         ),

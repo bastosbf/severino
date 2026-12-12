@@ -79,7 +79,7 @@ class _PlacePageState extends State<PlacePage> {
                     controller: _manualCode,
                     keyboardType: TextInputType.number,
                     decoration: const InputDecoration(
-                      labelText: 'Or type the barcode',
+                      labelText: 'Ou digite o código de barras',
                     ),
                     onSubmitted: _openBeer,
                   ),
@@ -87,7 +87,7 @@ class _PlacePageState extends State<PlacePage> {
                 const SizedBox(width: 12),
                 FilledButton(
                   onPressed: () => _openBeer(_manualCode.text),
-                  child: const Text('Open'),
+                  child: const Text('Abrir'),
                 ),
               ],
             ),

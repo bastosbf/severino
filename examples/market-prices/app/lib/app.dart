@@ -8,7 +8,7 @@ class BeerPricesApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Beer Prices',
+      title: 'BeerMeUp',
       theme: ThemeData(colorSchemeSeed: Colors.green, useMaterial3: true),
       home: const AuthGate(),
     );

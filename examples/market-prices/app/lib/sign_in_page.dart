@@ -44,7 +44,7 @@ class _SignInPageState extends State<SignInPage> {
         );
       }
     } on FirebaseAuthException catch (e) {
-      setState(() => _error = e.message ?? 'Authentication failed.');
+      setState(() => _error = e.message ?? 'Falha na autenticação.');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -53,7 +53,7 @@ class _SignInPageState extends State<SignInPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Beer Prices')),
+      appBar: AppBar(title: const Text('BeerMeUp')),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 400),
@@ -66,13 +66,13 @@ class _SignInPageState extends State<SignInPage> {
                 TextField(
                   controller: _email,
                   keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(labelText: 'Email'),
+                  decoration: const InputDecoration(labelText: 'E-mail'),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: _password,
                   obscureText: true,
-                  decoration: const InputDecoration(labelText: 'Password'),
+                  decoration: const InputDecoration(labelText: 'Senha'),
                   onSubmitted: (_) => _busy ? null : _submit(),
                 ),
                 if (_error != null) ...[
@@ -82,11 +82,11 @@ class _SignInPageState extends State<SignInPage> {
                 const SizedBox(height: 20),
                 FilledButton(
                   onPressed: _busy ? null : _submit,
-                  child: Text(_isSignUp ? 'Create account' : 'Sign in'),
+                  child: Text(_isSignUp ? 'Criar conta' : 'Entrar'),
                 ),
                 TextButton(
                   onPressed: _busy ? null : () => setState(() => _isSignUp = !_isSignUp),
-                  child: Text(_isSignUp ? 'I already have an account' : 'Create an account'),
+                  child: Text(_isSignUp ? 'Já tenho uma conta' : 'Criar uma conta'),
                 ),
               ],
             ),

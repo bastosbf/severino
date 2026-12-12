@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) return web;
-    throw UnsupportedError('Beer Prices v1 is web-only.');
+    throw UnsupportedError('BeerMeUp v1 é só para web.');
   }
 
   static const FirebaseOptions web = FirebaseOptions(

@@ -64,19 +64,19 @@ class _HomePageState extends State<HomePage> {
       _isAdmin = await _service.isAdmin(widget.user.uid);
       _position = await _currentPosition();
       if (_position == null) {
-        _message = 'Location unavailable. Search for your place by name.';
+        _message = 'Localização indisponível. Busque seu lugar pelo nome.';
         _places = await _service.searchPlacesByName('');
       } else {
         _places = await _service.nearbyPlaces(
             _position!.latitude, _position!.longitude, _radiusKm);
         if (_places.isEmpty) {
           _message =
-              'No approved places within ${_radiusKm.toInt()} km. '
-              'Try a larger radius, search by name, or submit this place.';
+              'Nenhum lugar aprovado num raio de ${_radiusKm.toInt()} km. '
+              'Tente um raio maior, busque pelo nome ou cadastre este lugar.';
         }
       }
     } catch (e) {
-      _message = 'Could not load places: $e';
+      _message = 'Não foi possível carregar os lugares: $e';
     }
     if (mounted) setState(() => _loading = false);
   }
@@ -85,9 +85,9 @@ class _HomePageState extends State<HomePage> {
     setState(() => _loading = true);
     try {
       _places = await _service.searchPlacesByName(_search.text);
-      _message = _places.isEmpty ? 'No places match that search.' : null;
+      _message = _places.isEmpty ? 'Nenhum lugar encontrado nessa busca.' : null;
     } catch (e) {
-      _message = 'Search failed: $e';
+      _message = 'A busca falhou: $e';
     }
     if (mounted) setState(() => _loading = false);
   }
@@ -97,8 +97,8 @@ class _HomePageState extends State<HomePage> {
     if (!mounted) return;
     if (position == null) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('GPS is required to submit a place, so its '
-            'location is captured where you are standing.'),
+        content: Text('O GPS é necessário para cadastrar um lugar, para que a '
+            'localização seja capturada onde você está.'),
       ));
       return;
     }
@@ -107,25 +107,25 @@ class _HomePageState extends State<HomePage> {
     final name = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Submit this place'),
+        title: const Text('Cadastrar este lugar'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: nameController,
-              decoration: const InputDecoration(labelText: 'Place name'),
+              decoration: const InputDecoration(labelText: 'Nome do lugar'),
               autofocus: true,
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               value: category,
-              decoration: const InputDecoration(labelText: 'Category'),
+              decoration: const InputDecoration(labelText: 'Categoria'),
               items: const [
                 DropdownMenuItem(value: 'bar', child: Text('Bar')),
-                DropdownMenuItem(value: 'market', child: Text('Market')),
+                DropdownMenuItem(value: 'market', child: Text('Mercado')),
                 DropdownMenuItem(
-                    value: 'restaurant', child: Text('Restaurant')),
-                DropdownMenuItem(value: 'other', child: Text('Other')),
+                    value: 'restaurant', child: Text('Restaurante')),
+                DropdownMenuItem(value: 'other', child: Text('Outro')),
               ],
               onChanged: (value) => category = value ?? 'other',
             ),
@@ -134,10 +134,10 @@ class _HomePageState extends State<HomePage> {
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel')),
+              child: const Text('Cancelar')),
           FilledButton(
             onPressed: () => Navigator.pop(context, nameController.text),
-            child: const Text('Submit for approval'),
+            child: const Text('Enviar para aprovação'),
           ),
         ],
       ),
@@ -152,7 +152,7 @@ class _HomePageState extends State<HomePage> {
     );
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-      content: Text('Place submitted. It appears here once an admin approves it.'),
+      content: Text('Lugar enviado. Ele aparece aqui quando um admin aprovar.'),
     ));
   }
 
@@ -160,12 +160,12 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Beer Prices'),
+        title: const Text('BeerMeUp'),
         actions: [
           if (_isAdmin)
             IconButton(
               icon: const Icon(Icons.admin_panel_settings),
-              tooltip: 'Admin queue',
+              tooltip: 'Fila do admin',
               onPressed: () => Navigator.push(
                 context,
                 MaterialPageRoute(
@@ -174,7 +174,7 @@ class _HomePageState extends State<HomePage> {
             ),
           IconButton(
             icon: const Icon(Icons.logout),
-            tooltip: 'Sign out',
+            tooltip: 'Sair',
             onPressed: () => FirebaseAuth.instance.signOut(),
           ),
         ],
@@ -182,7 +182,7 @@ class _HomePageState extends State<HomePage> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _submitPlace,
         icon: const Icon(Icons.add_location_alt),
-        label: const Text('Submit place'),
+        label: const Text('Cadastrar lugar'),
       ),
       body: Column(
         children: [
@@ -210,7 +210,7 @@ class _HomePageState extends State<HomePage> {
                       child: TextField(
                         controller: _search,
                         decoration: const InputDecoration(
-                          labelText: 'Search place by name',
+                          labelText: 'Buscar lugar pelo nome',
                           prefixIcon: Icon(Icons.search),
                         ),
                         onSubmitted: (_) => _manualSearch(),
@@ -218,7 +218,7 @@ class _HomePageState extends State<HomePage> {
                     ),
                     IconButton(
                       icon: const Icon(Icons.my_location),
-                      tooltip: 'Use my location',
+                      tooltip: 'Usar minha localização',
                       onPressed: _load,
                     ),
                   ],
@@ -242,9 +242,9 @@ class _HomePageState extends State<HomePage> {
                         leading: const Icon(Icons.storefront),
                         title: Text(place.name),
                         subtitle: Text(distance == null
-                            ? place.category
-                            : '${place.category} · '
-                                '${distance.toStringAsFixed(1)} km away'),
+                            ? categoryLabel(place.category)
+                            : '${categoryLabel(place.category)} · '
+                                'a ${distance.toStringAsFixed(1).replaceAll('.', ',')} km'),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () => Navigator.push(
                           context,

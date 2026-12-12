@@ -62,7 +62,7 @@ class _BeerPageState extends State<BeerPage> {
             await _service.priceHistory(widget.barcode, widget.place.id);
       }
     } catch (e) {
-      _error = 'Could not load this beer: $e';
+      _error = 'Não foi possível carregar esta cerveja: $e';
     }
     if (mounted) setState(() => _loading = false);
   }
@@ -71,14 +71,14 @@ class _BeerPageState extends State<BeerPage> {
     for (final place in widget.nearbyPlaces) {
       if (place.id == placeId) return place.name;
     }
-    return placeId == widget.place.id ? widget.place.name : 'Another place';
+    return placeId == widget.place.id ? widget.place.name : 'Outro lugar';
   }
 
   Future<void> _recordPrice() async {
     final cents = parsePriceToCents(_priceInput.text);
     if (cents == null) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Type a valid price, for example 12,99.'),
+        content: Text('Digite um preço válido, por exemplo 12,99.'),
       ));
       return;
     }
@@ -94,13 +94,13 @@ class _BeerPageState extends State<BeerPage> {
       await _load();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Price recorded. Thanks for helping other beer hunters!'),
+          content: Text('Preço registrado. Valeu por ajudar outros caçadores de cerveja!'),
         ));
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Could not record: $e')));
+            .showSnackBar(SnackBar(content: Text('Não foi possível registrar: $e')));
       }
     }
     if (mounted) setState(() => _busy = false);
@@ -110,7 +110,7 @@ class _BeerPageState extends State<BeerPage> {
   Widget build(BuildContext context) {
     final beer = _beer;
     return Scaffold(
-      appBar: AppBar(title: Text('Barcode ${widget.barcode}')),
+      appBar: AppBar(title: Text('Código ${widget.barcode}')),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : ListView(
@@ -128,10 +128,10 @@ class _BeerPageState extends State<BeerPage> {
     return [
       const Icon(Icons.search_off, size: 48),
       const SizedBox(height: 16),
-      const Text('This beer is not in the catalog yet.'),
+      const Text('Esta cerveja ainda não está no catálogo.'),
       const SizedBox(height: 8),
-      Text('Beers are pre-registered by admins. Tell an admin this '
-          'barcode and they can add it: ${widget.barcode}'),
+      Text('As cervejas são pré-cadastradas pelos admins. Passe este código '
+          'para um admin e ele pode adicioná-la: ${widget.barcode}'),
     ];
   }
 
@@ -139,13 +139,13 @@ class _BeerPageState extends State<BeerPage> {
     return [
       Text(beer.name, style: Theme.of(context).textTheme.headlineSmall),
       Text('${beer.brand} · ${beer.style} · ${beer.volumeMl} ml · '
-          '${beer.container}'),
+          '${containerLabel(beer.container)}'),
       const SizedBox(height: 20),
-      Text('Current prices', style: Theme.of(context).textTheme.titleMedium),
+      Text('Preços atuais', style: Theme.of(context).textTheme.titleMedium),
       if (_latest.isEmpty)
         const Padding(
           padding: EdgeInsets.symmetric(vertical: 8),
-          child: Text('No prices recorded yet. Be the first below.'),
+          child: Text('Nenhum preço registrado ainda. Seja o primeiro abaixo.'),
         ),
       for (final price in _latest)
         ListTile(
@@ -155,17 +155,17 @@ class _BeerPageState extends State<BeerPage> {
               : Icons.storefront_outlined),
           title: Text(_placeName(price.placeId)),
           subtitle: Text(
-              '${price.dateKey} · ${price.recordCount} record(s) that day'),
+              '${price.dateKey} · ${price.recordCount} registro(s) naquele dia'),
           trailing: Text(formatCents(price.medianCents),
               style: Theme.of(context).textTheme.titleMedium),
         ),
       const SizedBox(height: 20),
-      Text('History in ${widget.place.name} (one point per day)',
+      Text('Histórico em ${widget.place.name} (um ponto por dia)',
           style: Theme.of(context).textTheme.titleMedium),
       const SizedBox(height: 8),
       PriceChart(points: _history),
       const SizedBox(height: 24),
-      Text('Record the shelf price here',
+      Text('Registre o preço da prateleira aqui',
           style: Theme.of(context).textTheme.titleMedium),
       const SizedBox(height: 8),
       Row(
@@ -176,7 +176,7 @@ class _BeerPageState extends State<BeerPage> {
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
               decoration: const InputDecoration(
-                labelText: 'Price (R\$)',
+                labelText: 'Preço (R\$)',
                 hintText: '12,99',
               ),
               onSubmitted: (_) => _busy ? null : _recordPrice(),
@@ -185,7 +185,7 @@ class _BeerPageState extends State<BeerPage> {
           const SizedBox(width: 12),
           FilledButton(
             onPressed: _busy ? null : _recordPrice,
-            child: const Text('Record'),
+            child: const Text('Registrar'),
           ),
         ],
       ),

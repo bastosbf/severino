@@ -1,33 +1,47 @@
-# Beer Prices app (MVP)
+# BeerMeUp
 
-Community beer price comparison anywhere beer is sold (bar, market, restaurant, other), built from Severino's
-`templates/flutter-firebase`: Flutter Web + Firebase Auth + Firestore +
-Hosting, entirely on free tiers (GitHub public repo + Firebase Spark).
+Compare o preço da cerveja nos bares, mercados e restaurantes perto de você, com histórico de preços registrado pela comunidade.
 
-Spec and architecture live one level up: [../SPEC.md](../SPEC.md),
-[../ARCHITECTURE.md](../ARCHITECTURE.md), acceptance checklist in
-[../acceptance.json](../acceptance.json).
+Você abre o app, ele encontra os lugares aprovados perto de você (bar,
+mercado, restaurante), você escaneia o código de barras da cerveja e vê
+quanto ela custa ali e nos lugares vizinhos — e pode registrar o preço da
+prateleira para ajudar a comunidade. Vários registros por dia são bem-vindos;
+o gráfico de histórico mostra um ponto por dia (a mediana dos registros
+daquele dia).
 
-## What's inside
+Construído com Flutter Web + Firebase (Auth, Firestore e Hosting) no plano
+gratuito Spark, a partir do template do Severino. Especificação e arquitetura
+em [SPEC.md](SPEC.md) e [ARCHITECTURE.md](ARCHITECTURE.md) (em inglês);
+critérios de aceite em [acceptance.json](acceptance.json).
 
-- `lib/geo.dart` — geohash encode, radius query bounds, haversine (pure Dart).
-- `lib/stats.dart` — daily median in integer cents, date keys, price parsing.
-- `lib/services.dart` — all Firestore access, bounded queries only.
-- `lib/screens/` — home (GPS nearby places, radius, manual search, submit
-  place), place (barcode scan + manual entry), beer (prices across
-  places, daily-median chart, record price, not-in-catalog state), admin (place approvals + beer catalog).
-- `firestore.rules` — deny by default; pending place submissions with category validation, admin-only
-  approval and beer catalog writes, immutable validated price records.
-- `test/geo_stats_test.dart` — unit tests for the pure-Dart helpers.
-- `seed/` — starter beer catalog (placeholder EANs to fill in) + loader.
-- `test/rules.test.mjs` — emulator rules tests (anonymous / user / admin).
-- `.github/workflows/` — preview per PR, live on merge, gated on
-  analyze + test (active when this folder is a repo root).
+## Como funciona
+
+- **Lugares:** qualquer pessoa cadastra um lugar com o GPS atual; ele fica
+  pendente até um admin aprovar.
+- **Cervejas:** catálogo pré-cadastrado pelos admins (código de barras é a
+  identidade). Usuário não cadastra cerveja.
+- **Preços:** registros imutáveis com autor e horário; preço atual e gráfico
+  usam a mediana diária por cerveja e lugar.
+
+## Estrutura
+
+- `lib/geo.dart` — geohash, limites de busca por raio, distância (Dart puro).
+- `lib/stats.dart` — mediana diária em centavos, chaves de data, preço em R$.
+- `lib/services.dart` — todo o acesso ao Firestore, consultas limitadas.
+- `lib/screens/` — início (lugares próximos por GPS, raio, busca manual,
+  cadastrar lugar), lugar (escanear código de barras ou digitar), cerveja
+  (preços nos lugares, gráfico de mediana diária, registrar preço), admin
+  (aprovar lugares e gerenciar o catálogo).
+- `firestore.rules` — nega por padrão; cadastro de lugar pendente com
+  categoria validada, aprovação e catálogo só de admin, preços imutáveis.
+- `seed/` — catálogo inicial de cervejas (preencher os EANs reais) + loader.
+- `test/` — testes unitários (geo/stats) e de regras de segurança (emulador).
+- `.github/workflows/` — preview por PR e deploy ao mesclar na main,
+  com analyze + testes como portão.
 
 ## Status
 
-MVP code complete, **not deployed**. It needs a Firebase project, the first
-admin bootstrapped in the console, the beer catalog seeded
-(see [seed/README.md](seed/README.md)), and a first CI run to verify compilation
-(no Flutter SDK in the environment where this was written). See
-[SETUP.md](SETUP.md).
+MVP pronto, projeto Firebase `beermeup-4b086` configurado (Auth
+e-mail/senha e Firestore em `southamerica-east1`). Falta o primeiro deploy
+pelo CI — que também é a primeira compilação de verdade —, o primeiro admin
+e o catálogo de cervejas. Veja [SETUP.md](SETUP.md).

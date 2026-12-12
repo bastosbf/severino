@@ -14,3 +14,7 @@ verify compilation (see [app/SETUP.md](app/SETUP.md)).
 
 Note: the folder is still called `market-prices` from the app's first
 iteration; the app itself is Beer Prices.
+
+The app UI is in Brazilian Portuguese (pt-BR) and the app is called
+BeerMeUp; spec/architecture docs here stay in English. The standalone app
+lives in its own private repo (`beermeup`); this copy mirrors it.

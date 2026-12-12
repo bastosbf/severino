@@ -37,7 +37,7 @@ class _AdminPageState extends State<AdminPage> {
       _places = await _service.pendingPlaces();
       _beers = await _service.catalog();
     } catch (e) {
-      _error = 'Could not load admin data (admins only): $e';
+      _error = 'Não foi possível carregar os dados de admin (só admins): $e';
     }
     if (mounted) setState(() => _loading = false);
   }
@@ -49,7 +49,7 @@ class _AdminPageState extends State<AdminPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Failed: $e')));
+            .showSnackBar(SnackBar(content: Text('Falhou: $e')));
       }
     }
   }
@@ -60,12 +60,12 @@ class _AdminPageState extends State<AdminPage> {
       children: [
         IconButton(
           icon: const Icon(Icons.check_circle, color: Colors.green),
-          tooltip: 'Approve',
+          tooltip: 'Aprovar',
           onPressed: () => onDecide('approved'),
         ),
         IconButton(
           icon: const Icon(Icons.cancel, color: Colors.red),
-          tooltip: 'Reject',
+          tooltip: 'Rejeitar',
           onPressed: () => onDecide('rejected'),
         ),
       ],
@@ -85,7 +85,7 @@ class _AdminPageState extends State<AdminPage> {
     final saved = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(beer == null ? 'Add beer to catalog' : 'Edit beer'),
+        title: Text(beer == null ? 'Adicionar cerveja ao catálogo' : 'Editar cerveja'),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -94,20 +94,20 @@ class _AdminPageState extends State<AdminPage> {
                 controller: barcode,
                 enabled: beer == null,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Barcode (EAN)'),
+                decoration: const InputDecoration(labelText: 'Código de barras (EAN)'),
               ),
               TextField(
                 controller: name,
-                decoration: const InputDecoration(labelText: 'Name'),
+                decoration: const InputDecoration(labelText: 'Nome'),
               ),
               TextField(
                 controller: brand,
-                decoration: const InputDecoration(labelText: 'Brand'),
+                decoration: const InputDecoration(labelText: 'Marca'),
               ),
               TextField(
                 controller: style,
                 decoration:
-                    const InputDecoration(labelText: 'Style (e.g. Pilsen)'),
+                    const InputDecoration(labelText: 'Estilo (ex.: Pilsen)'),
               ),
               TextField(
                 controller: volume,
@@ -116,14 +116,14 @@ class _AdminPageState extends State<AdminPage> {
               ),
               DropdownButtonFormField<String>(
                 value: container,
-                decoration: const InputDecoration(labelText: 'Container'),
+                decoration: const InputDecoration(labelText: 'Embalagem'),
                 items: const [
-                  DropdownMenuItem(value: 'can', child: Text('Can')),
-                  DropdownMenuItem(value: 'bottle', child: Text('Bottle')),
+                  DropdownMenuItem(value: 'can', child: Text('Lata')),
+                  DropdownMenuItem(value: 'bottle', child: Text('Garrafa')),
                   DropdownMenuItem(
                       value: 'longneck', child: Text('Long neck')),
-                  DropdownMenuItem(value: 'draft', child: Text('Draft')),
-                  DropdownMenuItem(value: 'other', child: Text('Other')),
+                  DropdownMenuItem(value: 'draft', child: Text('Chope')),
+                  DropdownMenuItem(value: 'other', child: Text('Outro')),
                 ],
                 onChanged: (value) => container = value ?? 'other',
               ),
@@ -133,10 +133,10 @@ class _AdminPageState extends State<AdminPage> {
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel')),
+              child: const Text('Cancelar')),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Save'),
+            child: const Text('Salvar'),
           ),
         ],
       ),
@@ -147,7 +147,7 @@ class _AdminPageState extends State<AdminPage> {
         name.text.trim().isEmpty ||
         volumeMl <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Barcode, name, and a positive volume are required.'),
+        content: Text('Código de barras, nome e um volume positivo são obrigatórios.'),
       ));
       return;
     }
@@ -168,7 +168,7 @@ class _AdminPageState extends State<AdminPage> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _editBeer(),
         icon: const Icon(Icons.add),
-        label: const Text('Add beer'),
+        label: const Text('Adicionar cerveja'),
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -176,15 +176,15 @@ class _AdminPageState extends State<AdminPage> {
               padding: const EdgeInsets.all(16),
               children: [
                 if (_error != null) Text(_error!),
-                Text('Pending places',
+                Text('Lugares pendentes',
                     style: Theme.of(context).textTheme.titleMedium),
-                if (_places.isEmpty) const Text('None.'),
+                if (_places.isEmpty) const Text('Nenhum.'),
                 for (final place in _places)
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: const Icon(Icons.storefront),
                     title: Text(place.name),
-                    subtitle: Text('${place.category} · '
+                    subtitle: Text('${categoryLabel(place.category)} · '
                         '${place.lat.toStringAsFixed(5)}, '
                         '${place.lng.toStringAsFixed(5)}'),
                     trailing: _decisionButtons((status) => _run(() =>
@@ -192,11 +192,11 @@ class _AdminPageState extends State<AdminPage> {
                             place.id, status, widget.user.uid))),
                   ),
                 const SizedBox(height: 24),
-                Text('Beer catalog (${_beers.length})',
+                Text('Catálogo de cervejas (${_beers.length})',
                     style: Theme.of(context).textTheme.titleMedium),
                 if (_beers.isEmpty)
-                  const Text('Empty. Add the first beer or seed it '
-                      '(see seed/README.md).'),
+                  const Text('Vazio. Adicione a primeira cerveja ou carregue o catálogo inicial '
+                      '(veja seed/README.md).'),
                 for (final beer in _beers)
                   ListTile(
                     contentPadding: EdgeInsets.zero,
@@ -209,12 +209,12 @@ class _AdminPageState extends State<AdminPage> {
                       children: [
                         IconButton(
                           icon: const Icon(Icons.edit),
-                          tooltip: 'Edit',
+                          tooltip: 'Editar',
                           onPressed: () => _editBeer(beer),
                         ),
                         IconButton(
                           icon: const Icon(Icons.delete_outline),
-                          tooltip: 'Delete',
+                          tooltip: 'Excluir',
                           onPressed: () =>
                               _run(() => _service.deleteBeer(beer.barcode)),
                         ),

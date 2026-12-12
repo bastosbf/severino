@@ -73,7 +73,7 @@ class Beer {
   final String container;
 
   /// "Heineken Long Neck 330 ml" style label for lists.
-  String get label => '$name · $volumeMl ml · $container';
+  String get label => '$name · $volumeMl ml · ${containerLabel(container)}';
 
   factory Beer.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
     final data = doc.data() ?? {};
@@ -350,3 +350,21 @@ class BeerPricesService {
   }
 
 }
+
+
+/// pt-BR display label for a place category value.
+String categoryLabel(String category) => switch (category) {
+      'bar' => 'Bar',
+      'market' => 'Mercado',
+      'restaurant' => 'Restaurante',
+      _ => 'Outro',
+    };
+
+/// pt-BR display label for a beer container value.
+String containerLabel(String container) => switch (container) {
+      'can' => 'Lata',
+      'bottle' => 'Garrafa',
+      'longneck' => 'Long neck',
+      'draft' => 'Chope',
+      _ => 'Outro',
+    };
