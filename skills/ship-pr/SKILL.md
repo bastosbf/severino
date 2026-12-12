@@ -1,0 +1,25 @@
+---
+name: ship-pr
+description: Prepare and land a pull request cleanly — scoped diff, evidence, descriptive summary, preview link. Use when a change is ready for review and merge.
+---
+
+# Ship PR
+
+## Anti-patterns first
+- Never bundle unrelated changes into one PR.
+- Never open a PR with red CI or failing tests and hope review fixes it.
+- Never write a summary that only restates the diff; explain why and how it was verified.
+- Never merge your own PR without the team's agreed review (Reviewer agent or human).
+
+## Procedure
+1. Rebase/merge main, resolve conflicts, re-run analyze + tests.
+2. Self-review the diff once as if you were the Reviewer; remove leftovers.
+3. PR description: problem, change, acceptance items covered, verification evidence (tests, preview URL), risks/rollback.
+4. Link preview deployment; respond to findings with fixes or reasoned disagreement; keep commits tidy.
+
+## Verification
+- CI green, preview URL works, checklist items evidenced.
+- Diff contains only what the summary claims.
+
+## Outputs
+Mergeable PR with evidence and preview link.
