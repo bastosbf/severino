@@ -20,7 +20,7 @@ description: Set up a Flutter app on Firebase's free Spark plan (Auth, Firestore
 1. Confirm scope fits Spark: Auth + Firestore + Hosting only. Check current quotas at https://firebase.google.com/pricing before quoting numbers.
 2. Guide the human, batched with direct links, one ask at a time: create a Firebase project (Spark, no card) and a private GitHub repo for the app, selected in the app installation (https://github.com/settings/installations) - the integration cannot create repos. Offer browser-assisted console setup: user authenticates, agent enables Auth/Firestore, registers the web app, reads only public config.
 3. Scaffold Flutter with web enabled; add `firebase_core`, `firebase_auth`, `cloud_firestore` only as needed.
-4. Configure FlutterFire (`flutterfire configure`) so platform config files are generated, not hand-written.
+4. Configure FlutterFire (`flutterfire configure --platforms=web`) so platform config is generated. No Flutter SDK? Hand-writing `lib/firebase_options.dart` from the console web config is the supported fallback (template SETUP.md step 3): keep the exact web-only shape — no android/ios blocks, no unused `show` names (unused `TargetPlatform` fails `flutter analyze`; 2026-12-13 clean-room CI failure).
 5. Write `firebase.json`: Hosting public dir `build/web`, SPA rewrite to `/index.html`, cache headers for hashed assets; Firestore rules/indexes paths; emulator ports.
 6. Set up emulators (Auth + Firestore + Hosting) and a seed script so development never touches production data.
 7. Data model for read efficiency: one document per screen where possible, denormalize display fields, `limit()` on every query.

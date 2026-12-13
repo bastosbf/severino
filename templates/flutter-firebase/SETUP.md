@@ -12,7 +12,8 @@ Local tools you need installed first (the agent cannot install these for you
 in every environment):
 
 - **Flutter SDK** (stable, with web enabled) — provides `flutter` and `dart`.
-  Without it, steps 3 and 6 cannot run locally and CI becomes your compiler.
+  Without it, CI becomes your compiler and step 3 uses the supported
+  no-SDK fallback (hand-written web config); step 6 cannot run locally.
 - **Node.js + npm** — for `firebase-tools` and the rules tests.
 - **git** and a GitHub account.
 
@@ -47,9 +48,16 @@ Copy this folder's contents to your repo root, then replace every placeholder:
 
 | Placeholder | Where |
 |---|---|
-| `YOUR_FIREBASE_PROJECT_ID` | `.firebaserc`, both `.github/workflows/*.yml`, `lib/firebase_options.dart` (replaced wholesale in step 3) |
-| `REPLACE_ME` (apiKey/appId/messagingSenderId) | `lib/firebase_options.dart` — do not hand-edit; step 3 regenerates the file |
-| `severino_app` / "Severino App" | `pubspec.yaml` name+description, `lib/app.dart` title, `web/index.html` title+meta description — rename to your app, in your users' language |
+| `YOUR_FIREBASE_PROJECT_ID` | `.firebaserc`, both `.github/workflows/*.yml` (twice in `deploy-live.yml`), `lib/firebase_options.dart` (replaced wholesale in step 3) |
+| `REPLACE_ME` (apiKey/appId/messagingSenderId) | `lib/firebase_options.dart` — step 3 regenerates the file, or hand-write it via the no-SDK fallback in step 3 |
+| `severino_app` / "Severino App" | `pubspec.yaml` name+description, `lib/app.dart` title, `lib/sign_in_page.dart` AppBar title, `web/index.html` title+meta description, and the `package:severino_app/...` import in `test/widget_test.dart` (miss it and the test target breaks) — rename to your app, in your users' language |
+
+What happens to the template docs: **replace `README.md`** with your app's
+README (name, one-line description in your users' language, live URL).
+**Delete `SETUP.md` and `PREFLIGHT.md` from the app repo once setup is
+done** — they describe the template, not your app, and they contain
+placeholder strings that would fail a literal placeholder grep. Until you
+delete them, PREFLIGHT's grep excludes those two files explicitly.
 
 ## 3. Configure FlutterFire
 ```bash
@@ -61,6 +69,48 @@ Web-only is deliberate: this template ships no `android/`/`ios/` folders.
 Selecting mobile platforms requires running `flutter create` scaffolding
 first. The generated `lib/firebase_options.dart` contains **public client
 config** (apiKey, projectId) — safe to commit. It is not a secret.
+
+**No Flutter SDK? Hand-writing the file is a supported fallback**, not a
+workaround to apologize for (2026-12-13 clean-room run: an agent without
+the SDK had no documented path and its hand-written file failed
+`flutter analyze`). In the Firebase console, open Project settings → Your
+apps → your web app and copy the `firebaseConfig` values into the
+template's web-only shape, changing only the string values:
+
+```dart
+import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
+
+class DefaultFirebaseOptions {
+  static FirebaseOptions get currentPlatform {
+    if (kIsWeb) return web;
+    switch (defaultTargetPlatform) {
+      default:
+        throw UnsupportedError(
+          'DefaultFirebaseOptions not configured for this platform. '
+          'Run `flutterfire configure` (see SETUP.md).',
+        );
+    }
+  }
+
+  static const FirebaseOptions web = FirebaseOptions(
+    apiKey: '<apiKey from console>',
+    appId: '<appId from console>',
+    messagingSenderId: '<messagingSenderId from console>',
+    projectId: '<projectId from console>',
+    authDomain: '<authDomain from console>',
+    storageBucket: '<storageBucket from console>',
+  );
+}
+```
+
+Rules that keep `flutter analyze` green: web-only means **no android/ios
+`FirebaseOptions` blocks** and **no unused names in `show` clauses** —
+copying the multi-platform shape (e.g. `show ..., TargetPlatform` with no
+`TargetPlatform.android` case) is an `unused_shown_name` warning, and CI
+treats it as a failure. When an SDK becomes available, regenerating with
+`flutterfire configure --platforms=web` should produce an equivalent
+file; commit whichever you have.
 
 ## 4. 👤 Wire CI deploy (one command, guided)
 ```bash

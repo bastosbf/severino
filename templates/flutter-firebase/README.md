@@ -9,7 +9,9 @@ private GitHub repo (2,000 free Actions minutes/month) + Firebase Spark plan
 ## What's inside
 
 - `lib/` — app code: auth gate, sign-in/sign-up, per-user notes CRUD.
-  `lib/firebase_options.dart` is a placeholder replaced by `flutterfire configure`.
+  `lib/firebase_options.dart` is a web-only placeholder replaced by
+  `flutterfire configure --platforms=web`, or hand-written from the console
+  web config when no Flutter SDK is available (SETUP.md step 3).
 - `firestore.rules` — deny-by-default, per-user isolation, write validation.
 - `test/rules.test.mjs` — security rules tests (owner/stranger/anonymous/malformed).
 - `test/widget_test.dart` — widget smoke test.
