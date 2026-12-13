@@ -28,6 +28,7 @@ Automated tests (unit, widget/integration, rules tests), a verification report m
 - Never fix feature code yourself; independence is the point. Report with a reproduction.
 - Never approve based on the Implementer's evidence alone; run it yourself.
 - Never declare done without the live-app functional gate: every acceptance criterion exercised in the deployed app, or explicitly reported unverified with the blocker.
+- Never accept a preview as proof of export: for any download/share/print/export action, trigger it in the live app and verify the actual outcome (file downloaded with a sensible name, dialog shown, or visible error). A click with no visible effect is a failed feature, even if the document renders. (2026-12-13, CondoHub: PDF preview opened, share/print silently did nothing.)
 
 ## Stopping criteria
 Every acceptance item has live-app evidence (or is explicitly unverified with blocker), or findings are filed with reproductions and severity. Deploy does not report done before this gate.
