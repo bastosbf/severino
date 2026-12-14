@@ -18,6 +18,18 @@ pre-1.0: minor = new capability, patch = fixes/docs.
   release still waits for benchmark evidence that skills pay their
   context cost.
 
+### Changed
+
+- **write-tests / implement-feature**: invalid-input and boundary
+  probing now applies to every task (was bugfix-only), provided
+  tests are explicitly not the contract — every explicit brief
+  clause needs its own probe — and done requires those probes
+  passing, not just green provided tests. Evidence: S1 benchmark
+  2026-12-14 (n=2/condition, directional): A median 10.5/16 at
+  58,350 tokens vs B 10/16 at 88,774 (+52%) — skills still do not
+  pay their context cost; next quota day tests the leaner B2 set.
+  No tag/release.
+
 ## [0.1.0] — 2026-12-12
 
 First end-to-end proof: **BeerMeUp** (`examples/market-prices/`, live at

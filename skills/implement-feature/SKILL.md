@@ -12,7 +12,7 @@ description: Implement one task/feature in a small verified increment — read s
 - Never edit tests or acceptance criteria to make code pass; escalate wrong criteria instead.
 - Never duplicate existing code: search before creating.
 - Never commit secrets, debug output, or commented-out code.
-- Never claim done without running verification - and once verification passes, stop: one green run after the fix, then hand off. Extra edge-case probing after green burns budget; probe edges before the fix, not after.
+- Never claim done on green provided tests alone while brief clauses remain unprobed; once every clause has a passing probe, stop immediately - extra probing after that burns budget.
 
 ## Procedure
 1. Read the task, relevant spec/design sections, and checklist items. Explore touched files.
