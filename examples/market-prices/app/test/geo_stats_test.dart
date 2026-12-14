@@ -97,4 +97,21 @@ void main() {
       expect(formatCents(700), 'R\$ 7,00');
     });
   });
+
+  group('flyer validity', () {
+    final now = DateTime(2026, 12, 12);
+    test('no validUntil means community price, never expired', () {
+      expect(isValidUntilExpired(null, now: now), isFalse);
+      expect(validityLabel(null, now: now), isNull);
+    });
+    test('valid until today is still valid', () {
+      expect(isValidUntilExpired('2026-12-12', now: now), isFalse);
+      expect(validityLabel('2026-12-13', now: now), 'válido até 13/12');
+    });
+    test('before today is expired', () {
+      expect(isValidUntilExpired('2026-12-11', now: now), isTrue);
+      expect(validityLabel('2026-12-11', now: now),
+          'oferta vencida (válido até 11/12)');
+    });
+  });
 }

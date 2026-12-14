@@ -137,6 +137,20 @@ class LatestPrice {
   bool get isExpired => isValidUntilExpired(validUntil);
 }
 
+/// Catalog summary for one beer: its cheapest known current price and
+/// the most recent day any place updated a price for it (`YYYY-MM-DD`).
+/// The two can come from different places — recency is about the beer
+/// being fresh in the catalog, not about the cheapest offer's age.
+class BeerPriceSummary {
+  const BeerPriceSummary({
+    required this.cheapest,
+    required this.latestDateKey,
+  });
+
+  final LatestPrice cheapest;
+  final String latestDateKey;
+}
+
 /// Parses the optional `validUntil` field; empty/missing means no expiry.
 String? _validUntilOf(Map<String, dynamic> data) {
   final value = (data['validUntil'] as String?)?.trim();
@@ -362,12 +376,15 @@ class BeerPricesService {
       });
   }
 
-  /// Cheapest known current price per beer, keyed by barcode. One bounded
-  /// read of latestPrices so the catalog can show "a partir de R$ X"
-  /// without a query per beer.
-  Future<Map<String, LatestPrice>> cheapestByBeer({int limit = 500}) async {
+  /// Cheapest known current price per beer plus the most recent
+  /// price-update day across places, keyed by barcode. One bounded read
+  /// of latestPrices so the catalog can show "a partir de R$ X" and sort
+  /// by recency without a query per beer.
+  Future<Map<String, BeerPriceSummary>> priceSummaryByBeer(
+      {int limit = 500}) async {
     final snap = await _latestPrices.limit(limit).get();
     final cheapest = <String, LatestPrice>{};
+    final latestDateKey = <String, String>{};
     for (final doc in snap.docs) {
       final data = doc.data();
       final barcode = (data['barcode'] as String?) ?? '';
@@ -379,6 +396,9 @@ class BeerPricesService {
         recordCount: (data['recordCount'] as num?)?.toInt() ?? 0,
         validUntil: _validUntilOf(data),
       );
+      if (price.dateKey.compareTo(latestDateKey[barcode] ?? '') > 0) {
+        latestDateKey[barcode] = price.dateKey;
+      }
       final current = cheapest[barcode];
       // A non-expired price always beats an expired flyer price; within
       // the same expiry status the cheaper one wins. If every price is
@@ -390,7 +410,13 @@ class BeerPricesService {
         cheapest[barcode] = price;
       }
     }
-    return cheapest;
+    return {
+      for (final entry in cheapest.entries)
+        entry.key: BeerPriceSummary(
+          cheapest: entry.value,
+          latestDateKey: latestDateKey[entry.key] ?? entry.value.dateKey,
+        ),
+    };
   }
 
   /// Price history for the chart: one point per day, oldest first.

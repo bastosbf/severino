@@ -1,11 +1,46 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../catalog_sort.dart';
 import '../services.dart';
 import '../stats.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'beer_page.dart';
+
+/// Sort selector for the catalog: "Mais recentes" (default), "Menor
+/// preço" or "Nome (A–Z)".
+class BeerSortSelector extends StatelessWidget {
+  const BeerSortSelector({
+    super.key,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final BeerSort value;
+  final ValueChanged<BeerSort> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(
+          'Ordenar:',
+          style: Theme.of(context).textTheme.labelLarge,
+        ),
+        for (final sort in BeerSort.values)
+          ChoiceChip(
+            label: Text(sort.label),
+            selected: value == sort,
+            onSelected: (_) => onChanged(sort),
+          ),
+      ],
+    );
+  }
+}
 
 /// Catalog browsing: every pre-registered beer, with the cheapest known
 /// price. Tapping a beer opens its comparison (cheapest place, prices per
@@ -26,8 +61,12 @@ class _BeerCatalogViewState extends State<BeerCatalogView> {
   bool _loading = true;
   String? _error;
   List<Beer> _beers = [];
-  Map<String, LatestPrice> _cheapest = {};
+  Map<String, BeerPriceSummary> _summaries = {};
   Map<String, String> _cheapestPlaceNames = {};
+
+  /// Default: freshest prices first, cheapest first within the day, so
+  /// the cheapest recent beer is right at the top.
+  BeerSort _sort = BeerSort.recent;
 
   @override
   void initState() {
@@ -48,9 +87,10 @@ class _BeerCatalogViewState extends State<BeerCatalogView> {
     });
     try {
       _beers = await _service.catalog();
-      _cheapest = await _service.cheapestByBeer();
+      _summaries = await _service.priceSummaryByBeer();
       final names = <String, String>{};
-      for (final price in _cheapest.values) {
+      for (final summary in _summaries.values) {
+        final price = summary.cheapest;
         if (names.containsKey(price.placeId)) continue;
         final place = await _service.placeById(price.placeId);
         if (place != null) names[place.id] = place.name;
@@ -65,13 +105,24 @@ class _BeerCatalogViewState extends State<BeerCatalogView> {
 
   List<Beer> get _visible {
     final q = _search.text.trim().toLowerCase();
-    if (q.isEmpty) return _beers;
-    return _beers
-        .where((beer) =>
-            beer.name.toLowerCase().contains(q) ||
-            beer.brand.toLowerCase().contains(q) ||
-            beer.style.toLowerCase().contains(q))
-        .toList();
+    final filtered = q.isEmpty
+        ? _beers
+        : _beers
+            .where((beer) =>
+                beer.name.toLowerCase().contains(q) ||
+                beer.brand.toLowerCase().contains(q) ||
+                beer.style.toLowerCase().contains(q))
+            .toList();
+    return sortBeers(
+      filtered,
+      sort: _sort,
+      nameOf: (beer) => beer.name,
+      idOf: (beer) => beer.barcode,
+      priceCentsOf: (beer) => _summaries[beer.barcode]?.cheapest.medianCents,
+      latestDateKeyOf: (beer) => _summaries[beer.barcode]?.latestDateKey,
+      expiredOf: (beer) =>
+          _summaries[beer.barcode]?.cheapest.isExpired ?? false,
+    );
   }
 
   void _openBeer(Beer beer) {
@@ -125,6 +176,11 @@ class _BeerCatalogViewState extends State<BeerCatalogView> {
           ),
           onChanged: (_) => setState(() {}),
         ),
+        const SizedBox(height: 12),
+        BeerSortSelector(
+          value: _sort,
+          onChanged: (sort) => setState(() => _sort = sort),
+        ),
         const SizedBox(height: 16),
         if (visible.isEmpty)
           Card(
@@ -149,7 +205,7 @@ class _BeerCatalogViewState extends State<BeerCatalogView> {
 
   Widget _beerCard(BuildContext context, Beer beer) {
     final textTheme = Theme.of(context).textTheme;
-    final cheapest = _cheapest[beer.barcode];
+    final cheapest = _summaries[beer.barcode]?.cheapest;
     final cheapestPlace =
         cheapest == null ? null : _cheapestPlaceNames[cheapest.placeId];
     return Card(
