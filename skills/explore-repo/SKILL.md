@@ -5,23 +5,15 @@ description: Map an unfamiliar codebase before changing it — structure, entry 
 
 # Explore Repo
 
-> Execution contract: deliver the task's artifact in the task's format (it wins over Outputs below); execute steps, never narrate or simulate them; no tool = reason silently and still deliver; final = artifact + brief evidence. See `AGENTS.md`.
+> Execution contract: `AGENTS.md` — artifact in the task's format, execute don't narrate, final = artifact + brief evidence. Boundaries below are hard; defaults are yours to adapt.
 
-## Anti-patterns first
-- Never start editing before you can build and test. If you cannot run it, you cannot verify changes.
-- Never read the whole repo into context. Map first, then read only what the task touches.
-- Never assume conventions from other projects; observe this repo's.
+## Boundaries
+- Don't edit before you can build and test; if you can't run it, you can't verify changes.
+- Never read the whole repo into context. Map first, read only what the task touches.
+- Observe this repo's conventions; don't import another project's.
 
-## Procedure
-1. List top-level structure; read README, AGENTS.md/CONTRIBUTING, and package manifests.
-2. Find entry points, build/run/test/lint commands. Run the test suite once to establish a green (or known-red) baseline.
-3. Identify architecture seams: modules, data flow, external services, generated code (do not edit).
-4. Note conventions: naming, error handling, state management, commit style.
-5. Write a short repo brief (max ~40 lines) into `progress.md` or the task notes: how to build/test, where things live, gotchas.
+## Defaults (adapt freely)
+Skim structure, README/AGENTS, manifests; find entry points and build/test/lint commands; run tests once for a baseline. Leave a short repo brief (build/test, where things live, gotchas) where state lives.
 
-## Verification
-- Build and test commands actually ran; baseline result recorded.
-- You can name the files a typical change touches without searching again.
-
-## Outputs
-Repo brief + verified command list.
+## Done when
+Build/test commands actually ran, baseline recorded, you can name the files a typical change touches.

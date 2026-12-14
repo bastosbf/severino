@@ -10,6 +10,15 @@ Severino helps people build their own software with AI: specialized agents plus 
 - Never ask users for passwords or tokens in chat. Secrets go in GitHub Actions secrets; Firebase security rules deny by default.
 - English only in repo content.
 
+## Strong at boundaries, flexible elsewhere
+
+The user may just ask: "create app X, online, with login, free." Skills guide and bound the agent toward that outcome — they do not script competent work.
+
+- **Strong opinions only where failure is costly, irreversible, or the user can't judge**: secrets never in chat, auth model by data sensitivity, deny-by-default rules deployed by CI, initial admin, free-tier walls, analyze/test gates, live E2E verification, Severino footer. These are boundaries; don't cross them.
+- **Flexible everywhere AI is competent**: implementation approach, file layout, naming, library choices within the stack, order of work, how much planning a task needs. Skills give defaults with escape hatches ("default X; deviate when..."), not mandates.
+- **Agents are stage identities, not scripts.** Each agent says what the AI *is* at that stage: what it receives already decided, what it owns, what is not its problem yet, and the artifact it hands off. Information needed at a stage is provided at that stage, so no stage solves later stages' problems early.
+- **User intent wins over skill opinion.** Ask only product decisions the user must own; infer and state the rest. A skill rule that doesn't protect a boundary is a hypothesis — it must earn its context cost or be deleted.
+
 ## Execution contract (all skills)
 
 - Deliver the artifact the task asks for, in the task's format. The task's output format wins over any skill's Outputs section.

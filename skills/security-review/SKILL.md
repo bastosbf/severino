@@ -5,24 +5,15 @@ description: Threat-focused review of auth, authorization, data exposure, secret
 
 # Security Review
 
-> Execution contract: deliver the task's artifact in the task's format (it wins over Outputs below); execute steps, never narrate or simulate them; no tool = reason silently and still deliver; final = artifact + brief evidence. See `AGENTS.md`.
+> Execution contract: `AGENTS.md` — artifact in the task's format, execute don't narrate, final = artifact + brief evidence. Boundaries below are hard; defaults are yours to adapt.
 
-## Anti-patterns first
-- Never trust the client: authorization enforced in rules/server, not UI hiding.
-- Never store secrets in the repo, app bundle, or chat. Actions secrets / platform secret stores only.
-- Never roll custom crypto or auth; use platform providers (Firebase Auth).
-- Never collect data the product does not need; every field is liability.
+## Boundaries
+- Never trust the client: authorization in rules/server, not UI hiding.
+- Secrets only in Actions secrets/vault — never repo, bundle, or chat.
+- No custom crypto/auth; platform providers (Firebase Auth). Collect only data the product needs.
 
-## Procedure
-1. Map assets and actors: what data, whose, who can reach it (anonymous, user, other users, admin).
-2. AuthN/AuthZ: session handling, per-user isolation in rules, privilege escalation paths.
-3. Input/output: injection, XSS in web views, unsafe deserialization, error messages leaking internals.
-4. Secrets & dependencies: scan repo/history, pin and audit dependencies, least-privilege service accounts.
-5. Privacy basics: data minimization, deletion path for user data, plain-language summary for the owner.
+## Defaults (adapt freely)
+Map assets/actors (anonymous, user, other users, admin); check per-user isolation, escalation paths, injection/XSS, error leakage, dependency and service-account least-privilege, deletion path. Depth proportional to surface.
 
-## Verification
-- Negative tests exist: stranger/anonymous access attempts fail.
-- No secrets in repo or build artifacts; service accounts least-privilege.
-
-## Outputs
-Findings by severity + fixes + residual risks in plain language.
+## Done when
+Negative tests exist (stranger/anonymous denied), no secrets in repo/artifacts, residual risks in plain language for the owner.

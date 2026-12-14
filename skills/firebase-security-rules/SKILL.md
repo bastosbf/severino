@@ -5,33 +5,17 @@ description: Write and test deny-by-default Cloud Firestore security rules with 
 
 # Firebase Security Rules
 
-> Execution contract: deliver the task's artifact in the task's format (it wins over Outputs below); execute steps, never narrate or simulate them; no tool = reason silently and still deliver; final = artifact + brief evidence. See `AGENTS.md`.
+> Execution contract: `AGENTS.md` — artifact in the task's format, execute don't narrate, final = artifact + brief evidence. Boundaries below are hard; defaults are yours to adapt.
 
-On the free path there is no server: **security rules are the backend's authorization layer.** Treat them with the same rigor as API code.
+## Boundaries
+- No server on the free path: **rules are the authorization layer.**
+- Never `allow read, write: if true` or test-mode rules. Start deny-all, open the minimum.
+- Owner checked in rules against `request.auth.uid`, never client-supplied fields. Validate types, required fields, size limits, immutable fields in rules — not only client.
+- Rules are not filters: queries must match the rules' shape or they fail entirely.
+- Rules versioned in repo, deployed by CI, tested (owner/stranger/anonymous, malformed writes) in the emulator.
 
-## Anti-patterns first
+## Defaults (adapt freely)
+`users/{uid}/...` for private data, explicit paths for truly public data; public reads only where the product requires, writes authenticated + owner-checked. Document shapes are yours within the security model.
 
-- Never deploy `allow read, write: if true` or time-boxed test-mode rules.
-- Never trust client-supplied ownership fields: the document's owner must equal `request.auth.uid`, checked in rules, not in app code.
-- Never validate only in the client. Rules must enforce types, required fields, and size limits on writes.
-- Never use rules as a query filter: rules are not filters — a query that could return forbidden documents fails entirely. Queries must match the rules' shape.
-
-## Procedure
-
-1. Model data per user: `users/{uid}/...` for private data; a separate, explicit path for truly public data.
-2. Start from deny-all, then open the minimum:
-   - `allow read, write: if request.auth != null && request.auth.uid == uid;` on the user's subtree.
-   - Public reads only where the product requires them; writes still authenticated and owner-checked.
-3. Add write validation: required keys, types, string lengths, immutable fields (e.g. `createdAt`, owner id cannot change on update).
-4. Write rules tests with `@firebase/rules-unit-testing` against the emulator: owner can, stranger cannot, anonymous cannot, malformed writes rejected.
-5. Deploy rules through CI (`firebase deploy --only firestore:rules`) so rule changes are reviewed like code.
-
-## Verification
-
-- Rules tests pass in emulator, including negative cases.
-- No path in the database is world-writable; every public-read path is intentional and documented.
-- App queries succeed under the rules (no "permission-denied" in normal flows).
-
-## Outputs
-
-`firestore.rules`, rules tests, and a one-paragraph summary of who can access what, in plain language for the app owner.
+## Done when
+Rules tests pass incl. negative cases; no world-writable path; normal flows get no permission-denied. Summarize who can access what in plain language.

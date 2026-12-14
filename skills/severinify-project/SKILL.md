@@ -1,44 +1,26 @@
 ---
 name: severinify-project
-description: Take an existing project and bring it up to Severino standards — intake questions, audit, ranked gap report, safe fix slices, live verification. Also the flow for adding features to a Severino project. Use when the user brings an existing app/repo instead of a new idea, or asks for a new feature on a Severino app.
+description: Take an existing project and bring it up to Severino standards — intake, audit, ranked gaps, safe fix slices, live verification. Also the feature-addition flow for Severino apps. Use when the user brings an existing app/repo, or asks for a new feature on a Severino app.
 ---
 
 # Severinify Project
 
-> Execution contract: deliver the task's artifact in the task's format (it wins over Outputs below); execute steps, never narrate or simulate them; no tool = reason silently and still deliver; final = artifact + brief evidence. See `AGENTS.md`.
+> Execution contract: `AGENTS.md` — artifact in the task's format, execute don't narrate, final = artifact + brief evidence. Boundaries below are hard; defaults are yours to adapt.
 
-## Anti-patterns first
-- Never rewrite a working stack to match the template. Severinify standards, not technology; migrate only with a stated reason the owner approves.
-- Never endanger existing data or users: no destructive migration, no rules change that locks out current users, no seed overwriting real records. Back up / dry-run first.
-- Never call it done from code review. Done = verified in the live app (Tester gate), including export/download/share/print actions actually triggered.
-- Never ask for secrets in chat. Human steps follow the credential rule in `AGENTS.md` (guided or browser-assisted, user authenticates).
+## Boundaries
+- Never rewrite a working stack to match the template; migrate only with a reason the owner approves.
+- Never endanger existing data/users: no destructive migration, no rules change locking out current users, no seed overwriting real records. Back up / dry-run first.
+- Done = verified in the live app (Tester gate), including export/download/share/print actually triggered — never from code review alone.
+- Secrets never in chat (`AGENTS.md` credential rule).
 
-## Intake (ask, batched, before auditing)
-1. What is it, who uses it, what are the primary journeys in the user's words?
-2. What data does it hold — any personal data (PII) of third parties? This decides the auth model.
-3. Where is it hosted, who owns the repo/accounts, can the agent push and deploy?
-4. Keep the current stack, or is migration on the table? What must not break?
+## Intake (ask, batched)
+What is it, who uses it, primary journeys in user words? What data — third-party PII decides the auth model. Where hosted, who owns repo/accounts, can the agent push/deploy? Keep stack or migrate; what must not break?
 
-## Audit checklist (evidence, not vibes)
-- **Auth model**: login optional by default (public read, account for writes/personal/admin); login required + admin-only when the app is PII/admin surface. Fake login (button without credentials) is a critical finding.
-- **Initial admin** exists, is granted admin, credentials handed to owner.
-- **Rules** deny-by-default, versioned in repo, deployed by CI — not console-only, not test mode.
-- **CI gates**: analyze/lint + tests + build before deploy; deploy covers hosting *and* rules/indexes.
-- **Cache headers**: entry bundle/index `no-cache`; only hashed assets immutable.
-- **Footer**: "Built with Severino" (app language) on home/about, tappable.
-- **Day-one state**: empty states designed, seed guarded (never blocks startup, never overwrites real data).
-- **UX journeys**: core entities reachable in <=2 taps from home, inverse flows present, states designed (UX Designer review).
-- **Secrets**: only in Actions secrets/vault; deploy service account has exactly the IAM roles it needs.
+## Audit (evidence, not vibes)
+Auth model (optional by default; required + admin-only for PII/admin surface; fake login = critical) · initial admin exists · rules deny-by-default, in repo, deployed by CI · analyze/test/build gates, deploy covers hosting + rules · cache headers · Severino footer · day-one/empty states, guarded seed · journeys <=2 taps, inverse flows · secrets/IAM least-privilege.
 
-## Procedure
-1. Explore the repo (`explore-repo`); check the live app as a user would. Record baseline: does it load, log in, read/write?
-2. Gap report ranked by risk (security/data loss first, then broken journeys, then polish), each gap with evidence and the standard it violates. Present before fixing anything structural.
-3. Fix in safe slices: safe fixes first (headers, docs, footer, seed guard, versioning rules); product decisions (auth model, migration, paid tier) asked as one clear question each. Each slice ends green in CI.
-4. Verify live with the initial admin: primary journeys, negative test (logged-out/non-admin denied where required), export/download actions triggered. Only then report done, live URL first.
-5. Distill every stumble into a one-line anti-pattern in the owning skill/agent — that is how Severino learns.
+## Defaults (adapt freely)
+Gap report ranked by risk, presented before structural fixes. Safe slices first (headers, docs, footer, seed guard, versioning rules); product decisions (auth model, migration, paid tier) as one clear question each. Slice order and implementation yours; each slice ends green in CI. Verify live with initial admin + negative test. Distill stumbles into one-line anti-patterns.
 
-## Adding a feature to a Severino project
-Same gates, smaller loop: critique/spec delta (journey in user words, discoverability <=2 taps, inverse flow) → UX review → implement (`implement-feature`) → tests (`write-tests`) → CI gates green → Tester live E2E of the new journey → lesson distillation if anything stumbled. No feature ships on unit tests alone.
-
-## Outputs
-Gap report (ranked, evidence) + fix slices landed + live verification evidence. (2026-12-13/14 evidence: CondoHub revival — fake login, rules outside CI, no gates/admin; BeerMeUp catalog sorting shipped through this feature loop.)
+## Adding a feature
+Same gates, smaller loop: critique/spec delta → UX review → implement → tests → CI green → live E2E of the new journey → lesson if anything stumbled. No feature ships on unit tests alone. (Evidence: CondoHub revival, BeerMeUp sorting, 2026-12-13/14.)

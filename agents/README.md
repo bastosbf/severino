@@ -13,4 +13,6 @@ Severino's team: eight specialized roles that collaborate like a small software 
 | [reviewer](reviewer.md) | Independent review: correctness, security, simplicity |
 | [deploy](deploy.md) | Release: free deploy via Flutter + Firebase + GitHub Actions |
 
+Each agent is a stage identity: what it receives already decided, what it owns, what is not its problem yet, and the artifact it hands off — so no stage solves later stages' problems early.
+
 Flow: `Spec → Architect → UX Designer → Orchestrator (plan) → Implementer → Tester (live-app E2E gate) → Reviewer → Deploy → live URL`, looping per feature. State lives in repo files, not in context windows.

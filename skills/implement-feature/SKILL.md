@@ -1,30 +1,19 @@
 ---
 name: implement-feature
-description: Implement one task/feature in a small verified increment — read spec and design, code, test, commit, update progress. Use for every implementation task.
+description: Implement one task/feature in a small verified increment — code, test, commit, update progress. Use for every implementation task.
 ---
 
 # Implement Feature
 
-> Execution contract: deliver the task's artifact in the task's format (it wins over Outputs below); execute steps, never narrate or simulate them; no tool = reason silently and still deliver; final = artifact + brief evidence. See `AGENTS.md`.
+> Execution contract: `AGENTS.md` — artifact in the task's format, execute don't narrate, final = artifact + brief evidence. Boundaries below are hard; defaults are yours to adapt.
 
-## Anti-patterns first
-- Never one-shot multiple features in one change. One task, one verifiable increment.
-- Never edit tests or acceptance criteria to make code pass; escalate wrong criteria instead.
-- Never duplicate existing code: search before creating.
-- Never commit secrets, debug output, or commented-out code.
-- Never claim done on green provided tests alone while brief clauses remain unprobed; once every clause has a passing probe, stop immediately - extra probing after that burns budget.
+## Boundaries
+- One task, one verifiable increment. Never edit tests/criteria to make code pass — escalate wrong criteria.
+- Never commit secrets, debug output, or commented-out code. Search before creating; don't duplicate.
+- Green provided tests alone aren't done while brief clauses remain unprobed; once every clause has a passing probe, stop — extra probing burns budget.
 
-## Procedure
-1. Read the task, relevant spec/design sections, and checklist items. Explore touched files.
-2. If a test can express the acceptance item, write or locate it first.
-3. Implement the smallest slice that satisfies the item, following repo conventions.
-4. Run formatter/linter/analyze and relevant tests; fix root causes.
-5. Commit descriptively (why, not only what), update `progress.md` and checklist status with evidence.
-6. Hand off: what changed, evidence, what remains, risks.
+## Defaults (adapt freely)
+Smallest slice satisfying the item, repo conventions, your choice of approach/layout/naming/libraries within the stack. Run analyze/lint + relevant tests, commit descriptively (why), update progress/checklist with evidence.
 
-## Verification
-- Acceptance item demonstrably passes (test output or manual check described).
-- Repo builds clean; no unrelated changes in the diff.
-
-## Outputs
-Committed increment + updated progress/checklist + handoff note.
+## Done when
+Acceptance item demonstrably passes, repo builds clean, diff has no unrelated changes.

@@ -5,6 +5,23 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ## [Unreleased]
 
+### Changed
+
+- **Skills/agents refactor — strong at boundaries, flexible
+  elsewhere** (owner direction, 2026-12-14): prescriptive process
+  that protects no boundary trimmed or softened to defaults with
+  escape hatches; duplicated execution-contract / working-agreements
+  / credential text replaced by pointers to `AGENTS.md`, where the
+  principle now lives. Hard boundaries unchanged: secrets, auth by
+  data sensitivity, deny-by-default rules in CI, initial admin,
+  Spark walls, gates, live E2E, footer. Rationale: S1 benchmark
+  2026-12-14 B 10/16 at +52% tokens vs A 10.5/16, S2 tie at +31%
+  — process narration costs context without buying outcomes. This
+  leaner set is the B2 candidate for the next benchmark day.
+  Agents rewritten as stage identities (receives already-decided /
+  owns / not yet / hands off) so no stage solves later stages'
+  problems early. No tag/release.
+
 ### Added
 
 - **severinify-project skill** (14 skills total): bring an existing
