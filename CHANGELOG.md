@@ -5,6 +5,15 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ## [Unreleased]
 
+### Changed
+
+- **README positioning** (owner direction, 2026-12-14): Severino is
+  an opinionated "faz tudo" that helps across the whole software
+  development journey — one sentence in, working software out, end to
+  end, online with login, free. Strong at boundaries, flexible
+  elsewhere; human steps and free-tier walls stated up front. No
+  tag/release.
+
 ### Added
 
 - **End-to-end eval design** (`benchmark/e2e/`): same layperson brief

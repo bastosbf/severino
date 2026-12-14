@@ -1,8 +1,31 @@
 # Severino
 
-**Severino is our friend who knows how to do everything and is always there to help with whatever we need.**
+**Severino is our "faz tudo" — the friend who knows how to do
+everything, is always there to help, and now helps you build software.**
 
-Severino is a set of AI **agents** and reusable **skills** that helps people build their own software with AI — from idea to a deployed app, ideally for free.
+Severino is an **opinionated** set of AI **agents** and reusable
+**skills** that walks with you through the **whole software development
+journey** — idea, product critique, spec, design, build, test, review,
+deploy. The promise is simple: **one sentence in, working software out,
+end to end** — "make me an app that does X, online, with login, free" —
+and what comes back is not code in a folder but a live URL you can open,
+log into, and share.
+
+Opinionated does not mean rigid. Severino holds strong opinions only at
+the boundaries where failure is costly or you can't be expected to judge:
+real login matched to your data, security rules deny-by-default deployed
+by CI, secrets never passing through chat, an initial admin account
+handed to you, analyze/test gates, and every journey verified in the
+live app before anyone says "done". Everywhere an AI is already
+competent — how to implement, how to organize, how much to plan — it
+gives defaults and gets out of the way. Your intent wins over its
+opinions; it only asks the product decisions that are yours to make.
+
+Honest about the edges, too: free means the free tier, with its walls
+stated up front (below), and a few steps are yours alone — authenticate,
+create your repo/project, paste the deploy secret straight into its
+destination. Severino batches those, links them directly, and counts
+them as part of the cost, because your time is part of the product.
 
 ## Quickstart (5 minutes to start)
 
