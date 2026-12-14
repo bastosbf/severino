@@ -3,6 +3,21 @@
 All notable changes to Severino. Versions follow semver loosely while
 pre-1.0: minor = new capability, patch = fixes/docs.
 
+## [Unreleased]
+
+### Added
+
+- **severinify-project skill** (14 skills total): bring an existing
+  project up to Severino standards — intake questions, audit checklist
+  (auth model by data sensitivity, initial admin, deny-by-default rules
+  in repo + CI, analyze/test/build gates, cache headers, footer,
+  day-one/seed state, UX journeys, live E2E incl. export actions),
+  gap report ranked by risk, safe fix slices, live verification; plus
+  the feature-addition loop for Severino apps. Evidence: CondoHub
+  revival and BeerMeUp catalog sorting (2026-12-13/14). No tag/release:
+  release still waits for benchmark evidence that skills pay their
+  context cost.
+
 ## [0.1.0] — 2026-12-12
 
 First end-to-end proof: **BeerMeUp** (`examples/market-prices/`, live at

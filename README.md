@@ -28,6 +28,12 @@ You need: a GitHub account, a Google account, and an AI coding agent
    (credentials handed to you — change the password). "Done" means a
    working app at a URL, tested, not code in a folder.
 
+Already have an app? Tell your agent: "Severinify <repo> following
+`skills/severinify-project/SKILL.md`" — intake questions, an audit
+against Severino standards (auth model, rules in CI, gates, footer,
+live E2E), a gap report ranked by risk, then safe fix slices. New
+features on a Severino app follow the same loop at smaller scale.
+
 No agent handy? The template also works by hand:
 [templates/flutter-firebase/SETUP.md](templates/flutter-firebase/SETUP.md),
 with [PREFLIGHT.md](templates/flutter-firebase/PREFLIGHT.md) before your
