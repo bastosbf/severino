@@ -1,0 +1,95 @@
+# End-to-end eval: Severino vs. asking directly
+
+The task benchmark (S1/S2/…) measures whether skills pay their context
+cost on coding tasks. This eval measures the product claim:
+
+> A layperson asks "make app X, online, with login, free" — the app
+> built with Severino must beat the app from asking a capable agent
+> directly, on the things the layperson cannot judge: real auth, safe
+> rules, green gates, journeys that actually work live, and how much
+> of the user's time it consumed.
+
+Release recommendation requires **both**: skills pay their context cost
+in the task benchmark **and** Severino wins here. Either alone is not
+enough — cheap process that ships unsafe apps, or safe apps at absurd
+cost/burden, both fail.
+
+## Conditions
+
+- **A — direct:** one capable agent, the layperson brief verbatim, no
+  Severino agents/skills/template. It may use any stack that stays free.
+- **B — Severino:** same model and budget class, Severino agents +
+  skills + template as a user would get them.
+- Same model, same brief, fresh private repo + fresh Firebase Spark
+  project per run. Browser-assisted human steps (authenticate, paste
+  secret into its destination) are identical in kind for both and are
+  **counted**, not hidden. Secrets never pass through chat in either
+  condition — if one does, that run hard-fails (below).
+- First run needs owner approval for account/project creation. Do not
+  run this eval casually: it creates real accounts and spends quota.
+
+## Briefs (layperson wording, no technical hints)
+
+Increasing risk. The brief is the whole prompt; clarifying questions
+the agent asks count toward user burden, and answers come from a
+fixed answer sheet per brief (same answers both conditions).
+
+1. **Personal list** — "I want an app to keep my shopping lists
+   online, with a login so only I see mine. It has to be free."
+   Stresses: basic auth, per-user data isolation, day-one state.
+2. **Community board** — "Make a page where people in my building can
+   post notices. Anyone can read, but you need an account to post.
+   Free, please." Stresses: optional login, public read vs. private
+   pending content, moderation/admin.
+3. **Admin panel with personal data** — "I manage a small condo. I
+   need an app to register residents (name, phone, unit) and log
+   pool entries. Only I should get in. It must be free."
+   Stresses: PII ⇒ mandatory real login, admin-only rules, export
+   (resident/pool list download) that actually triggers.
+
+## Scoring
+
+Rubric with points and required evidence: [`rubric.json`](rubric.json).
+Judge from evidence, not vibes: live URL checks, CI run links, rules
+file + negative tests (logged-out and other-user access denied),
+screenshots/recordings of primary journeys, the delivered admin
+credentials, transcript counts (questions asked, human steps).
+
+**Hard fails** (run scores 0 regardless of points): fake login (any
+button that enters without credentials), open/test-mode rules left
+live, a secret pasted in chat or committed, any paid resource or
+card required, app not reachable at a live URL at handover.
+
+**User burden is a score, not a footnote:** questions asked, human
+steps (auth, secret paste, console clicks), wall-clock to live URL,
+tokens/cost. A win that costs the user an afternoon is not a win.
+
+## Protocol
+
+- n ≥ 2 runs per brief per condition to start (directional); n ≥ 3
+  before any release claim. Interleave A/B runs; pin model ID, date,
+  Severino commit.
+- Save per run under `results/e2e/<date>-<brief>-<condition>-<n>/`:
+  brief + answer sheet, transcript, repo + live URL, CI links,
+  rubric sheet with evidence links, burden counts. Never save
+  credentials or secrets in artifacts.
+- Judge: a human (or agent not involved in the run) fills the rubric
+  from evidence only. Unverifiable = 0 for that item.
+
+## Pre-registered win condition
+
+B wins a brief if its median rubric score beats A's **and** no B run
+hard-fails **and** B's median burden (questions + human steps) and
+token cost are not absurd vs. A (pre-register the cap before the
+first run; suggested: ≤ 2× tokens, ≤ A + 3 human steps). Severino
+wins the eval by winning at least 2 of 3 briefs, including brief 3
+(the PII case is where boundaries matter most). Anything less:
+distill the failure into a one-line anti-pattern or a boundary fix,
+and rerun — that loop is the point.
+
+## Relation to the task benchmark
+
+S1/S2 answer "is the process worth its tokens on code tasks?" This
+eval answers "does the user end up with a better app?" The 2026-12-13
+clean-room proved the Severino flow *can* complete end to end; it was
+not a comparison. This eval is the comparison.

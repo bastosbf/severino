@@ -9,8 +9,14 @@ earns its context cost. Methodology: `docs/benchmark.md`.
 
 ```
 tasks/     Task suite (brief + acceptance checklist + starter code if any)
+e2e/       End-to-end eval: Severino vs. asking directly (see e2e/README.md)
 results/   Run records and leaderboard (raw logs linked, not just scores)
 ```
+
+Two questions, both must pass before a release recommendation: this
+suite asks whether skills pay their context cost on code tasks;
+[`e2e/`](e2e/README.md) asks whether a layperson ends up with a better
+app than asking a capable agent directly.
 
 ## Rules of the suite
 

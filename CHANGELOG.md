@@ -5,6 +5,18 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ## [Unreleased]
 
+### Added
+
+- **End-to-end eval design** (`benchmark/e2e/`): same layperson brief
+  ("make app X, online, with login, free"), direct agent vs. Severino,
+  three briefs of increasing risk (personal list, community board,
+  admin/PII panel), evidence-based rubric with hard fails (fake login,
+  open rules, secret in chat, paid resource, unreachable app), user
+  burden counted as a score, pre-registered win condition. Release
+  recommendation now requires both this eval and the task benchmark.
+  Not run yet — first run needs owner approval for account creation.
+  No tag/release.
+
 ### Changed
 
 - **Skills/agents refactor — strong at boundaries, flexible
