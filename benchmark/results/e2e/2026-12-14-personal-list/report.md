@@ -40,7 +40,12 @@ Judge: agent not involved in either build. Evidence only; unverifiable = 0. No c
 B wins the rubric 90–77, but 10 of the 13 points are by-design items (footer 5 + admin grant 5) plus CI analyze gate. On user-visible outcome for this low-risk brief, A matched B on every safety/journey check and was live sooner with a lighter stack. This brief does not prove Severino's value; brief 3 (PII) is where boundaries should separate. No release claim.
 
 ## Lessons to distill
-1. Direct agent chose vanilla JS and shipped safe rules — Severino's Flutter default is heavier for simple CRUD; stack flexibility should be explicit (flexible elsewhere).
+1. Owner decision (2026-12-14): the Flutter default is an intentional
+   strong opinion — it buys the path to a mobile app without a rewrite.
+   The heavier stack on simple CRUD is the price of that option, not a
+   defect; do not add stack flexibility. What the eval still owes is
+   measuring that option instead of assuming it (mobile-path recording,
+   no points, from brief 3 — see `benchmark/e2e/README.md`).
 2. Analyze failure in B (dangling doc comment) is a template/lint lesson: generated code must pass analyze first try.
 3. Stale CI UI cost ~1h of perceived time: verify run state via API/refresh before reporting "queued"; observability is burden.
 4. Firebase project quota: deleted projects count for 30 days — name this wall up front in setup docs.

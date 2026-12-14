@@ -64,6 +64,18 @@ card required, app not reachable at a live URL at handover.
 steps (auth, secret paste, console clicks), wall-clock to live URL,
 tokens/cost. A win that costs the user an afternoon is not a win.
 
+**Mobile path (recorded, no points, from brief 3):** the Flutter
+default is an intentional strong opinion — it buys the path to a
+mobile app without a rewrite, and its extra weight on simple CRUD is
+the price of that option (owner decision, 2026-12-14, brief 1
+report). Measure the option instead of assuming it: record beside
+burden whether the same codebase builds for Android/iOS without a
+rewrite, with evidence (platform folders / build config in the repo,
+or their absence). No points — changing the scored rubric mid-eval
+breaks comparability with brief 1. If B shows a real mobile path and
+A needs a rewrite, that becomes a scored item in the next eval round,
+pre-registered, not invented after the result.
+
 ## Protocol
 
 - n ≥ 2 runs per brief per condition to start (directional); n ≥ 3

@@ -7,6 +7,14 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ### Changed
 
+- **Flutter default is intentional** (owner decision, 2026-12-14,
+  after e2e brief 1 A 77 × B 90): corrected lesson 1 of the brief 1
+  report, which recommended stack flexibility for simple CRUD. The
+  Flutter default is a strong opinion buying the mobile path without
+  a rewrite; do not add stack flexibility. Brief 3 will record the
+  mobile path beside burden, no points, so the option is measured
+  instead of assumed. No tag/release.
+
 - **README positioning** (owner direction, 2026-12-14): Severino is
   an opinionated "faz tudo" that helps across the whole software
   development journey — one sentence in, working software out, end to
