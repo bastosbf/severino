@@ -7,6 +7,18 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ### Added
 
+- **Intentional metrics at critical points** (owner direction,
+  2026-12-15): Severino identifies the project's critical points in
+  the Spec critique (activation/first value, primary-journey
+  completion, key write/conversion, drop-off/error/empty states,
+  admin/moderation) and names 3–5 events max tied to the success
+  metric — no metric spam. Architect places them, Implementer
+  instruments via template `lib/analytics.dart` helper (example:
+  `note_created`, no PII), Tester verifies each fires live,
+  severinify audits missing instrumentation as a gap. No tag/release.
+
+### Added
+
 - **Analytics/metrics are part of done** (owner direction, 2026-12-15):
   a complete project measures its own success. Template initializes
   `firebase_analytics` (screen-view observer, guarded `logAppOpen`,

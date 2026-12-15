@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import 'analytics.dart';
 import 'severino_footer.dart';
 
 /// Per-user notes stored at users/{uid}/notes/{noteId}.
@@ -41,6 +42,8 @@ class NotesPage extends StatelessWidget {
     );
     if (text != null && text.isNotEmpty) {
       await _notes.add({'text': text, 'createdAt': FieldValue.serverTimestamp()});
+      // Critical-point event (key write) — see analytics.dart.
+      await AppAnalytics.current.noteCreated();
     }
   }
 
