@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../services.dart';
+import '../stats.dart';
 import '../sign_in_page.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -29,6 +30,8 @@ class _HomePageState extends State<HomePage> {
   double _radiusKm = 5;
   Position? _position;
   List<Place> _places = [];
+  Map<String, LatestPrice> _cheapestByPlace = {};
+  Map<String, String> _beerNames = {};
   bool _loading = true;
   bool _isAdmin = false;
   int _tab = 0; // 0 = Lugares, 1 = Cervejas
@@ -94,7 +97,21 @@ class _HomePageState extends State<HomePage> {
       _message = 'Não foi possível carregar os lugares. '
           'Confira sua conexão e tente de novo.';
     }
+    await _loadCheapest();
     if (mounted) setState(() => _loading = false);
+  }
+
+  /// Cheapest beer per place for the place cards; failure here must
+  /// not break the places list itself.
+  Future<void> _loadCheapest() async {
+    try {
+      _cheapestByPlace = await _service.cheapestByPlace();
+      final catalog = await _service.catalog();
+      _beerNames = {for (final beer in catalog) beer.barcode: beer.name};
+    } catch (_) {
+      _cheapestByPlace = {};
+      _beerNames = {};
+    }
   }
 
   Future<void> _manualSearch() async {
@@ -105,6 +122,7 @@ class _HomePageState extends State<HomePage> {
           ? 'Nenhum lugar com esse nome por aqui. '
               'Confira a grafia ou cadastre o lugar onde você está.'
           : null;
+      await _loadCheapest();
     } catch (_) {
       _message = 'A busca não funcionou agora. Tente de novo em instantes.';
     }
@@ -339,8 +357,8 @@ class _HomePageState extends State<HomePage> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Toque num lugar para escanear a cerveja e '
-                      'comparar o preço.',
+                      'Toque num lugar para ver as cervejas de lá, '
+                      'mais baratas primeiro.',
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
                     const SizedBox(height: 16),
@@ -469,6 +487,8 @@ class _HomePageState extends State<HomePage> {
                     ),
                     const SizedBox(height: 6),
                     CategoryChip(category: place.category),
+                    const SizedBox(height: 6),
+                    _cheapestLine(context, place),
                   ],
                 ),
               ),
@@ -491,6 +511,29 @@ class _HomePageState extends State<HomePage> {
           ),
         ),
       ),
+    );
+  }
+  Widget _cheapestLine(BuildContext context, Place place) {
+    final textTheme = Theme.of(context).textTheme;
+    final cheapest = _cheapestByPlace[place.id];
+    if (cheapest == null) {
+      return Text(
+        'Sem preços ainda',
+        style: textTheme.bodySmall?.copyWith(color: BeerColors.muted),
+      );
+    }
+    final beerName = _beerNames[cheapest.barcode];
+    final validity = validityLabel(cheapest.validUntil);
+    return Text(
+      'Mais barata: ${beerName ?? 'cerveja'} '
+      '${formatCents(cheapest.medianCents)}'
+      '${validity == null ? '' : ' · $validity'}',
+      style: textTheme.bodyMedium?.copyWith(
+        color: cheapest.isExpired ? BeerColors.muted : BeerColors.success,
+        fontWeight: FontWeight.w600,
+      ),
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
     );
   }
 }

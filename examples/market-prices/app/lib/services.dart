@@ -118,6 +118,7 @@ class DailyPrice {
 /// Current price of a beer in one place (latest day's median).
 class LatestPrice {
   const LatestPrice({
+    this.barcode = '',
     required this.placeId,
     required this.medianCents,
     required this.dateKey,
@@ -125,6 +126,7 @@ class LatestPrice {
     this.validUntil,
   });
 
+  final String barcode;
   final String placeId;
   final int medianCents;
   final String dateKey;
@@ -155,6 +157,40 @@ class BeerPriceSummary {
 String? _validUntilOf(Map<String, dynamic> data) {
   final value = (data['validUntil'] as String?)?.trim();
   return (value == null || value.isEmpty) ? null : value;
+}
+
+
+/// Picks the cheapest price per place: a valid offer always beats an
+/// expired flyer price; within the same expiry status the cheaper wins.
+/// Pure, so the places list ordering is unit-testable without Firestore.
+Map<String, LatestPrice> cheapestPricePerPlace(Iterable<LatestPrice> prices) {
+  final cheapest = <String, LatestPrice>{};
+  for (final price in prices) {
+    if (price.placeId.isEmpty || price.barcode.isEmpty) continue;
+    final current = cheapest[price.placeId];
+    if (current == null ||
+        (current.isExpired && !price.isExpired) ||
+        (current.isExpired == price.isExpired &&
+            price.medianCents < current.medianCents)) {
+      cheapest[price.placeId] = price;
+    }
+  }
+  return cheapest;
+}
+
+/// Per-beer summaries scoped to one place (cheapest = that place's
+/// price), keyed by barcode. Pure companion of
+/// [BeerPricesService.priceSummaryForPlace].
+Map<String, BeerPriceSummary> summariesForPlace(
+    Iterable<LatestPrice> prices, String placeId) {
+  return {
+    for (final price in prices)
+      if (price.placeId == placeId && price.barcode.isNotEmpty)
+        price.barcode: BeerPriceSummary(
+          cheapest: price,
+          latestDateKey: price.dateKey,
+        ),
+  };
 }
 
 class BeerPricesService {
@@ -360,6 +396,7 @@ class BeerPricesService {
     return snap.docs.map((doc) {
       final data = doc.data();
       return LatestPrice(
+        barcode: (data['barcode'] as String?) ?? '',
         placeId: (data['placeId'] as String?) ?? '',
         medianCents: (data['medianCents'] as num?)?.toInt() ?? 0,
         dateKey: (data['dateKey'] as String?) ?? '',
@@ -390,6 +427,7 @@ class BeerPricesService {
       final barcode = (data['barcode'] as String?) ?? '';
       if (barcode.isEmpty) continue;
       final price = LatestPrice(
+        barcode: barcode,
         placeId: (data['placeId'] as String?) ?? '',
         medianCents: (data['medianCents'] as num?)?.toInt() ?? 0,
         dateKey: (data['dateKey'] as String?) ?? '',
@@ -417,6 +455,47 @@ class BeerPricesService {
           latestDateKey: latestDateKey[entry.key] ?? entry.value.dateKey,
         ),
     };
+  }
+
+
+  /// Cheapest known beer per place, keyed by placeId, for the places
+  /// list ("Mais barata: X R$ Y"). One bounded read of latestPrices.
+  Future<Map<String, LatestPrice>> cheapestByPlace({int limit = 500}) async {
+    final snap = await _latestPrices.limit(limit).get();
+    return cheapestPricePerPlace(snap.docs.map((doc) {
+      final data = doc.data();
+      return LatestPrice(
+        barcode: (data['barcode'] as String?) ?? '',
+        placeId: (data['placeId'] as String?) ?? '',
+        medianCents: (data['medianCents'] as num?)?.toInt() ?? 0,
+        dateKey: (data['dateKey'] as String?) ?? '',
+        recordCount: (data['recordCount'] as num?)?.toInt() ?? 0,
+        validUntil: _validUntilOf(data),
+      );
+    }));
+  }
+
+  /// Price summaries for the beers sold at one place, keyed by barcode.
+  Future<Map<String, BeerPriceSummary>> priceSummaryForPlace(
+      String placeId) async {
+    final snap = await _latestPrices
+        .where('placeId', isEqualTo: placeId)
+        .limit(500)
+        .get();
+    return summariesForPlace(
+      snap.docs.map((doc) {
+        final data = doc.data();
+        return LatestPrice(
+          barcode: (data['barcode'] as String?) ?? '',
+          placeId: (data['placeId'] as String?) ?? '',
+          medianCents: (data['medianCents'] as num?)?.toInt() ?? 0,
+          dateKey: (data['dateKey'] as String?) ?? '',
+          recordCount: (data['recordCount'] as num?)?.toInt() ?? 0,
+          validUntil: _validUntilOf(data),
+        );
+      }),
+      placeId,
+    );
   }
 
   /// Price history for the chart: one point per day, oldest first.

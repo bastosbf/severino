@@ -1,3 +1,4 @@
+import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/material.dart';
 
 import 'auth_gate.dart';
@@ -12,6 +13,9 @@ class BeerPricesApp extends StatelessWidget {
       title: 'BeerMeUp',
       debugShowCheckedModeBanner: false,
       theme: BeerTheme.light(),
+      navigatorObservers: [
+        FirebaseAnalyticsObserver(analytics: FirebaseAnalytics.instance),
+      ],
       home: const AuthGate(),
     );
   }
