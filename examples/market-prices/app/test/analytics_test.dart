@@ -31,10 +31,12 @@ void main() {
         AppAnalytics.placeBeersOpened, {'category': 'market'});
     AppAnalytics.log(AppAnalytics.barcodeNotInCatalog);
 
-    expect(events, [
-      ('place_beers_opened', {'category': 'market'}),
-      ('barcode_not_in_catalog', null),
-    ]);
+    // Assert field by field: a record holding a Map compares the map
+    // by identity, so list equality would fail on equal values.
+    expect(events, hasLength(2));
+    expect(events[0].$1, 'place_beers_opened');
+    expect(events[0].$2, {'category': 'market'});
+    expect(events[1], ('barcode_not_in_catalog', null));
   });
 
   test('a throwing logger never breaks the caller', () {
