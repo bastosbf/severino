@@ -26,5 +26,6 @@ class DefaultFirebaseOptions {
     projectId: 'YOUR_FIREBASE_PROJECT_ID',
     authDomain: 'YOUR_FIREBASE_PROJECT_ID.firebaseapp.com',
     storageBucket: 'YOUR_FIREBASE_PROJECT_ID.firebasestorage.app',
+    measurementId: 'REPLACE_ME',
   );
 }

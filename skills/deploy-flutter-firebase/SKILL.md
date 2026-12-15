@@ -13,10 +13,11 @@ description: Deploy a Flutter web app to Firebase Hosting with GitHub Actions �
 - Never claim "deployed" without opening the live URL and verifying the new version. Done = live URL, link first.
 - Live workflow deploys Hosting **and** Firestore rules/indexes; preview Hosting only. Never assume rules shipped unless the live rules step is green.
 - Info-level deprecations don't block deploy (template ignores `deprecated_member_use`); fix real warnings/errors.
+- Handover includes metrics: Analytics collecting on the live build (event/Realtime check) and owner shown console → Analytics. Not collecting = not done.
 - Preflight before first deploy (IAM roles, secret name, workflow-file limits): `templates/flutter-firebase/PREFLIGHT.md`.
 
 ## Defaults (adapt freely)
 Template workflows are the starting point: PR → preview channel + URL comment; main → live. Pin versions, cache pub deps, keep jobs lean (private-repo Actions minutes are metered). Cache headers: index/entry no-cache, hashed assets immutable.
 
 ## Done when
-Preview URL loads the change; live URL serves the new build; a failing test demonstrably blocks deploy; rollback noted in app README.
+Preview URL loads the change; live URL serves the new build; a failing test demonstrably blocks deploy; rollback noted in app README; Analytics verified collecting live.

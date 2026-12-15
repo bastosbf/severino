@@ -18,7 +18,7 @@ in every environment):
 - **git** and a GitHub account.
 
 👤 **All the human steps, batched:** (1) create the private GitHub repo;
-(2) create the Firebase project and enable Auth/Firestore/Hosting;
+(2) create the Firebase project and enable Auth/Firestore/Hosting/Analytics;
 (3) register a **web app** in the Firebase project; (4) `firebase login`
 in your terminal (your password/2FA, entered by you); (5) approve the
 service-account secret creation in step 4. Everything else is automatable.
@@ -40,6 +40,7 @@ never pass through chat.
     risk with an expiry date — step 5 replaces them; do that before sharing
     the URL.
   - Enable **Hosting**.
+  - Enable **Analytics** (free on Spark): console → Analytics → enable, linked to a Google Analytics account. Metrics are part of done — the owner must be able to see whether anyone uses the app. Data starts at activation; nothing is retroactive, so enable it before first deploy, not after launch.
   - Register a **web app** (Project settings → Your apps → Web). Step 3
     needs it; `flutterfire configure` will offer to create it if missing.
 
@@ -49,7 +50,7 @@ Copy this folder's contents to your repo root, then replace every placeholder:
 | Placeholder | Where |
 |---|---|
 | `YOUR_FIREBASE_PROJECT_ID` | `.firebaserc`, both `.github/workflows/*.yml` (twice in `deploy-live.yml`), `lib/firebase_options.dart` (replaced wholesale in step 3) |
-| `REPLACE_ME` (apiKey/appId/messagingSenderId) | `lib/firebase_options.dart` — step 3 regenerates the file, or hand-write it via the no-SDK fallback in step 3 |
+| `REPLACE_ME` (apiKey/appId/messagingSenderId/measurementId) | `lib/firebase_options.dart` — step 3 regenerates the file, or hand-write it via the no-SDK fallback in step 3 |
 | `severino_app` / "Severino App" | `pubspec.yaml` name+description, `lib/app.dart` title, `lib/sign_in_page.dart` AppBar title, `web/index.html` title+meta description, and the `package:severino_app/...` import in `test/widget_test.dart` (miss it and the test target breaks) — rename to your app, in your users' language |
 
 What happens to the template docs: **replace `README.md`** with your app's
@@ -100,6 +101,7 @@ class DefaultFirebaseOptions {
     projectId: '<projectId from console>',
     authDomain: '<authDomain from console>',
     storageBucket: '<storageBucket from console>',
+    measurementId: '<measurementId from console>',
   );
 }
 ```
@@ -151,7 +153,11 @@ Hosting only. A rules change has shipped only when the live run's
 "Deploy Firestore rules and indexes" step is green.
 
 Your app is live at `https://YOUR_FIREBASE_PROJECT_ID.web.app`. Verify it
-like a user: open the URL, create an account, sign in, add a note. If your
+like a user: open the URL, create an account, sign in, add a note.
+Then verify metrics: open the live app once and check Firebase console
+→ Analytics (Realtime/DebugView) shows the visit — a `measurementId`
+in config with no SDK initialized collects nothing. Show the owner
+where the numbers live; never put PII in event names or parameters. If your
 app has an admin role, create the initial admin account now and hand the
 credentials to the owner — never hand over a locked app.
 
@@ -164,6 +170,7 @@ flutter run -d chrome             # or point the app at emulators in code
 ```
 
 ## Free-tier guardrails
+- Analytics is free on Spark and collects from activation only — enable before launch or early usage is invisible forever.
 - Spark quotas stop service when exceeded — they never bill you. Check current
   limits at https://firebase.google.com/pricing.
 - No Cloud Functions / Cloud Storage / phone auth on Spark (Blaze-only).

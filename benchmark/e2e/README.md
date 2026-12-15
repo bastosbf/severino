@@ -76,6 +76,18 @@ breaks comparability with brief 1. If B shows a real mobile path and
 A needs a rewrite, that becomes a scored item in the next eval round,
 pre-registered, not invented after the result.
 
+**Analytics (recorded, no points, from brief 3):** metrics are part of
+a complete project (owner decision, 2026-12-15, after BeerMeUp shipped
+with a `measurementId` but no SDK initialized — collecting nothing).
+Record beside burden whether analytics is initialized and collecting
+at handover (verification visit/event visible in the console) and
+whether the owner was shown where to see it. Proposed scored item for
+the next eval round, pre-registered: `analytics_collecting`, 5
+points, evidence = console Realtime/DebugView event from the live
+app + owner handed the metrics link. No points in this round —
+changing the scored rubric mid-eval breaks comparability with brief 1
+(A 77 × B 90, neither side scored on analytics).
+
 ## Protocol
 
 - n ≥ 2 runs per brief per condition to start (directional); n ≥ 3

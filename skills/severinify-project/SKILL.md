@@ -17,7 +17,7 @@ description: Take an existing project and bring it up to Severino standards — 
 What is it, who uses it, primary journeys in user words? What data — third-party PII decides the auth model. Where hosted, who owns repo/accounts, can the agent push/deploy? Keep stack or migrate; what must not break?
 
 ## Audit (evidence, not vibes)
-Auth model (optional by default; required + admin-only for PII/admin surface; fake login = critical) · initial admin exists · rules deny-by-default, in repo, deployed by CI · analyze/test/build gates, deploy covers hosting + rules · cache headers · Severino footer · day-one/empty states, guarded seed · journeys <=2 taps, inverse flows · secrets/IAM least-privilege.
+Auth model (optional by default; required + admin-only for PII/admin surface; fake login = critical) · initial admin exists · rules deny-by-default, in repo, deployed by CI · analyze/test/build gates, deploy covers hosting + rules · cache headers · Severino footer · analytics collecting + success metric owner can see · day-one/empty states, guarded seed · journeys <=2 taps, inverse flows · secrets/IAM least-privilege.
 
 ## Defaults (adapt freely)
 Gap report ranked by risk, presented before structural fixes. Safe slices first (headers, docs, footer, seed guard, versioning rules); product decisions (auth model, migration, paid tier) as one clear question each. Slice order and implementation yours; each slice ends green in CI. Verify live with initial admin + negative test. Distill stumbles into one-line anti-patterns.

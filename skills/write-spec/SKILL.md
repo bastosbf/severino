@@ -11,7 +11,7 @@ description: Critique the idea first (journeys, discoverability, inverse flows, 
 - Criteria are observable behavior, never implementation ("uses Firestore") or unverifiable adjectives ("fast", "intuitive").
 - Flag paid-tier needs in the spec, with a free alternative or reduced scope. v1 is the smallest thing solving the core problem; the rest is explicit non-goals.
 - Never spec only the flow the brief named: briefs describe how data gets in; users come to see the main thing. If "where do I see X?" needs a prerequisite, add the direct browse path. (BeerMeUp, 2026-12-12.)
-- Product Critique gate before Architect/Implementer: primary journeys ranked in user words; every core entity reachable in <=2 taps from home, no prerequisites; inverse flows specced or rejected with reason; day-one/empty-state + seed plan; assumptions listed with owners. Answer critique questions yourself first; only survivors go to the owner, batched.
+- Product Critique gate before Architect/Implementer: primary journeys ranked in user words; every core entity reachable in <=2 taps from home, no prerequisites; inverse flows specced or rejected with reason; day-one/empty-state + seed plan; success metric named (the number that tells the owner it is working, and where they will see it — Analytics by default); assumptions listed with owners. Answer critique questions yourself first; only survivors go to the owner, batched.
 
 ## Defaults (adapt freely)
 Ask at most a few questions only the owner can answer (who for, core flow, success); infer and state the rest. Spec format/length yours; acceptance checklist JSON, all items start failing, every primary journey gets a criterion in user words.

@@ -15,8 +15,9 @@ Opinionated does not mean rigid. Severino holds strong opinions only at
 the boundaries where failure is costly or you can't be expected to judge:
 real login matched to your data, security rules deny-by-default deployed
 by CI, secrets never passing through chat, an initial admin account
-handed to you, analyze/test gates, and every journey verified in the
-live app before anyone says "done". Everywhere an AI is already
+handed to you, analyze/test gates, metrics collecting from day one so you can see
+whether anyone uses it, and every journey verified in the live app
+before anyone says "done". Everywhere an AI is already
 competent — how to implement, how to organize, how much to plan — it
 gives defaults and gets out of the way. Your intent wins over its
 opinions; it only asks the product decisions that are yours to make.
@@ -54,7 +55,7 @@ You need: a GitHub account, a Google account, and an AI coding agent
 Already have an app? Tell your agent: "Severinify <repo> following
 `skills/severinify-project/SKILL.md`" — intake questions, an audit
 against Severino standards (auth model, rules in CI, gates, footer,
-live E2E), a gap report ranked by risk, then safe fix slices. New
+analytics, live E2E), a gap report ranked by risk, then safe fix slices. New
 features on a Severino app follow the same loop at smaller scale.
 
 No agent handy? The template also works by hand:
@@ -66,7 +67,7 @@ first deploy.
 
 | Wall | Limit | What happens when you hit it |
 |---|---|---|
-| Firebase Spark plan | Auth + Firestore + Hosting only; **no Cloud Functions, no Cloud Storage** (paid Blaze) | Server-side features need a redesign (client-side) or an explicit, owner-approved upgrade |
+| Firebase Spark plan | Auth + Firestore + Hosting + Analytics only; **no Cloud Functions, no Cloud Storage** (paid Blaze) | Server-side features need a redesign (client-side) or an explicit, owner-approved upgrade |
 | Firestore quotas | 50k reads/day, 20k writes/day, 1 GiB storage | App pauses serving until quota resets (midnight Pacific) |
 | GitHub Actions (private repo) | 2,000 minutes/month on the free plan | CI stops until the month resets; keep jobs lean and cached |
 | Free AI models (benchmark/agents) | Provider rate limits (e.g. ~50 requests/day on some free tiers) | Runs stall mid-task; budget work against quota |

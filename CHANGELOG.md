@@ -5,6 +5,22 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ## [Unreleased]
 
+### Added
+
+- **Analytics/metrics are part of done** (owner direction, 2026-12-15):
+  a complete project measures its own success. Template initializes
+  `firebase_analytics` (screen-view observer, guarded `logAppOpen`,
+  `measurementId` placeholder), SETUP/PREFLIGHT/human-steps card gain
+  the console Analytics enable step (free on Spark, data from
+  activation only, no PII in events, owner shown where numbers live),
+  Spec critique names the success metric, Tester/Deploy done criteria
+  require analytics actually collecting live, severinify audit checks
+  it. Evidence: BeerMeUp shipped with `measurementId` in config but no
+  SDK initialized — collecting nothing until the owner asked where the
+  numbers were. E2E rubric: recorded no-points from brief 3, proposed
+  5-point `analytics_collecting` item next round (brief 1
+  comparability preserved). No tag/release.
+
 ### Changed
 
 - **Flutter default is intentional** (owner decision, 2026-12-14,

@@ -32,6 +32,7 @@ nothing surprises us mid-flight:
      your users *(never leave test-mode rules live — open rules with an
      expiry date are a risk, and replacing them is part of first deploy)*
    - Hosting → get started
+   - Analytics → enable (free; metrics from day one — data starts at activation, nothing retroactive). You will see usage at `https://console.firebase.google.com/project/<project-id>/analytics`
    - Project settings → Your apps → register a **Web** app
 3. **Generate the deploy credential and put it straight into GitHub.**
    ⚠️ **Do not paste or upload the key here in chat — not now, not ever.**
@@ -60,11 +61,12 @@ nothing surprises us mid-flight:
   straight to GitHub Actions secrets — never through chat or me.
 
 **What you get back:** a live URL, an initial admin account (credentials
-delivered here in chat — change the password after first login), and a
-functional test report. Not code in a folder.
+delivered here in chat — change the password after first login), a
+functional test report, and metrics collecting from day one with the
+console link to see who is using it. Not code in a folder.
 
 **Free-tier walls, stated now:** Firebase Spark = Auth + Firestore +
-Hosting; no Cloud Functions, no Cloud Storage (paid Blaze). Firestore free
+Hosting + Analytics; no Cloud Functions, no Cloud Storage (paid Blaze). Firestore free
 quotas (50k reads/day, 20k writes/day, 1 GiB) pause serving when hit.
 Private-repo GitHub Actions includes 2,000 minutes/month. If your app
 outgrows these, we decide the upgrade explicitly — nothing silently starts
