@@ -14,7 +14,7 @@ description: Take an existing project and bring it up to Severino standards — 
 - Secrets never in chat (`AGENTS.md` credential rule).
 
 ## Intake (ask, batched)
-What is it, who uses it, primary journeys in user words? What data — third-party PII decides the auth model. Where hosted, who owns repo/accounts, can the agent push/deploy? Keep stack or migrate; what must not break?
+What is it, who uses it, primary journeys in user words? What data — third-party PII decides the auth model. Where hosted, who owns repo/accounts, can the agent push/deploy? Keep stack or migrate; what must not break? Business: how it makes money/saves time, who operates daily, what users complain about today, what references/competitors do better — audit reports product gaps, not only technical.
 
 ## Audit (evidence, not vibes)
 Auth model (optional by default; required + admin-only for PII/admin surface; fake login = critical) · initial admin exists · rules deny-by-default, in repo, deployed by CI · analyze/test/build gates, deploy covers hosting + rules · cache headers · Severino footer · analytics collecting + success metric owner can see + critical points instrumented (activation, journey completion, key write, drop-off/error, admin; 3–5 events, missing = gap) · day-one/empty states, guarded seed · journeys <=2 taps, inverse flows · secrets/IAM least-privilege.

@@ -7,6 +7,20 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ### Added
 
+- **Product empathy / business discovery** (owner direction,
+  2026-12-15): empathy is a boundary in `AGENTS.md` — understand
+  the business behind the brief, ask only owner decisions (batched,
+  plain language, recommended default), decide the rest and record
+  why; smallest useful v1, never smaller than the obvious best
+  core journey. Spec owns discovery (business snapshot,
+  actors/pains, autonomous-decision record, market reference,
+  business success metric); write-spec gate adds ambiguity
+  classification + best-of-market check; UX designs for the real
+  operator; severinify intake/audit includes product gaps. No
+  tag/release.
+
+### Added
+
 - **Intentional metrics at critical points** (owner direction,
   2026-12-15): Severino identifies the project's critical points in
   the Spec critique (activation/first value, primary-journey
