@@ -510,21 +510,21 @@ class _ScanFrame extends StatelessWidget {
                 color: Color(0xCC2A1708),
                 borderRadius: BorderRadius.all(Radius.circular(999)),
               ),
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.qr_code_scanner,
+                  const Icon(Icons.qr_code_scanner,
                       size: 18, color: BeerColors.amberPale),
-                  SizedBox(width: 8),
-                  Text(
+                  const SizedBox(width: 8),
+                  const Text(
                     'Procurando o código...',
                     style: TextStyle(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w700,
                       color: Colors.white,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
