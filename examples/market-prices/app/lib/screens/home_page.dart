@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 
+import '../analytics.dart';
 import '../services.dart';
 import '../stats.dart';
 import '../sign_in_page.dart';
@@ -216,6 +217,7 @@ class _HomePageState extends State<HomePage> {
       lng: position.longitude,
       uid: FirebaseAuth.instance.currentUser!.uid,
     );
+    AppAnalytics.log(AppAnalytics.placeSubmitted, {'category': category});
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
       content: Text('Lugar enviado! Ele aparece aqui quando um admin aprovar.'),
@@ -223,6 +225,8 @@ class _HomePageState extends State<HomePage> {
   }
 
   void _openPlace(Place place) {
+    AppAnalytics.log(
+        AppAnalytics.placeBeersOpened, {'category': place.category});
     Navigator.push(
       context,
       MaterialPageRoute(

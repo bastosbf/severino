@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../analytics.dart';
 import '../services.dart';
 import '../sign_in_page.dart';
 import '../stats.dart';
@@ -50,6 +51,8 @@ class _BeerPageState extends State<BeerPage> {
   /// or the cheapest place when browsing from the catalog).
   String? _historyPlaceId;
   bool _historyLoading = false;
+  bool _comparisonLogged = false;
+  bool _notInCatalogLogged = false;
 
   @override
   void initState() {
@@ -70,7 +73,16 @@ class _BeerPageState extends State<BeerPage> {
     });
     try {
       _beer = await _service.beerByBarcode(widget.barcode);
+      if (_beer == null && !_notInCatalogLogged) {
+        _notInCatalogLogged = true;
+        AppAnalytics.log(AppAnalytics.barcodeNotInCatalog);
+      }
       if (_beer != null) {
+        if (!_comparisonLogged) {
+          _comparisonLogged = true;
+          AppAnalytics.log(AppAnalytics.beerComparisonOpened,
+              {'from_place': widget.place != null ? 1 : 0});
+        }
         _latest = await _service.latestPricesFor(widget.barcode);
         for (final price in _latest) {
           if (_placeName(price.placeId) == 'Outro lugar') {
@@ -139,6 +151,8 @@ class _BeerPageState extends State<BeerPage> {
         priceCents: cents,
         uid: FirebaseAuth.instance.currentUser!.uid,
       );
+      AppAnalytics.log(
+          AppAnalytics.priceRegistered, {'category': place.category});
       _priceInput.clear();
       await _load();
       if (mounted) {
