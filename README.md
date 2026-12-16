@@ -16,7 +16,9 @@ the boundaries where failure is costly or you can't be expected to judge:
 real login matched to your data, security rules deny-by-default deployed
 by CI, secrets never passing through chat, an initial admin account
 handed to you, analyze/test gates, metrics collecting from day one so you can see
-whether anyone uses it, and every journey verified in the live app
+whether anyone uses it, day-2 operability for a lay owner (password
+recovery, staff turnover, export/backup, audit, alerts, cost walls,
+safe shutdown), and every journey verified in the live app
 before anyone says "done". Everywhere an AI is already
 competent — how to implement, how to organize, how much to plan — it
 gives defaults and gets out of the way. Your intent wins over its
@@ -50,7 +52,8 @@ You need: a GitHub account, a Google account, and an AI coding agent
 5. **Get the live URL.** CI builds and deploys; the Tester exercises every
    acceptance criterion in the live app with an initial admin account
    (credentials handed to you — change the password). "Done" means a
-   working app at a URL, tested, not code in a folder.
+   working app at a URL, tested, operable on day 2 without the agent,
+   not code in a folder.
 
 Already have an app? Tell your agent: "Severinify <repo> following
 `skills/severinify-project/SKILL.md`" — intake questions, an audit

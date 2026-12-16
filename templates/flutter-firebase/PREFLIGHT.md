@@ -106,9 +106,14 @@ grep -rn -e YOUR_FIREBASE_PROJECT_ID -e REPLACE_ME -e severino_app -e "Severino 
 
 ## Handover readiness
 
-- [ ] Initial admin account plan: create during setup, grant admin,
-      deliver credentials to the owner in chat with change-password
-      advice. No app is handed over locked.
+- [ ] Initial admin delivered (gate): created, granted admin, login
+      verified live, credentials delivered in chat (own lines) with
+      change-password advice, password recovery tested, first-claim
+      window closed before sharing URL. No app handed over locked.
+- [ ] Day-2 operability: staff remove/demote actually revokes, last-admin
+      guard, export opened + restore path, audit for sensitive actions,
+      test alert received, usage/cost walls shown, safe shutdown noted,
+      plain-language `OPERATIONS.md` in app repo (no secrets).
 - [ ] Human-steps card sent up front (`docs/human-steps-card.md` in
       Severino) — remaining owner actions are known, not surprises.
 - [ ] After deploy: live URL responds 200, app loads in the users'

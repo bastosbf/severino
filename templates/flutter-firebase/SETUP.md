@@ -158,8 +158,13 @@ Then verify metrics: open the live app once and check Firebase console
 → Analytics (Realtime/DebugView) shows the visit — a `measurementId`
 in config with no SDK initialized collects nothing. Show the owner
 where the numbers live; never put PII in event names or parameters. If your
-app has an admin role, create the initial admin account now and hand the
-credentials to the owner — never hand over a locked app.
+app has an admin role, create the initial admin account now, log in with
+it live, hand credentials to the owner (username/password each on its own
+line), test password recovery, and close any first-claim/setup window
+before sharing the URL — never hand over a locked app, and never leave
+claiming open for the first stranger. Write `OPERATIONS.md` for the owner:
+accounts (no secrets), metrics/costs/alerts where, recovery, staff
+add/remove, export/restore, safe shutdown.
 
 ## 6. Local development with emulators
 Needs Node.js (firebase-tools) and a JDK (Firestore emulator runs on Java).

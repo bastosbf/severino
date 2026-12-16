@@ -61,9 +61,11 @@ nothing surprises us mid-flight:
   straight to GitHub Actions secrets — never through chat or me.
 
 **What you get back:** a live URL, an initial admin account (credentials
-delivered here in chat — change the password after first login), a
-functional test report, and metrics collecting from day one with the
-console link to see who is using it. Not code in a folder.
+delivered here in chat — change the password after first login; recovery
+tested), a functional test report, metrics collecting from day one with
+the console link to see who is using it, and plain-language operating
+notes (staff changes, export/backup, alerts, costs, safe shutdown).
+Not code in a folder.
 
 **Free-tier walls, stated now:** Firebase Spark = Auth + Firestore +
 Hosting + Analytics; no Cloud Functions, no Cloud Storage (paid Blaze). Firestore free

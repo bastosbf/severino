@@ -7,6 +7,27 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ### Added
 
+- **Day-2 operability boundary** (owner direction, 2026-12-16, after
+  padaria eval A 42 × B 46 × C 45 /60): launch is not done — a lay
+  owner must run the app after the agent leaves. `AGENTS.md` boundary:
+  tested password recovery (incl. sole-admin lockout), staff
+  add/remove/demote + ownership transfer (no shared accounts,
+  last-admin guard, revocation verified), export opened + restore
+  path, audit of sensitive actions, alerts where the owner looks,
+  usage/cost walls before money moves, safe shutdown/offboarding,
+  plain-language `OPERATIONS.md` handover; depth scaled to
+  actors/PII, never zero. Admin-delivered and analytics-collecting
+  hardened into gates (login verified live, credentials delivered,
+  first-claim window closed before sharing URL; instrumented ≠
+  collecting — measurementId + SDK + event seen live). Wired through
+  Spec/write-spec, Architect, UX, Implementer, Tester day-2 gate,
+  Reviewer, Deploy, Orchestrator, severinify audit, setup/deploy
+  skills, template SETUP/PREFLIGHT, human-steps card, README.
+  Evidence: padaria eval 2026-12-16 — all conditions shipped, none
+  delivered admin + collecting analytics. No tag/release.
+
+### Added
+
 - **Product empathy / business discovery** (owner direction,
   2026-12-15): empathy is a boundary in `AGENTS.md` — understand
   the business behind the brief, ask only owner decisions (batched,
