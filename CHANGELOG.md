@@ -7,6 +7,19 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ### Added
 
+- **Home critical path boundary** (2026-12-16): first screen loads
+  only what it renders — parallel role lookups, lazy secondary
+  lists, deferred seeds, server-filtered alert queries, skeleton
+  over spinner; diagnose query shape/bundle before prescribing
+  indexes (Firestore single-field indexes are automatic; composite
+  only for multi-field filter+sort, and a query shipped before its
+  index builds errors live). Evidence: CondoHub home slow/not
+  loading — sequential role waterfall, 200 resident docs for a
+  dropdown, seed check, 200+200 docs for alert badges; indexes were
+  not the cause. No tag/release.
+
+### Added
+
 - **demo-video skill** (15 skills total, owner direction, 2026-12-16):
   announce a new project/feature with a short persuasive video that
   sells the idea — pain → example conversation in user words → app
