@@ -15,5 +15,8 @@ description: Write tests that prove acceptance criteria and catch regressions â€
 ## Defaults (adapt freely)
 Map tests to acceptance items; pyramid shape, naming, and framework choices yours. Probe invalid/boundary inputs of public entry points on every task â€” defects cluster there. Firebase: rules tests (owner/stranger/anonymous, malformed writes) per collection.
 
+## Logged-in smoke (mandatory)
+Every deploy/feature/fix ends with basic signed-in smoke in the live app: fresh load, sign in as initial admin/real role, home interactive (time recorded, >10s/spinner = fail), touched primary routes + one core read, safe write/read-back or explicit no-write reason, signed-out negative when access changed, no blocking console/network errors, evidence recorded (URL/version/commit/timestamp/role/steps/result). Proxies (200/bundle/REST/unit/CI) never substitute; no browser/login = unverified, not done.
+
 ## Done when
-New tests fail on old code, pass on new; suite deterministic, runs in CI within budget.
+New tests fail on old code, pass on new; suite deterministic, runs in CI within budget; logged-in smoke gate passed with evidence.

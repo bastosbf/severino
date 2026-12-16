@@ -10,7 +10,7 @@ description: Deploy a Flutter web app to Firebase Hosting with GitHub Actions �
 ## Boundaries
 - CI credentials only in Actions secrets; never commit service-account JSON/tokens. Credential rule: `AGENTS.md`.
 - Analyze + test gate every deploy; never deploy untested code or bypass a red pipeline.
-- Never claim "deployed" without opening the live URL and verifying the new version. Done = live URL, link first.
+- Never claim "deployed" without opening the live URL and verifying the new version, then passing the mandatory logged-in smoke gate on that build (fresh load → sign in as initial admin/real role → home interactive, time recorded → touched routes + core read → safe write/read-back or explicit no-write reason; evidence recorded). HTTP 200/bundle grep/REST/CI never substitute; no browser/login = unverified, not done. Done = live URL, link first.
 - Live workflow deploys Hosting **and** Firestore rules/indexes; preview Hosting only. Never assume rules shipped unless the live rules step is green.
 - Info-level deprecations don't block deploy (template ignores `deprecated_member_use`); fix real warnings/errors.
 - Handover includes metrics and day-2 operability: Analytics collecting on the live build (event/Realtime check), owner shown console → Analytics + usage/cost, initial admin delivered + recovery tested, claim window closed, `OPERATIONS.md` (staff, export/restore, audit, alerts, shutdown). Not collecting or locked owner = not done.

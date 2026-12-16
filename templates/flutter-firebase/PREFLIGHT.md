@@ -116,8 +116,18 @@ grep -rn -e YOUR_FIREBASE_PROJECT_ID -e REPLACE_ME -e severino_app -e "Severino 
       plain-language `OPERATIONS.md` in app repo (no secrets).
 - [ ] Human-steps card sent up front (`docs/human-steps-card.md` in
       Severino) — remaining owner actions are known, not surprises.
-- [ ] After deploy: live URL responds 200, app loads in the users'
-      language, anonymous Firestore read is `PERMISSION_DENIED`, Analytics shows
-      the verification visit (console → Analytics Realtime/DebugView),
+- [ ] Logged-in smoke gate (mandatory, every deploy): fresh load of
+      live URL (cache-busted/new session), sign in as initial
+      admin/real role, home renders interactive primary content
+      (record time; >10s/endless spinner = fail), open touched
+      primary routes + one core read, safe write/read-back or
+      explicit no-write reason, signed-out negative when access
+      changed, no blocking console/network errors, evidence
+      recorded (URL/version/commit/timestamp/role/steps/result).
+      HTTP 200/bundle/REST/unit/CI never substitute; no
+      browser/login = unverified, not done.
+- [ ] After deploy: app loads in the users' language, anonymous
+      Firestore read is `PERMISSION_DENIED`, Analytics shows the
+      verification visit (console → Analytics Realtime/DebugView),
       owner shown where metrics live, and the Tester E2E gate runs
       before anyone says "done".

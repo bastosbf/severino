@@ -5,6 +5,24 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ## [Unreleased]
 
+### Changed
+
+- **Logged-in smoke gate hardened** (owner direction, 2026-12-16):
+  every deploy/feature/fix/severinify slice must pass basic
+  signed-in smoke in the live app — fresh load, sign in as
+  initial admin/real role, home interactive with time recorded
+  (>10s/endless spinner = fail), touched primary routes + one
+  core read, safe write/read-back or explicit no-write reason,
+  signed-out negative when access changed, evidence recorded.
+  HTTP 200, bundle grep, REST probes, unit tests and green CI are
+  supporting evidence only, never substitutes; no browser/login
+  means unverified, not done. Wired through AGENTS.md boundary,
+  Tester (owner), Orchestrator, Deploy, Reviewer (blocker),
+  write-tests, severinify-project, deploy-flutter-firebase.
+  Evidence: CondoHub 2026-12-16 alert badges shipped on
+  bundle/REST evidence while owner's home would not load.
+  No tag/release.
+
 ### Added
 
 - **Home critical path boundary** (2026-12-16): first screen loads

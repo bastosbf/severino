@@ -152,8 +152,11 @@ The live workflow deploys rules/indexes too; the preview workflow deploys
 Hosting only. A rules change has shipped only when the live run's
 "Deploy Firestore rules and indexes" step is green.
 
-Your app is live at `https://YOUR_FIREBASE_PROJECT_ID.web.app`. Verify it
-like a user: open the URL, create an account, sign in, add a note.
+Your app is live at `https://YOUR_FIREBASE_PROJECT_ID.web.app`. Run the
+mandatory logged-in smoke gate like a user: fresh load, sign in as
+initial admin, home interactive (record time; >10s/spinner = fail),
+open primary routes, add/read back a throwaway note, record evidence.
+HTTP 200/bundle/REST alone never proves it works.
 Then verify metrics: open the live app once and check Firebase console
 → Analytics (Realtime/DebugView) shows the visit — a `measurementId`
 in config with no SDK initialized collects nothing. Show the owner
