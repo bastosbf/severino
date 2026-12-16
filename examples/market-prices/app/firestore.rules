@@ -58,8 +58,12 @@ service cloud.firestore {
 
     match /admins/{uid} {
       // A user may check their own admin status; admins manage the list.
+      // Last-admin guard: an admin cannot remove themselves, so the app
+      // can never be left with zero admins by a single tap. Another
+      // admin (or the owner in the console) removes a departing admin.
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
-      allow write: if isAdmin();
+      allow create, update: if isAdmin();
+      allow delete: if isAdmin() && request.auth.uid != uid;
     }
 
     match /places/{placeId} {

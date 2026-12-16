@@ -56,6 +56,7 @@ class _SignInPageState extends State<SignInPage> {
   bool _busy = false;
   bool _showPassword = false;
   String? _error;
+  String? _info;
 
   @override
   void dispose() {
@@ -85,6 +86,7 @@ class _SignInPageState extends State<SignInPage> {
     setState(() {
       _busy = true;
       _error = null;
+      _info = null;
     });
     try {
       final auth = FirebaseAuth.instance;
@@ -100,6 +102,38 @@ class _SignInPageState extends State<SignInPage> {
         );
       }
       if (mounted && Navigator.canPop(context)) Navigator.pop(context);
+    } on FirebaseAuthException catch (e) {
+      if (mounted) setState(() => _error = _errorMessage(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// Day-2 recovery: a forgotten password (including the sole admin's)
+  /// must never lock the owner out. Firebase sends the reset e-mail;
+  /// the copy does not reveal whether the account exists.
+  Future<void> _resetPassword() async {
+    final email = _email.text.trim();
+    if (email.isEmpty) {
+      setState(() {
+        _error = 'Digite seu e-mail acima e toque em '
+            '"Esqueci minha senha" de novo.';
+        _info = null;
+      });
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+      _info = null;
+    });
+    try {
+      await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
+      if (mounted) {
+        setState(() => _info =
+            'Se houver conta com esse e-mail, enviamos um link para '
+            'redefinir a senha. Confira a caixa de entrada e o spam.');
+      }
     } on FirebaseAuthException catch (e) {
       if (mounted) setState(() => _error = _errorMessage(e));
     } finally {
@@ -190,6 +224,13 @@ class _SignInPageState extends State<SignInPage> {
                                 isError: true,
                               ),
                             ],
+                            if (_info != null) ...[
+                              const SizedBox(height: 16),
+                              InfoBanner(
+                                message: _info!,
+                                icon: Icons.mark_email_read_outlined,
+                              ),
+                            ],
                             const SizedBox(height: 20),
                             FilledButton.icon(
                               onPressed: _busy ? null : _submit,
@@ -218,12 +259,18 @@ class _SignInPageState extends State<SignInPage> {
                                   : () => Navigator.maybePop(context),
                               child: const Text('Continuar sem conta'),
                             ),
+                            if (!_isSignUp)
+                              TextButton(
+                                onPressed: _busy ? null : _resetPassword,
+                                child: const Text('Esqueci minha senha'),
+                              ),
                             TextButton(
                               onPressed: _busy
                                   ? null
                                   : () => setState(() {
                                         _isSignUp = !_isSignUp;
                                         _error = null;
+                                        _info = null;
                                       }),
                               child: Text(_isSignUp
                                   ? 'Já tenho uma conta'

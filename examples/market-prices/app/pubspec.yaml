@@ -1,7 +1,7 @@
 name: beer_prices
 description: BeerMeUp - Compare o preço da cerveja nos bares, mercados e restaurantes perto de você, com histórico de preços registrado pela comunidade.
 publish_to: "none"
-version: 0.3.6+11
+version: 0.3.7+12
 
 environment:
   sdk: ^3.6.0

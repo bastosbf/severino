@@ -10,6 +10,7 @@ import {
 } from '@firebase/rules-unit-testing';
 import {
   doc, setDoc, getDoc, updateDoc, addDoc, collection, serverTimestamp,
+  deleteDoc,
 } from 'firebase/firestore';
 
 let env;
@@ -69,11 +70,24 @@ const price = (overrides = {}) => ({
   ...overrides,
 });
 
-test('anonymous access is denied everywhere', async () => {
-  await assertFails(getDoc(doc(anon(), 'places/m1')));
+test('anonymous: public browsing, no writes, pending places hidden', async () => {
+  // Login is optional: catalog, approved places and prices are public.
+  await assertSucceeds(getDoc(doc(anon(), 'beers/7891234567890')));
   await assertFails(setDoc(doc(anon(), 'places/mx'), place()));
   await assertFails(addDoc(collection(anon(), 'prices'), price()));
-  await assertFails(getDoc(doc(anon(), 'beers/7891234567890')));
+  await assertFails(setDoc(doc(anon(), 'beers/7891234567890'), beer()));
+});
+
+test('admin cannot remove themselves (last-admin guard)', async () => {
+  await assertFails(deleteDoc(doc(admin(), 'admins/admin1')));
+  // Another admin can be removed by an admin.
+  await assertSucceeds(setDoc(doc(admin(), 'admins/admin2'), { since: 'test' }));
+  const admin2 = env.authenticatedContext('admin2').firestore();
+  await assertSucceeds(deleteDoc(doc(admin2, 'admins/admin1')));
+  // Restore for the remaining tests.
+  await env.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), 'admins/admin1'), { since: 'test' });
+  });
 });
 
 test('user submits a pending place; others cannot see it', async () => {
