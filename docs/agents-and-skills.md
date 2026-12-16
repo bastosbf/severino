@@ -19,7 +19,7 @@ Deliberately out of v1: separate frontend/backend implementers and a docs agent.
 
 Each agent definition (`agents/<name>.md`) specifies: mission, inputs, outputs, allowed tools/permissions, skills it may load, handoff format, and stopping criteria.
 
-## Skills (11 core + 3 free-deploy)
+## Skills (12 core + 3 free-deploy)
 
 Each skill is a folder with `SKILL.md`: trigger description, inputs, procedure, anti-patterns ("never do X" rules first — they outperform example-heavy content), verification steps, and expected outputs.
 
@@ -36,11 +36,12 @@ Each skill is a folder with `SKILL.md`: trigger description, inputs, procedure, 
 | **security-review** | Auth, input handling, secrets, dependencies | Threat checklist: injection, authz, secret handling, unsafe deps |
 | **ship-pr** | Review approved | Clean state, descriptive commits, PR summary with verification evidence |
 | **severinify-project** | Existing project, or new feature on a Severino app | Intake, audit vs Severino standards, ranked gap report, safe fix slices, live verification; feature loop with same gates |
+| **demo-video** | Announce a new project or feature | Persuasive short video: pain → example conversation → app screen → edge/dedup case → resolution; synced narration, no overlapping text, honest preview caption |
 | **flutter-firebase-setup** | New app on the free path | Firebase project (Spark), FlutterFire config, `firebase.json`, emulators; design inside free quotas |
 | **firebase-security-rules** | Any Firestore/Auth feature | Deny-by-default rules, per-user isolation, rules tests in emulator |
 | **deploy-flutter-firebase** | App ready to go online | GitHub Actions: analyze + test + build web + deploy Hosting; preview per PR, live on merge; verify URL |
 
-The first 11 are the general core; the last 3 are the free-deploy pack for the Flutter + Firebase template (see `skills/`).
+The first 12 are the general core; the last 3 are the free-deploy pack for the Flutter + Firebase template (see `skills/`).
 
 ## How they compose
 

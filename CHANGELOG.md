@@ -7,6 +7,21 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ### Added
 
+- **demo-video skill** (15 skills total, owner direction, 2026-12-16):
+  announce a new project/feature with a short persuasive video that
+  sells the idea — pain → example conversation in user words → app
+  screen where it lands → edge/dedup case handled visibly →
+  resolution → benefit closing line. Boundaries: fictional data only
+  (no real PII), honest preview caption when not live yet, no
+  overlapping text (frames extracted and inspected), narration synced
+  scene by scene, ready-to-paste caption delivered with the file.
+  Evidence: CondoHub incident demo v1–v3 (2026-12-16) — v1 explained
+  without showing conversation/app/dedup, v2 overlapped text, v3
+  (synced narration, measured layout) approved by owner. No
+  tag/release.
+
+### Added
+
 - **Day-2 operability boundary** (owner direction, 2026-12-16, after
   padaria eval A 42 × B 46 × C 45 /60): launch is not done — a lay
   owner must run the app after the agent leaves. `AGENTS.md` boundary:
