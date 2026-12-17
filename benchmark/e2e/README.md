@@ -77,7 +77,7 @@ A needs a rewrite, that becomes a scored item in the next eval round,
 pre-registered, not invented after the result.
 
 **Analytics (recorded, no points, from brief 3):** metrics are part of
-a complete project (owner decision, 2026-12-15, after BeerMeUp shipped
+a complete project (owner decision, 2026-12-15, after an app shipped
 with a `measurementId` but no SDK initialized — collecting nothing).
 Record beside burden whether analytics is initialized and collecting
 at handover (verification visit/event visible in the console) and

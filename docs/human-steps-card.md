@@ -4,7 +4,7 @@ The bottleneck in every Severino run is not code — it is the handful of
 steps only the account owner can do. Present **all of them up front, in one
 card, before the first line of code**, with direct links and the
 browser-assisted offer as the default, not a fallback discovered after a
-failure. (Lesson from the 2026-12-12 BeerMeUp run: ten human steps arrived
+failure. (Lesson from an early end-to-end run: ten human steps arrived
 one at a time, several discovered through failed deploys.)
 
 Copy the card below, fill the placeholders, send it as one message.

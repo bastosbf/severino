@@ -33,7 +33,7 @@ pre-1.0: minor = new capability, patch = fixes/docs.
   means unverified, not done. Wired through AGENTS.md boundary,
   Tester (owner), Orchestrator, Deploy, Reviewer (blocker),
   write-tests, severinify-project, deploy-flutter-firebase.
-  Evidence: CondoHub 2026-12-16 alert badges shipped on
+  Evidence: a live slice shipped alert badges on
   bundle/REST evidence while owner's home would not load.
   No tag/release.
 
@@ -45,7 +45,7 @@ pre-1.0: minor = new capability, patch = fixes/docs.
   over spinner; diagnose query shape/bundle before prescribing
   indexes (Firestore single-field indexes are automatic; composite
   only for multi-field filter+sort, and a query shipped before its
-  index builds errors live). Evidence: CondoHub home slow/not
+  index builds errors live). Evidence: a live home slow/not
   loading — sequential role waterfall, 200 resident docs for a
   dropdown, seed check, 200+200 docs for alert badges; indexes were
   not the cause. No tag/release.
@@ -60,7 +60,7 @@ pre-1.0: minor = new capability, patch = fixes/docs.
   (no real PII), honest preview caption when not live yet, no
   overlapping text (frames extracted and inspected), narration synced
   scene by scene, ready-to-paste caption delivered with the file.
-  Evidence: CondoHub incident demo v1–v3 (2026-12-16) — v1 explained
+  Evidence: a demo-video iteration — v1 explained
   without showing conversation/app/dedup, v2 overlapped text, v3
   (synced narration, measured layout) approved by owner. No
   tag/release.
@@ -122,7 +122,7 @@ pre-1.0: minor = new capability, patch = fixes/docs.
   activation only, no PII in events, owner shown where numbers live),
   Spec critique names the success metric, Tester/Deploy done criteria
   require analytics actually collecting live, severinify audit checks
-  it. Evidence: BeerMeUp shipped with `measurementId` in config but no
+  it. Evidence: an app shipped with `measurementId` in config but no
   SDK initialized — collecting nothing until the owner asked where the
   numbers were. E2E rubric: recorded no-points from brief 3, proposed
   5-point `analytics_collecting` item next round (brief 1
@@ -182,8 +182,8 @@ pre-1.0: minor = new capability, patch = fixes/docs.
   in repo + CI, analyze/test/build gates, cache headers, footer,
   day-one/seed state, UX journeys, live E2E incl. export actions),
   gap report ranked by risk, safe fix slices, live verification; plus
-  the feature-addition loop for Severino apps. Evidence: CondoHub
-  revival and BeerMeUp catalog sorting (2026-12-13/14). No tag/release:
+  the feature-addition loop for Severino apps. Evidence: existing-project
+  revival and catalog-sorting slices. No tag/release:
   release still waits for benchmark evidence that skills pay their
   context cost.
 
@@ -201,8 +201,7 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ## [0.1.0] — 2026-12-12
 
-First end-to-end proof: **BeerMeUp** (`examples/market-prices/`, live at
-https://beermeup-4b086.web.app) went from idea to deployed, functionally
+First end-to-end proof: a consumer app went from idea to deployed, functionally
 tested app in one day, on free tiers only.
 
 ### Added

@@ -127,10 +127,9 @@ docs/         Architecture, catalog, and methodology
 
 ## Status
 
-v0.1.0 — first end-to-end proof shipped 2026-12-12 (BeerMeUp: idea to live,
-tested app in one day; see `examples/market-prices/` and the honest
-critiques in `docs/flow-critique-2026-12-12.md` and
-`docs/clean-room-2026-12-12.md`). Not yet stranger-proven: a clean-room run
+v0.1.0 — first end-to-end proof shipped 2026-12-12 (idea to live,
+tested app in one day; see the honest critiques in
+`docs/flow-critique-2026-12-12.md` and `docs/clean-room-2026-12-12.md`). Not yet stranger-proven: a clean-room run
 with fresh accounts, following only these docs, is the next gate. Skills
 are hypotheses until benchmark A/B data (n ≥ 3) says otherwise. See
 [docs/agents-and-skills.md](docs/agents-and-skills.md) for the catalog and

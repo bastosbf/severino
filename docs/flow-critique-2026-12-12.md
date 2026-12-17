@@ -1,8 +1,8 @@
-# Flow critique — 2026-12-12 (BeerMeUp run)
+# Flow critique — 2026-12-12 (first end-to-end run)
 
 Honest staff-level critique of Severino's own flow, based on one real
-end-to-end run: BeerMeUp, built and deployed in a single day. Evidence from
-`docs/lessons-2026-12-12.md`, `benchmark/results/`, and the live app. Written
+end-to-end run: an early end-to-end run, built and deployed in a single day. Evidence from
+`docs/lessons-2026-12-12.md` and `benchmark/results/`. Written
 because the owner asked the right questions: are we testing and delivering
 something good? Is it all free? Is the AI discovering/configuring everything
 it can, asking only for credentials? Are we ready to release this for others?
@@ -17,18 +17,18 @@ The full chain ran, once, for real:
 
 | Stage | Evidence |
 |---|---|
-| Idea → spec | Owner pivoted mid-run ("beer prices only, any place, pre-registered catalog"); spec/architecture/11 acceptance criteria rewritten and kept in `examples/market-prices/` |
-| Spec → code | Flutter app (auth, places by radius, barcode scan + manual entry, price records, daily-median chart, admin approval + catalog) generated without a local Flutter SDK |
-| Code → private repo | `bastosbf/beermeup`, app at root, pushed via GitHub integration |
-| Repo → Firebase Spark | Project `beermeup-4b086`, Auth (email/password), Firestore `southamerica-east1`, web app registered, public config committed |
+| Idea → spec | Owner pivoted mid-run; spec, architecture and acceptance criteria rewritten |
+| Spec → code | Flutter app (auth, catalog, records, admin) generated without a local Flutter SDK |
+| Code → private repo | private app repo, app at root, pushed via GitHub integration |
+| Repo → Firebase Spark | Firebase project (id omitted), Auth (email/password), Firestore `southamerica-east1`, web app registered, public config committed |
 | CI deploy | GitHub Actions → analyze/test/build web → Hosting + rules/indexes. Run 4 fully green after three instructive failures |
-| Live URL | https://beermeup-4b086.web.app returns 200, pt-BR login loads; anonymous Firestore read returns `PERMISSION_DENIED` (production rules replaced test mode) |
+| Live URL | Live URL returns 200, login loads in the user language; anonymous reads denied by production rules |
 | Admin account | Created, promoted via `admins/{uid}`, credentials delivered to owner; now a rule in `AGENTS.md` |
-| Seeded real data | 10 real Petrópolis markets searched, geocoded, inserted and approved — app was not handed over empty |
-| Functional E2E | API-level: admin login, catalog write, 4 price records, daily median computed (R$ 8.99), anonymous and non-admin writes denied (403). UI-level: login, place search, manual barcode → beer page with prices + chart, admin screen |
+| Seeded data | Realistic starter data inserted and approved — app was not handed over empty |
+| Functional E2E | API-level: admin login, catalog write, records created, anonymous and non-admin writes denied. UI-level: login, search, detail page, admin screen |
 
 That is a real result, not a demo: a stranger could open the URL, register,
-and record a beer price today. The "deliverable = live URL" rule is the
+and use it today. The "deliverable = live URL" rule is the
 single best decision in the project; it forced every other stage to be real.
 
 ## 2. Where humans were still the bottleneck
@@ -86,7 +86,7 @@ promise is true. The walls, and what happens at each:
 - **No Cloud Functions, no Cloud Storage on Spark** (Storage left Spark in
   Feb 2026): anything server-side — scheduled jobs, image uploads, push
   triggers — requires Blaze (card on file) or a client-side workaround.
-  BeerMeUp's daily median is computed client-side for exactly this reason;
+  Derived aggregates are computed client-side for exactly this reason;
   that is a real architectural constraint users must understand before
   choosing features, not after.
 - **GitHub Actions minutes**: free and unlimited on public repos, but apps
@@ -154,20 +154,19 @@ surfaced serially through failures instead of in one preflight.
 Uncomfortable but clear: **quality gates arrived because the owner
 complained, not because the flow produced them.**
 
-- UX shipped default-Material and the owner called it "muito ruim". The UX
+- UX shipped default-Material and the owner rejected it. The UX
   Designer agent, identity, empty states and pt-BR error copy all came
   after. Nothing in the original flow would have caught it.
 - Functional E2E ran because the owner asked for an agent that tests
   everything. Before that, "done" meant CI green + URL 200 — which would
-  have shipped the "Outro lugar" nameless-place bug and the missing
-  cheapest-price highlight that E2E found.
+  have shipped bugs that only live E2E found.
 - The benchmark says skills are not yet paying their context cost: S2
   single-shot, skills caused procedure narration (0/11 vs 10–11/11 without);
   after the execution contract, loop mode matched no-skills at +35% tokens.
   n=1 per cell, free-model quota truncated the matrix. Skills currently
   rest on plausibility, not evidence.
-- Acceptance criteria exist but `examples/market-prices/acceptance.json`
-  still marks all 11 "failing" — the E2E evidence was never written back.
+- Acceptance criteria existed but still marked criteria "failing" —
+  the E2E evidence was never written back.
   State-in-files only works if someone updates the files.
 
 What changed: done now means UX sign-off per screen + live E2E per
@@ -186,9 +185,9 @@ for its co-author. A stranger has no co-author.
 | Template compiles green from scratch (clean-room) | ❌ Untested. Template was never scaffolded fresh into a new repo/project by following only its own docs |
 | LICENSE | ❌ Missing. No LICENSE file in repo root — legally, nobody may reuse this |
 | Contribution guide | ❌ Missing (no CONTRIBUTING.md) |
-| Example app acceptance marked with evidence | ❌ All 11 criteria still "failing" despite live E2E |
+| Acceptance criteria marked with evidence | ❌ Criteria still "failing" despite live E2E |
 | Benchmark n≥3 per cell | ❌ n=1, cells lost to 429/quota; directional only |
-| Security review of template rules | ⚠️ Partial. Rules verified live on BeerMeUp (anonymous/non-admin denied), but no independent review pass recorded for the template itself |
+| Security review of template rules | ⚠️ Partial. Rules verified live on the app (anonymous/non-admin denied), but no independent review pass recorded for the template itself |
 | Versioning / changelog | ❌ Missing. No tags, no CHANGELOG; agents/skills change in place |
 | Human-steps card + preflight | ❌ Knowledge in prose, not an executable checklist |
 | Free-tier walls documented | ⚠️ Partial. Spark constraints stated; Actions private-minutes and quota behavior not documented |
@@ -207,7 +206,7 @@ for its co-author. A stranger has no co-author.
    agents, private-repo Actions caveat, free-tier walls), CONTRIBUTING,
    version tags + changelog. An afternoon of work; currently the biggest
    gap between "works for us" and "usable by others".
-4. **Close the evidence loop.** Mark BeerMeUp acceptance criteria from the
+4. **Close the evidence loop.** Mark acceptance criteria from the
    E2E report, record the template rules security review, and rerun the
    benchmark at n≥3 on a task with headroom (S1/M) within free quota — or
    explicitly ship skills as unproven hypotheses with that label in the

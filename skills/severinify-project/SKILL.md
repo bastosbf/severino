@@ -23,4 +23,4 @@ Auth model (optional by default; required + admin-only for PII/admin surface; fa
 Gap report ranked by risk, presented before structural fixes. Safe slices first (headers, docs, footer, seed guard, versioning rules); product decisions (auth model, migration, paid tier) as one clear question each. Slice order and implementation yours; each slice ends green in CI. Verify live with the logged-in smoke gate (initial admin/real role) + negative test; record evidence. Distill stumbles into one-line anti-patterns.
 
 ## Adding a feature
-Same gates, smaller loop: critique/spec delta → UX review → implement → tests → CI green → logged-in smoke gate → live E2E of the new journey → lesson if anything stumbled. No feature ships on unit tests/bundle/REST alone. (Evidence: CondoHub revival, BeerMeUp sorting, 2026-12-13/14.)
+Same gates, smaller loop: critique/spec delta → UX review → implement → tests → CI green → logged-in smoke gate → live E2E of the new journey → lesson if anything stumbled. No feature ships on unit tests/bundle/REST alone. (Evidence: existing-project revival and catalog-sorting slices.)

@@ -1,7 +1,7 @@
 # Preflight — run BEFORE the first deploy
 
 Executable checklist for the Deploy agent (or a human). Every item is
-verified by evidence, not assumed. The 2026-12-12 BeerMeUp run discovered
+verified by evidence, not assumed. An early end-to-end run discovered
 items 3–5 through three failed deploys; preflight exists so that never
 happens again. Do not trigger the first deploy until every box is checked
 or explicitly waived by the owner with the consequence stated.
