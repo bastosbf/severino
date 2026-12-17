@@ -5,6 +5,20 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ## [Unreleased]
 
+### Added
+
+- **Executable fail-closed gate** (owner-approved 2026-12-17, first
+  seg/qua/sex audit): template ships `tool/severino_gate.mjs` +
+  self-tests; both workflows run it and the Firestore rules tests
+  (emulator) before build/deploy. Blocks placeholders/critical TODOs,
+  committed secrets (pattern name only in logs), absent/placeholder
+  `measurementId`, uninitialized Analytics, missing footer, missing
+  rules tests, open rules; validates `.severino/evidence.json`
+  (admin delivered, analytics collecting, smoke evidence, no
+  passwords) when committed, required with `--evidence`. Evidence:
+  padaria eval 2026-12-16 — boundaries in prose, analytics/admin
+  failed in all conditions. No tag/release.
+
 ### Changed
 
 - **Logged-in smoke gate hardened** (owner direction, 2026-12-16):

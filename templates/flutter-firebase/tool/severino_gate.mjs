@@ -1,0 +1,149 @@
+#!/usr/bin/env node
+// Severino executable gate — fail-closed checks CI can actually prove.
+// Boundaries in prose failed in the padaria eval (2026-12-16: analytics
+// instrumented but not collecting, admin not delivered, all conditions);
+// this script turns the machine-checkable part into a red build.
+//
+// Usage (from app repo root):
+//   node tool/severino_gate.mjs                      static gate (CI, pre-deploy)
+//   node tool/severino_gate.mjs --evidence           + require .severino/evidence.json
+//   node tool/severino_gate.mjs --evidence-if-present validate evidence only if committed
+//   node tool/severino_gate.mjs --root <dir>         check another directory (tests)
+//
+// Exit 1 with one line per failure. Secret-scan reports file:line and the
+// pattern name only — never the matched value.
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
+
+const args = process.argv.slice(2);
+const rootIdx = args.indexOf('--root');
+const root = rootIdx >= 0 ? args[rootIdx + 1] : process.cwd();
+const wantEvidence = args.includes('--evidence');
+const evidenceIfPresent = args.includes('--evidence-if-present');
+
+const failures = [];
+const fail = (msg) => failures.push(msg);
+
+const SKIP_DIRS = new Set(['.git', 'node_modules', 'build', '.dart_tool', '.firebase']);
+const SKIP_FILES = new Set([
+  'SETUP.md', 'PREFLIGHT.md', // template docs legitimately name placeholders
+  'tool/severino_gate.mjs', 'tool/severino_gate.test.mjs', // pattern definitions
+]);
+const TEXT_EXT = /\.(dart|ya?ml|json|md|html|js|mjs|ts|txt|rules|gradle|properties)$/i;
+
+function walk(dir, out = []) {
+  for (const name of readdirSync(dir)) {
+    if (SKIP_DIRS.has(name)) continue;
+    const p = join(dir, name);
+    const st = statSync(p);
+    if (st.isDirectory()) walk(p, out);
+    else out.push(p);
+  }
+  return out;
+}
+
+const files = existsSync(root) ? walk(root) : [];
+const rel = (p) => relative(root, p).split(sep).join('/');
+const read = (p) => readFileSync(p, 'utf8');
+const textFiles = files.filter(
+  (p) => TEXT_EXT.test(p) && !SKIP_FILES.has(rel(p)) && statSync(p).size < 2_000_000,
+);
+
+// --- 1. Placeholders / critical-config TODOs -------------------------------
+const PLACEHOLDERS = [/\bYOUR_[A-Z0-9_]+\b/, /\bREPLACE_ME\b/, /\bCHANGE_ME\b/];
+const CRITICAL_TODO = /\b(TODO|FIXME)\b[^\n]*(config|firebase|analytics|measurement|admin|secret|deploy|rules)/i;
+for (const p of textFiles) {
+  const lines = read(p).split('\n');
+  lines.forEach((line, i) => {
+    if (PLACEHOLDERS.some((re) => re.test(line)))
+      fail(`placeholder ${rel(p)}:${i + 1} — replace template config before deploy`);
+    else if (CRITICAL_TODO.test(line))
+      fail(`critical TODO ${rel(p)}:${i + 1} — boundary config unfinished`);
+  });
+}
+
+// --- 2. Secret scan (names only, never values) ------------------------------
+const SECRETS = [
+  ['private-key-block', /-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----/],
+  ['service-account-json', /"private_key"\s*:\s*"-----BEGIN/],
+  ['github-token', /\b(ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{30,}\b|\bgithub_pat_[A-Za-z0-9_]{30,}\b/],
+  ['aws-access-key', /\bAKIA[0-9A-Z]{16}\b/],
+  ['slack-token', /\bxox[baprs]-[A-Za-z0-9-]{10,}\b/],
+  ['openai-style-key', /\bsk-(proj-)?[A-Za-z0-9_-]{32,}\b/],
+];
+for (const p of textFiles) {
+  const lines = read(p).split('\n');
+  lines.forEach((line, i) => {
+    for (const [name, re] of SECRETS)
+      if (re.test(line))
+        fail(`secret-scan ${name} at ${rel(p)}:${i + 1} — revoke/rotate, move to Actions secrets`);
+  });
+}
+
+// --- 3. Analytics boundary: measurementId + SDK actually initialized -------
+const optionsPath = join(root, 'lib/firebase_options.dart');
+if (!existsSync(optionsPath)) {
+  fail('analytics: lib/firebase_options.dart missing — cannot prove measurementId');
+} else {
+  const m = read(optionsPath).match(/measurementId:\s*'([^']*)'/);
+  if (!m || !/^G-[A-Z0-9]{6,}$/.test(m[1]))
+    fail('analytics: measurementId absent/placeholder in lib/firebase_options.dart — enable Analytics in console, regenerate config');
+}
+const libText = textFiles.filter((p) => rel(p).startsWith('lib/')).map(read).join('\n');
+if (!/FirebaseAnalytics\.instance/.test(libText))
+  fail('analytics: FirebaseAnalytics.instance never referenced in lib/ — config alone collects nothing');
+if (!/logEvent|logAppOpen|FirebaseAnalyticsObserver/.test(libText))
+  fail('analytics: no event/observer call in lib/ — instrument 3-5 critical points');
+
+// --- 4. Severino footer ------------------------------------------------------
+if (!/(Built with Severino|Criado com Severino|SeverinoFooter)/.test(libText))
+  fail('footer: Severino attribution not found in lib/');
+
+// --- 5. Rules tests must exist and deny --------------------------------------
+if (existsSync(join(root, 'firestore.rules'))) {
+  const rulesTest = join(root, 'test/rules.test.mjs');
+  if (!existsSync(rulesTest))
+    fail('rules: firestore.rules exists but test/rules.test.mjs missing — CI must run rules tests');
+  else if (!/assertFails/.test(read(rulesTest)))
+    fail('rules: test/rules.test.mjs has no assertFails — deny cases unproven');
+  const rules = read(join(root, 'firestore.rules'));
+  if (/allow\s+read,\s*write:\s*if\s+true/.test(rules))
+    fail('rules: firestore.rules is open (allow read, write: if true) — test mode must never ship');
+}
+
+// --- 6. Evidence (smoke/admin/analytics) — no passwords, ever ----------------
+const evidencePath = join(root, '.severino/evidence.json');
+if (wantEvidence || (evidenceIfPresent && existsSync(evidencePath))) {
+  if (!existsSync(evidencePath)) {
+    fail('evidence: .severino/evidence.json missing — record smoke/admin/analytics evidence (see PREFLIGHT.md)');
+  } else {
+    let ev;
+    try { ev = JSON.parse(read(evidencePath)); }
+    catch { fail('evidence: .severino/evidence.json is not valid JSON'); }
+    if (ev) {
+      const raw = JSON.stringify(ev).toLowerCase();
+      if (/"(password|senha|token|secret)"/.test(raw))
+        fail('evidence: contains a password/token/secret field — evidence never carries credentials');
+      if (ev.adminDelivered !== true)
+        fail('evidence: adminDelivered !== true — initial admin must be delivered + login verified');
+      if (ev.analyticsCollecting !== true)
+        fail('evidence: analyticsCollecting !== true — verify in Realtime/DebugView, instrumented is not collecting');
+      const s = ev.smoke ?? {};
+      if (s.result !== 'pass') fail('evidence: smoke.result !== "pass"');
+      if (!s.url || !s.commit || !s.timestamp || !s.role)
+        fail('evidence: smoke needs url, commit, timestamp, role (never password)');
+      if (typeof s.homeInteractiveMs !== 'number' || s.homeInteractiveMs > 10_000)
+        fail('evidence: smoke.homeInteractiveMs missing or >10000 — home gate failed/unrecorded');
+      const age = Date.now() - Date.parse(s.timestamp ?? '');
+      if (!(age >= 0 && age < 7 * 24 * 3600 * 1000))
+        fail('evidence: smoke timestamp missing, future, or older than 7 days — re-run smoke');
+    }
+  }
+}
+
+if (failures.length) {
+  console.error(`Severino gate: FAIL (${failures.length})`);
+  for (const f of failures) console.error(`  ✗ ${f}`);
+  process.exit(1);
+}
+console.log('Severino gate: PASS');

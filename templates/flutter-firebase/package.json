@@ -1,10 +1,11 @@
-
 {
   "name": "severino-template-rules-tests",
   "private": true,
   "type": "module",
   "scripts": {
-    "test:rules": "firebase emulators:exec --only firestore,auth \"node --test test/rules.test.mjs\""
+    "test:rules": "firebase emulators:exec --only firestore,auth \"node --test test/rules.test.mjs\"",
+    "gate": "node tool/severino_gate.mjs --evidence-if-present",
+    "test:gate": "node --test tool/severino_gate.test.mjs"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^4.0.0",

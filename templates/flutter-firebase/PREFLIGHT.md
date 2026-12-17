@@ -92,6 +92,19 @@ grep -rn -e YOUR_FIREBASE_PROJECT_ID -e REPLACE_ME -e severino_app -e "Severino 
 
 ## CI truth
 
+- [ ] Executable gate green: `node tool/severino_gate.mjs` passes locally
+      and in CI (placeholders, secret-scan, `measurementId` + Analytics
+      init, footer, rules-test presence, no open rules). Both workflows
+      run it plus `npm run test:rules` (emulator) before build/deploy,
+      fail-closed. Red gate = no deploy; waiver only by explicit owner
+      decision with consequence stated.
+- [ ] After the live logged-in smoke, commit `.severino/evidence.json`
+      (copy `.severino/evidence.example.json`): `adminDelivered`,
+      `analyticsCollecting`, smoke url/commit/timestamp/role/
+      homeInteractiveMs — never a password/token. Then
+      `node tool/severino_gate.mjs --evidence` must pass; CI validates
+      the file whenever it is committed (freshness: 7 days).
+
 - [ ] Workflow gates on `flutter analyze` + `flutter test` before build.
       (Analyzer *infos* do not block a first deploy — see
       `analysis_options.yaml` — but errors do; fix errors, don't silence

@@ -14,6 +14,28 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # Executable boundary gate, fail-closed: placeholders, secret-scan,
+      # measurementId + Analytics init, footer, rules-test presence,
+      # evidence file validated when committed. See tool/severino_gate.mjs.
+      - name: Severino gate
+        run: node tool/severino_gate.mjs --evidence-if-present
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      # Rules tests are a gate, not a suggestion: emulator + deny cases.
+      - name: Firestore rules tests
+        run: |
+          npm install
+          npm install -g firebase-tools
+          npm run test:rules
+
       - uses: subosito/flutter-action@v2
         with:
           channel: stable

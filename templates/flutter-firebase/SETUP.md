@@ -174,6 +174,7 @@ Needs Node.js (firebase-tools) and a JDK (Firestore emulator runs on Java).
 ```bash
 firebase emulators:start          # Auth + Firestore + Hosting locally
 npm install && npm run test:rules # security rules tests
+node tool/severino_gate.mjs       # executable boundary gate (CI runs it fail-closed)
 flutter run -d chrome             # or point the app at emulators in code
 ```
 

@@ -13,7 +13,7 @@ description: Write tests that prove acceptance criteria and catch regressions �
 - Every bug gets a regression test that fails before the fix. No production services in tests; emulators/fakes.
 
 ## Defaults (adapt freely)
-Map tests to acceptance items; pyramid shape, naming, and framework choices yours. Probe invalid/boundary inputs of public entry points on every task — defects cluster there. Firebase: rules tests (owner/stranger/anonymous, malformed writes) per collection.
+Map tests to acceptance items; pyramid shape, naming, and framework choices yours. Probe invalid/boundary inputs of public entry points on every task — defects cluster there. Firebase: rules tests (owner/stranger/anonymous, malformed writes) per collection, executed in CI via emulator (`npm run test:rules`) — a rules test CI never runs is not a gate; template workflows enforce this.
 
 ## Logged-in smoke (mandatory)
 Every deploy/feature/fix ends with basic signed-in smoke in the live app: fresh load, sign in as initial admin/real role, home interactive (time recorded, >10s/spinner = fail), touched primary routes + one core read, safe write/read-back or explicit no-write reason, signed-out negative when access changed, no blocking console/network errors, evidence recorded (URL/version/commit/timestamp/role/steps/result). Proxies (200/bundle/REST/unit/CI) never substitute; no browser/login = unverified, not done.
