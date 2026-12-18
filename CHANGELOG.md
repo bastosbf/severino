@@ -7,6 +7,26 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ### Added
 
+- **retro-spec-pr skill** (16 skills total, owner direction, 2026-12-18):
+  post-delivery/retroactive learning loop — collect evidence, classify
+  escaped defects/friction by cause, ask ambiguities batched with
+  defaults, anonymize project/client/PII/secrets, dedup against
+  issues/PRs/specs, explicit owner consent before publishing, and open a
+  spec-only landing in Severino (`docs/retro-specs/` + template) with
+  alternatives, eval experiment, and context/burden cost — direct commit
+  for the repo owner/maintainer with write access (no PR ceremony, no
+  tag/release unless asked), spec-only PR for third parties/forks;
+  permission detected without exposing tokens, ambiguous = ask. Never
+  implements its own proposal. Admission filter: generic about the
+  system/domain, opinionated about tools/stack/process — lessons enter
+  as capability-triggered transferable principles scored on recurrence,
+  error cost, transferability, executability, and context/burden cost,
+  tiered core / conditional module / template opinion / example / local.
+  Wired into Orchestrator/Judge/Tester,
+  catalogs, CONTRIBUTING, AGENTS boundary. No tag/release.
+
+### Added
+
 - **Product/UX Judge + completeness matrix + product-shell first slice**
   (owner-approved P0, no tag/release): independent Judge agent/rubric
   (`agents/judge.md`, `docs/product-judge.md`) can fail a green checklist;

@@ -31,6 +31,25 @@ must earn that cost.
   `docs/agents-and-skills.md` in the same PR. Catalog drift is a bug.
 - Keep prompts model-agnostic. No vendor-specific tricks in core files.
 
+## Retro specs from real builds
+
+Finished an app/feature with Severino and saw what it should learn? Run
+`skills/retro-spec-pr/SKILL.md`: anonymize project/client/PII/secrets,
+separate fact/inference/opinion, name the escaped defect and cause,
+search duplicates, get explicit owner consent to publish, and land a
+**spec-only** `docs/retro-specs/<yyyy-mm-dd>-<slug>.md` (from
+`docs/retro-specs/TEMPLATE.md`) with alternatives, eval experiment, and
+context/burden cost. Severino is generic about the system/domain and
+opinionated about tools/stack/process: propose the transferable
+principle triggered by a capability, not a domain workflow — scored on
+recurrence, error cost, transferability, executability, and
+context/burden cost, tiered core boundary / conditional capability
+module / template-tool opinion / example only / reject-local. Repo owner/maintainers with write access commit the
+spec directly (no PR, no tag/release unless asked); everyone else opens a
+spec-only PR. Implementation follows only after maintainer approval of
+the spec; a retro change that also changes agents/skills/template will be
+asked to split.
+
 ## Template changes
 
 Templates are promises to strangers. A template change must keep the

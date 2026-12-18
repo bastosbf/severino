@@ -55,6 +55,12 @@ You need: a GitHub account, a Google account, and an AI coding agent
    working app at a URL, tested, operable on day 2 without the agent,
    not code in a folder.
 
+Built something and Severino missed a hole you had to point out? Run the
+retro: `skills/retro-spec-pr/SKILL.md` turns the lesson into an
+anonymized, consent-gated, spec-only proposal back to Severino — direct
+commit if you maintain the repo, spec-only PR otherwise — evidence,
+cause, proposed change, and the eval that would prove it helped.
+
 Already have an app? Tell your agent: "Severinify <repo> following
 `skills/severinify-project/SKILL.md`" — intake questions, an audit
 against Severino standards (auth model, rules in CI, gates, footer,
