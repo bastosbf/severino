@@ -71,6 +71,13 @@ test('evidence required mode fails when absent, passes when valid', () => {
       result: 'pass', url: 'https://app.web.app', commit: 'abc123',
       timestamp: new Date().toISOString(), role: 'admin', homeInteractiveMs: 2400,
     },
+    judge: {
+      verdict: 'pass', total: 86,
+      scores: { completeness: 21, ux: 16, securityData: 13 },
+      hardFails: [],
+      journeys: [{ role: 'admin', viewport: '390x844', evidence: 'evidence/judge/admin.png' }],
+      escapedDefects: [],
+    },
   });
   assert.equal(run(fixture({ '.severino/evidence.json': ev }), ['--evidence']).code, 0);
 });
@@ -81,4 +88,34 @@ test('evidence with password field fails', () => {
   const r = run(fixture({ '.severino/evidence.json': ev }), ['--evidence']);
   assert.equal(r.code, 1);
   assert.match(r.out, /never carries credentials/);
+});
+
+
+test('completeness matrix validates cells', () => {
+  const good = JSON.stringify({ version: 1, cells: [
+    { entity: 'item', actor: 'member', action: 'create', states: ['empty', 'invalid'],
+      status: 'included', evidence: 'live journey create + read-back' },
+    { entity: 'item', actor: 'visitor', action: 'delete', states: ['no-permission'],
+      status: 'non-goal', reason: 'visitors never mutate data' },
+  ]});
+  assert.equal(run(fixture({ '.severino/completeness.json': good }), ['--completeness']).code, 0);
+  const bad = JSON.stringify({ version: 1, cells: [
+    { entity: 'item', actor: 'member', action: 'export', states: ['empty'], status: 'later' },
+  ]});
+  const r = run(fixture({ '.severino/completeness.json': bad }), ['--completeness']);
+  assert.equal(r.code, 1);
+  assert.match(r.out, /later cell needs reason and risk/);
+});
+
+test('judge fail blocks evidence mode', () => {
+  const ev = JSON.stringify({
+    adminDelivered: true, analyticsCollecting: true,
+    smoke: { result: 'pass', url: 'u', commit: 'c', timestamp: new Date().toISOString(),
+      role: 'admin', homeInteractiveMs: 1 },
+    judge: { verdict: 'fail', total: 72, scores: { completeness: 16, ux: 13, securityData: 13 },
+      hardFails: ['analytics_not_collecting'], journeys: [], escapedDefects: [] },
+  });
+  const r = run(fixture({ '.severino/evidence.json': ev }), ['--evidence']);
+  assert.equal(r.code, 1);
+  assert.match(r.out, /judge\.verdict/);
 });

@@ -2,6 +2,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import 'analytics.dart';
+
 /// Email/password sign-in and sign-up. Free on the Spark plan.
 /// (Google sign-in can be added later; phone auth is Blaze-only.)
 class SignInPage extends StatefulWidget {
@@ -44,7 +46,41 @@ class _SignInPageState extends State<SignInPage> {
         );
       }
     } on FirebaseAuthException catch (e) {
-      setState(() => _error = e.message ?? 'Authentication failed.');
+      setState(() => _error = switch (e.code) {
+            'invalid-email' => 'Enter a valid email address.',
+            'invalid-credential' || 'wrong-password' || 'user-not-found' =>
+              'Email or password is incorrect.',
+            'email-already-in-use' => 'An account already exists for this email.',
+            'weak-password' => 'Choose a stronger password.',
+            _ => 'Could not sign in. Check your connection and try again.',
+          });
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _recover() async {
+    final email = _email.text.trim();
+    if (email.isEmpty) {
+      setState(() => _error = 'Enter your email first, then request recovery.');
+      return;
+    }
+    setState(() { _busy = true; _error = null; });
+    try {
+      await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
+      await AppAnalytics.current.passwordRecoveryRequested();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Password recovery email sent.')),
+        );
+      }
+    } on FirebaseAuthException {
+      // Generic on purpose: do not reveal whether the account exists.
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('If that email has an account, recovery instructions are on the way.')),
+        );
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -66,12 +102,16 @@ class _SignInPageState extends State<SignInPage> {
                 TextField(
                   controller: _email,
                   keyboardType: TextInputType.emailAddress,
+                  autofillHints: const [AutofillHints.email],
+                  textInputAction: TextInputAction.next,
                   decoration: const InputDecoration(labelText: 'Email'),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: _password,
                   obscureText: true,
+                  autofillHints: const [AutofillHints.password],
+                  textInputAction: TextInputAction.done,
                   decoration: const InputDecoration(labelText: 'Password'),
                   onSubmitted: (_) => _busy ? null : _submit(),
                 ),
@@ -84,6 +124,11 @@ class _SignInPageState extends State<SignInPage> {
                   onPressed: _busy ? null : _submit,
                   child: Text(_isSignUp ? 'Create account' : 'Sign in'),
                 ),
+                if (!_isSignUp)
+                  TextButton(
+                    onPressed: _busy ? null : _recover,
+                    child: const Text('Forgot password?'),
+                  ),
                 TextButton(
                   onPressed: _busy ? null : () => setState(() => _isSignUp = !_isSignUp),
                   child: Text(_isSignUp ? 'I already have an account' : 'Create an account'),

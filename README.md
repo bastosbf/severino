@@ -18,8 +18,8 @@ by CI, secrets never passing through chat, an initial admin account
 handed to you, analyze/test gates, metrics collecting from day one so you can see
 whether anyone uses it, day-2 operability for a lay owner (password
 recovery, staff turnover, export/backup, audit, alerts, cost walls,
-safe shutdown), and every journey verified in the live app
-before anyone says "done". Everywhere an AI is already
+safe shutdown), a mandatory completeness matrix, and an independent
+product/UX Judge who can fail a green checklist before anyone says "done". Everywhere an AI is already
 competent — how to implement, how to organize, how much to plan — it
 gives defaults and gets out of the way. Your intent wins over its
 opinions; it only asks the product decisions that are yours to make.
@@ -83,7 +83,7 @@ costing money.
 
 Most people do not need a code snippet. They need a friend who can take an idea, ask the right questions, design something simple, build it, test it, review it, and put it online. Severino packages that friend as:
 
-- **Agents** — specialized roles (orchestrator, spec, architect, UX designer, implementer, tester, reviewer, deploy) that collaborate like a small software team.
+- **Agents** — specialized roles (orchestrator, spec, architect, UX designer, implementer, tester, reviewer, judge, deploy) that collaborate like a small software team.
 - **Skills** — procedural `SKILL.md` modules agents load on demand: how to write a spec, explore a repo, debug a failure, set up Firebase, write security rules, deploy with GitHub Actions.
 - **Templates** — opinionated, free-tier-friendly starting points. First target: **Flutter + Firebase + GitHub Actions**, so an app can be built by CI and deployed to Firebase Hosting at no cost.
 

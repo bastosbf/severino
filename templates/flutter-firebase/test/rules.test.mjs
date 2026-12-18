@@ -56,11 +56,13 @@ test('malformed notes are rejected', async () => {
   await assertFails(setDoc(doc(alice, 'users/alice/notes/bad3'), { text: 'ok', createdAt: serverTimestamp(), admin: true }));
 });
 
-test('notes are immutable (update denied)', async () => {
+test('owner can edit own note; stranger cannot', async () => {
   const alice = env.authenticatedContext('alice').firestore();
+  const bob = env.authenticatedContext('bob').firestore();
   const ref = doc(alice, 'users/alice/notes/n4');
   await assertSucceeds(setDoc(ref, note('v1')));
-  await assertFails(setDoc(ref, note('v2')));
+  await assertSucceeds(setDoc(ref, note('v2')));
+  await assertFails(setDoc(doc(bob, 'users/alice/notes/n4'), note('hijack')));
 });
 
 test('everything outside users/{uid}/notes is denied', async () => {

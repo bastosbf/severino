@@ -1,1 +1,9 @@
-{"adminDelivered":false,"analyticsCollecting":false,"smoke":{"commit":"","homeInteractiveMs":null,"result":"unverified","role":"admin","timestamp":"","url":""}}
+{
+  "adminDelivered": false,
+  "analyticsCollecting": false,
+  "smoke": {"commit": "", "homeInteractiveMs": null, "result": "unverified",
+    "role": "admin", "timestamp": "", "url": ""},
+  "judge": {"verdict": "unverified", "total": null,
+    "scores": {"completeness": null, "ux": null, "securityData": null},
+    "hardFails": [], "journeys": [], "escapedDefects": []}
+}

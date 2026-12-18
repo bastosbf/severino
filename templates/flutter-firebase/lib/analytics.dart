@@ -41,4 +41,8 @@ class AppAnalytics {
   // Example critical point: the key write. Rename per spec, e.g.
   // first_value_reached, journey_completed, item_created.
   Future<void> noteCreated() => log('note_created');
+  Future<void> noteDeleted() => log('note_deleted');
+  Future<void> dataExported() => log('data_exported');
+  Future<void> passwordRecoveryRequested() =>
+      log('password_recovery_requested');
 }

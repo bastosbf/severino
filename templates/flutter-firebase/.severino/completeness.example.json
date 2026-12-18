@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "entities": ["note", "account"],
+  "actors": ["visitor", "member", "admin"],
+  "cells": [
+    {"entity": "note", "actor": "member", "action": "create-edit-delete",
+     "states": ["empty", "invalid", "duplicate", "offline"],
+     "status": "included", "evidence": "live journey: create, edit, delete with undo"},
+    {"entity": "note", "actor": "member", "action": "search-sort-export",
+     "states": ["empty", "full", "error"], "status": "included",
+     "evidence": "live journey + exported JSON opened"},
+    {"entity": "account", "actor": "member", "action": "profile-recovery",
+     "states": ["expired-session", "invalid"], "status": "included",
+     "evidence": "recovery email triggered and completed live"},
+    {"entity": "account", "actor": "admin", "action": "staff-management-audit",
+     "states": ["no-permission", "removed-user"], "status": "later",
+     "reason": "admin module is a later product-shell phase",
+     "risk": "owner cannot manage staff in app until phase lands"}
+  ]
+}

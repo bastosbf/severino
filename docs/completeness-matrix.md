@@ -1,0 +1,62 @@
+# Completeness Matrix
+
+Every spec ships `.severino/completeness.json` beside `SPEC.md`. The matrix
+forces the obvious product to be decided before code: entity x actor x action
+x state x evidence. Tester tests it; Judge audits omissions. A missing cell is
+not a non-goal unless it says so.
+
+## Cell contract
+
+Each cell has: `entity`, `actor`, `action`, `states`, `status`
+(`included` | `non-goal` | `later`), `reason` (required for non-goal/later),
+`risk` (required for later), and `evidence` (required for included: test,
+live journey, screenshot, export artifact, console view, or audit entry).
+Vague evidence such as "works" or "tested" is invalid.
+
+```json
+{
+  "version": 1,
+  "entities": ["item", "account"],
+  "actors": ["visitor", "member", "admin", "system-admin"],
+  "cells": [
+    {"entity": "item", "actor": "member", "action": "create",
+     "states": ["empty", "invalid", "duplicate", "offline"],
+     "status": "included", "evidence": "live journey: create + read-back"},
+    {"entity": "item", "actor": "visitor", "action": "delete",
+     "states": ["no-permission"], "status": "non-goal",
+     "reason": "visitors never mutate data"}
+  ]
+}
+```
+
+## Mandatory prompts
+
+For each core entity and actor, decide explicitly:
+
+- **Identity:** canonical identity, uniqueness, aliases, duplicate detection,
+  merge/correction, import identity, external IDs, tenant/owner scope.
+- **Lifecycle:** list, search, filter, sort, detail, create, edit, duplicate,
+  archive, delete, restore, history/audit, bulk actions when category expects.
+- **Discovery:** home entry, <=2 taps to core entity, inverse flow
+  (place -> items and item -> places), notifications/alerts, onboarding,
+  seed/demo data, first value without setup prerequisites.
+- **States:** empty, loading/skeleton, partial, full/large list, error,
+  offline, expired session, no permission, removed user, duplicate, conflict,
+  stale/expired data, provider unavailable, index/config still building.
+- **Accounts:** visitor/member/staff/admin/system-admin distinction; multiple
+  people per role and multiple roles per person; who creates/approves/removes
+  whom; profile data; contact identity; passwordless/first access and
+  recovery; revocation; last-admin/owner transfer; shared-device/shared-contact
+  cases when plausible.
+- **Data movement:** import, export, share, print/PDF, backup, restore,
+  retention/deletion, privacy/minimization, audit of sensitive actions.
+- **Integrations end to end:** input, processing, persistence, output,
+  delivery at destination, provider limits/cost, templates/windows,
+  idempotency/dedup, abuse/rate limits, fallback, production path vs sandbox.
+- **Operations:** analytics success metric + 3-5 events, alerts, cost walls,
+  support/help/settings, brand surfaces, cache/version update, safe shutdown.
+
+Scale depth to risk: a personal list needs fewer cells than staff + PII, but
+never zero. `later` is allowed only with reason, risk, and what trigger would
+promote it. Judge may fail a spec whose obvious category core is deferred as
+"small v1": smallest useful v1 still includes the complete core journey.

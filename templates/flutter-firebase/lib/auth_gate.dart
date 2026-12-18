@@ -2,7 +2,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
-import 'notes_page.dart';
+import 'shell/app_shell.dart';
+import 'shell/app_states.dart';
 import 'sign_in_page.dart';
 
 /// Shows the notes page when signed in, the sign-in page otherwise.
@@ -15,10 +16,10 @@ class AuthGate extends StatelessWidget {
       stream: FirebaseAuth.instance.authStateChanges(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(body: Center(child: CircularProgressIndicator()));
+          return const Scaffold(body: LoadingSkeleton(label: 'Loading your account'));
         }
         final user = snapshot.data;
-        return user == null ? const SignInPage() : NotesPage(user: user);
+        return user == null ? const SignInPage() : AppShell(user: user);
       },
     );
   }

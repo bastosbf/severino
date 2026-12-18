@@ -2,6 +2,7 @@ import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/material.dart';
 
 import 'auth_gate.dart';
+import 'shell/app_theme.dart';
 
 class SeverinoApp extends StatelessWidget {
   const SeverinoApp({super.key, this.analytics});
@@ -15,7 +16,9 @@ class SeverinoApp extends StatelessWidget {
     final analytics = this.analytics;
     return MaterialApp(
       title: 'Severino App',
-      theme: ThemeData(colorSchemeSeed: Colors.teal, useMaterial3: true),
+      theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      themeMode: ThemeMode.system,
       navigatorObservers: [
         if (analytics != null)
           FirebaseAnalyticsObserver(analytics: analytics),

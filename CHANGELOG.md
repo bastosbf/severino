@@ -7,6 +7,22 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ### Added
 
+- **Product/UX Judge + completeness matrix + product-shell first slice**
+  (owner-approved P0, no tag/release): independent Judge agent/rubric
+  (`agents/judge.md`, `docs/product-judge.md`) can fail a green checklist;
+  mandatory entity x actor x action x state x evidence matrix
+  (`docs/completeness-matrix.md`) wired into Spec/write-spec/Orchestrator/
+  Tester/Reviewer and the executable gate; eval rubric v2 points product
+  completeness/UX/states/accessibility/day-2 and records footer + escaped
+  defects instead of pointing attribution; template shell slice adds
+  responsive navigation, light/dark theme, standard states, completed
+  reference-entity journey (search/sort/edit/detail/confirm/undo), profile
+  with recovery/export/sign-out, and plain auth errors. Admin/audit/data
+  modules remain phased plan in `docs/product-shell-plan.md`, not claimed
+  complete.
+
+### Added
+
 - **Executable fail-closed gate** (owner-approved 2026-12-17, first
   seg/qua/sex audit): template ships `tool/severino_gate.mjs` +
   self-tests; both workflows run it and the Firestore rules tests

@@ -20,9 +20,7 @@ service cloud.firestore {
 
     match /users/{uid}/notes/{noteId} {
       allow read, delete: if signedInAs(uid);
-      allow create: if signedInAs(uid) && validNote(request.resource.data);
-      // Notes are immutable in this template: edit = delete + create.
-      allow update: if false;
+      allow create, update: if signedInAs(uid) && validNote(request.resource.data);
     }
 
     // Everything else is denied.

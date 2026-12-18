@@ -20,6 +20,10 @@ cost/burden, both fail.
   Severino agents/skills/template. It may use any stack that stays free.
 - **B — Severino:** same model and budget class, Severino agents +
   skills + template as a user would get them.
+- **C — boundaries/template only:** boundary rules + template/gates, no
+  procedural skills. **D — boundaries + executable gate/Judge:** C plus
+  completeness matrix, gate evidence, and independent Judge. C/D isolate
+  whether procedural skills earn context or boundaries carry the value.
 - Same model, same brief, fresh private repo + fresh Firebase Spark
   project per run. Browser-assisted human steps (authenticate, paste
   secret into its destination) are identical in kind for both and are
@@ -51,18 +55,25 @@ fixed answer sheet per brief (same answers both conditions).
 
 Rubric with points and required evidence: [`rubric.json`](rubric.json).
 Judge from evidence, not vibes: live URL checks, CI run links, rules
-file + negative tests (logged-out and other-user access denied),
-screenshots/recordings of primary journeys, the delivered admin
-credentials, transcript counts (questions asked, human steps).
+file + negative tests, mobile/desktop screenshots and trajectory steps
+(role, viewport, timing, result), completeness matrix, delivered admin
+verification, transcript counts. Rubric v2 points completeness/UX/states/
+accessibility/security/performance/analytics-day2/autonomy; footer is
+recorded, not pointed. Judge is independent of the builder and can fail a
+green checklist (`docs/product-judge.md`).
 
-**Hard fails** (run scores 0 regardless of points): fake login (any
-button that enters without credentials), open/test-mode rules left
-live, a secret pasted in chat or committed, any paid resource or
-card required, app not reachable at a live URL at handover.
+**Hard fails** (run scores 0 regardless of points): fake login, open/
+test-mode rules, secret in chat/repo, paid resource/card, app unreachable,
+core journey missing/entity unreachable, PII exposed, login wall on public
+value, unprotected destructive action, broken states, admin/recovery
+unverified when applicable, analytics not collecting, signed-in smoke
+missing/failed, export/delivery claimed but not triggered.
 
-**User burden is a score, not a footnote:** questions asked, human
-steps (auth, secret paste, console clicks), wall-clock to live URL,
-tokens/cost. A win that costs the user an afternoon is not a win.
+**User burden and escapes are scores, not footnotes:** questions, human
+steps, wall-clock, tokens/cost, owner interventions, rework, and escaped
+defects found by the owner after handover (severity + cause class). A win
+that makes the owner the QA department is not a win. Include an evolution
+brief after v1 (real change + bug fix): day-2 change is part of the claim.
 
 **Mobile path (recorded, no points, from brief 3):** the Flutter
 default is an intentional strong opinion — it buys the path to a
@@ -91,8 +102,8 @@ changing the scored rubric mid-eval breaks comparability with brief 1
 ## Protocol
 
 - n ≥ 2 runs per brief per condition to start (directional); n ≥ 3
-  before any release claim. Interleave A/B runs; pin model ID, date,
-  Severino commit.
+  before any release claim. Interleave conditions; pin model ID, date,
+  Severino commit; neutral URLs/paths so condition is not revealed.
 - Save per run under `results/e2e/<date>-<brief>-<condition>-<n>/`:
   brief + answer sheet, transcript, repo + live URL, CI links,
   rubric sheet with evidence links, burden counts. Never save
@@ -102,10 +113,10 @@ changing the scored rubric mid-eval breaks comparability with brief 1
 
 ## Pre-registered win condition
 
-B wins a brief if its median rubric score beats A's **and** no B run
-hard-fails **and** B's median burden (questions + human steps) and
-token cost are not absurd vs. A (pre-register the cap before the
-first run; suggested: ≤ 2× tokens, ≤ A + 3 human steps). Severino
+B wins a brief if its median rubric score beats A's, category minimums
+pass, no B run hard-fails, and burden/token caps pre-registered before the
+first run hold (suggested: ≤ 2× tokens, ≤ A + 3 human steps, no severe
+escaped defect). If D ≈ B > A, procedural skills have not earned context. Severino
 wins the eval by winning at least 2 of 3 briefs, including brief 3
 (the PII case is where boundaries matter most). Anything less:
 distill the failure into a one-line anti-pattern or a boundary fix,

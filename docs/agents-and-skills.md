@@ -2,17 +2,18 @@
 
 Design rule: **agents are roles with responsibilities and permissions; skills are procedural knowledge any agent can load.** Keep both model-agnostic so any model or harness can run Severino — and so benchmark data compares models, not prompts.
 
-## Agents (8)
+## Agents (9)
 
 | Agent | Responsibility | Key outputs | Loads skills |
 |---|---|---|---|
 | **Orchestrator** (tech lead) | Decompose the brief, sequence work, keep state, decide when it is done | Task plan, progress file, final summary | plan-tasks, ship-pr, severinify-project |
-| **Spec** (product) | Turn the brief into requirements and testable acceptance criteria | `SPEC.md`, acceptance checklist (JSON) | write-spec |
+| **Spec** (product) | Turn the brief into requirements, completeness matrix, and testable acceptance criteria | `SPEC.md`, acceptance checklist (JSON), `.severino/completeness.json` | write-spec |
 | **Architect** | Design, interfaces, data model, trade-offs; keep scope minimal | `DESIGN.md`, ADRs when needed | explore-repo, api-design |
 | **UX Designer** | Visual identity, screens, states, copy; every screen reviewed before ship | Design notes, presentation-layer code | write-spec |
 | **Implementer** | Write code feature by feature, incremental commits | Code + commits | explore-repo, implement-feature, debug-failure |
 | **Tester** (QA) | Write and run tests, verify end-to-end as a user would | Test suite, verification report | write-tests, debug-failure |
 | **Reviewer** | Independent review: correctness, security, simplicity. Never reviews its own code | Review findings, approve/request-changes | review-code, security-review, firebase-security-rules |
+| **Judge** | Independent product/UX verdict; can fail a green checklist; owns escaped-defect log | `.severino/judge.json`, ranked required fixes | write-spec, review-code |
 | **Deploy** (release) | Put the app online for free and keep it deployable: Firebase setup, CI, preview + live deploys, verify the live URL | `firebase.json`, GitHub Actions workflows, live URL | flutter-firebase-setup, firebase-security-rules, deploy-flutter-firebase |
 
 Deliberately out of v1: separate frontend/backend implementers and a docs agent. Add them only when real usage proves the need — every extra agent is coordination cost and tokens. Deploy *is* in v1: an app nobody can open does not help anyone.
@@ -46,9 +47,9 @@ The first 12 are the general core; the last 3 are the free-deploy pack for the F
 ## How they compose
 
 ```
-Brief ──▶ Spec ──▶ Architect ──▶ UX Designer ──▶ Orchestrator (plan)
+Brief ──▶ Spec + matrix ──▶ Architect ──▶ UX Designer ──▶ Orchestrator (plan)
                                                         │
-         Implementer ──▶ Tester (live-app E2E gate) ──▶ Reviewer ──▶ Deploy ──▶ live URL
+         Implementer ──▶ Tester (live gate) ──▶ Reviewer ──▶ Judge ──▶ Deploy ──▶ live URL
 ```
 
-State between agents lives in files (`SPEC.md`, `DESIGN.md`, `progress.md`, checklist JSON, git history) — never only in a context window. This is what makes Severino resumable by any model, and benchmark runs reproducible.
+State between agents lives in files (`SPEC.md`, `.severino/completeness.json`, `.severino/judge.json`, `DESIGN.md`, `progress.md`, checklist JSON, git history) — never only in a context window. Judge rubric: `docs/product-judge.md`; matrix contract: `docs/completeness-matrix.md`; template direction: `docs/product-shell-plan.md`. This is what makes Severino resumable by any model, and benchmark runs reproducible.

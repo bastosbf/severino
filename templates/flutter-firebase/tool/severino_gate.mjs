@@ -8,6 +8,7 @@
 //   node tool/severino_gate.mjs                      static gate (CI, pre-deploy)
 //   node tool/severino_gate.mjs --evidence           + require .severino/evidence.json
 //   node tool/severino_gate.mjs --evidence-if-present validate evidence only if committed
+//   node tool/severino_gate.mjs --completeness       require .severino/completeness.json
 //   node tool/severino_gate.mjs --root <dir>         check another directory (tests)
 //
 // Exit 1 with one line per failure. Secret-scan reports file:line and the
@@ -20,6 +21,7 @@ const rootIdx = args.indexOf('--root');
 const root = rootIdx >= 0 ? args[rootIdx + 1] : process.cwd();
 const wantEvidence = args.includes('--evidence');
 const evidenceIfPresent = args.includes('--evidence-if-present');
+const wantCompleteness = args.includes('--completeness');
 
 const failures = [];
 const fail = (msg) => failures.push(msg);
@@ -111,6 +113,39 @@ if (existsSync(join(root, 'firestore.rules'))) {
     fail('rules: firestore.rules is open (allow read, write: if true) — test mode must never ship');
 }
 
+
+// --- 5b. Completeness matrix (entity x actor x action x state x evidence) ---
+const completenessPath = join(root, '.severino/completeness.json');
+if (wantCompleteness || existsSync(completenessPath)) {
+  if (!existsSync(completenessPath)) {
+    fail('completeness: .severino/completeness.json missing — spec must ship the matrix');
+  } else {
+    let matrix;
+    try { matrix = JSON.parse(read(completenessPath)); }
+    catch { fail('completeness: .severino/completeness.json is not valid JSON'); }
+    if (matrix) {
+      const cells = Array.isArray(matrix.cells) ? matrix.cells : [];
+      if (!cells.length) fail('completeness: cells must be a non-empty array');
+      const statuses = new Set(['included', 'non-goal', 'later']);
+      cells.forEach((cell, i) => {
+        const at = `completeness cell ${i + 1}`;
+        for (const field of ['entity', 'actor', 'action', 'status'])
+          if (!cell?.[field]) fail(`${at}: missing ${field}`);
+        if (!Array.isArray(cell?.states) || !cell.states.length)
+          fail(`${at}: states must be a non-empty array`);
+        if (cell?.status && !statuses.has(cell.status))
+          fail(`${at}: status must be included, non-goal, or later`);
+        if (cell?.status === 'included' && !cell.evidence)
+          fail(`${at}: included cell needs evidence`);
+        if (cell?.status === 'non-goal' && !cell.reason)
+          fail(`${at}: non-goal cell needs reason`);
+        if (cell?.status === 'later' && (!cell.reason || !cell.risk))
+          fail(`${at}: later cell needs reason and risk`);
+      });
+    }
+  }
+}
+
 // --- 6. Evidence (smoke/admin/analytics) — no passwords, ever ----------------
 const evidencePath = join(root, '.severino/evidence.json');
 if (wantEvidence || (evidenceIfPresent && existsSync(evidencePath))) {
@@ -137,6 +172,22 @@ if (wantEvidence || (evidenceIfPresent && existsSync(evidencePath))) {
       const age = Date.now() - Date.parse(s.timestamp ?? '');
       if (!(age >= 0 && age < 7 * 24 * 3600 * 1000))
         fail('evidence: smoke timestamp missing, future, or older than 7 days — re-run smoke');
+      const judge = ev.judge ?? {};
+      if (judge.verdict !== 'pass')
+        fail('evidence: judge.verdict !== "pass" — independent product/UX Judge must pass');
+      if (typeof judge.total !== 'number' || judge.total < 80)
+        fail('evidence: judge.total missing or <80');
+      const scores = judge.scores ?? {};
+      if (!(scores.completeness >= 18)) fail('evidence: judge completeness <18/25');
+      if (!(scores.ux >= 14)) fail('evidence: judge ux <14/20');
+      if (!(scores.securityData >= 12)) fail('evidence: judge securityData <12/15');
+      if (!Array.isArray(judge.hardFails) || judge.hardFails.length)
+        fail('evidence: judge.hardFails must be an empty array for pass');
+      if (!Array.isArray(judge.journeys) || !judge.journeys.length ||
+          judge.journeys.some((j) => !j?.role || !j?.viewport || !j?.evidence))
+        fail('evidence: judge.journeys need role, viewport, and evidence references');
+      if (!Array.isArray(judge.escapedDefects))
+        fail('evidence: judge.escapedDefects must be an array (empty is valid)');
     }
   }
 }

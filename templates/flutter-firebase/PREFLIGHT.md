@@ -92,16 +92,17 @@ grep -rn -e YOUR_FIREBASE_PROJECT_ID -e REPLACE_ME -e severino_app -e "Severino 
 
 ## CI truth
 
-- [ ] Executable gate green: `node tool/severino_gate.mjs` passes locally
+- [ ] Executable gate green: `node tool/severino_gate.mjs --completeness` passes locally
       and in CI (placeholders, secret-scan, `measurementId` + Analytics
-      init, footer, rules-test presence, no open rules). Both workflows
+      init, footer, rules-test presence, no open rules, completeness matrix). Both workflows
       run it plus `npm run test:rules` (emulator) before build/deploy,
       fail-closed. Red gate = no deploy; waiver only by explicit owner
       decision with consequence stated.
 - [ ] After the live logged-in smoke, commit `.severino/evidence.json`
       (copy `.severino/evidence.example.json`): `adminDelivered`,
       `analyticsCollecting`, smoke url/commit/timestamp/role/
-      homeInteractiveMs — never a password/token. Then
+      homeInteractiveMs, Judge verdict/total/category scores/hard fails/
+      journey evidence/escaped defects — never a password/token. Then
       `node tool/severino_gate.mjs --evidence` must pass; CI validates
       the file whenever it is committed (freshness: 7 days).
 
@@ -129,6 +130,9 @@ grep -rn -e YOUR_FIREBASE_PROJECT_ID -e REPLACE_ME -e severino_app -e "Severino 
       plain-language `OPERATIONS.md` in app repo (no secrets).
 - [ ] Human-steps card sent up front (`docs/human-steps-card.md` in
       Severino) — remaining owner actions are known, not surprises.
+- [ ] Independent Judge verdict `pass`: completeness/UX/states/accessibility/
+      security/performance/analytics-day2/burden scored from trajectory
+      evidence; no hard fail; builder did not judge own build.
 - [ ] Logged-in smoke gate (mandatory, every deploy): fresh load of
       live URL (cache-busted/new session), sign in as initial
       admin/real role, home renders interactive primary content
