@@ -40,6 +40,7 @@ For each core entity and actor, decide explicitly:
 - **Discovery:** home entry, <=2 taps to core entity, inverse flow
   (place -> items and item -> places), notifications/alerts, onboarding,
   seed/demo data, first value without setup prerequisites.
+- **Boot/auth states (mandatory cells):** first paint/boot with brand, persisted-session restore (boot → home, no login flash), signed-out confirmed (boot → login), fresh sign-in + autofill, expired/revoked session, sign-out, slow/offline boot timeout + retry, stale-cache/version update first paint, transitions between states.
 - **States:** empty, loading/skeleton, partial, full/large list, error,
   offline, expired session, no permission, removed user, duplicate, conflict,
   stale/expired data, provider unavailable, index/config still building.

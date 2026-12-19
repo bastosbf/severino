@@ -13,6 +13,19 @@
     body{margin:0}
     #dom-login{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;overflow:auto;padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));background:linear-gradient(160deg,#e8eaf6 0%,#f7f7fc 55%,#fff 100%);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
     #dom-login[hidden]{display:none}
+    #boot{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:linear-gradient(160deg,#e8eaf6 0%,#f7f7fc 55%,#fff 100%);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);text-align:center;transition:opacity .25s ease}
+    #boot[hidden]{display:none}
+    #boot.fading{opacity:0;pointer-events:none}
+    #boot img{max-height:104px;max-width:220px;object-fit:contain}
+    #boot h1{font-size:28px;line-height:1.15;color:var(--primary);margin:0;font-weight:700;letter-spacing:-.02em}
+    #boot .boot-spinner{width:34px;height:34px;border:4px solid rgba(63,81,181,.25);border-top-color:var(--primary);border-radius:50%;animation:dom-spin .8s linear infinite}
+    #boot .boot-status{color:var(--muted);font-size:15px}
+    #boot .boot-error{display:none;max-width:360px;background:var(--error-bg);color:var(--error);border-radius:12px;padding:14px 16px;font-size:15px;line-height:1.45}
+    #boot .boot-error.show{display:block}
+    #boot .boot-retry{display:none;height:52px;padding:0 28px;border:0;border-radius:14px;background:var(--primary);color:#fff;font-size:16px;font-weight:700;letter-spacing:.05em;cursor:pointer}
+    #boot .boot-retry.show{display:block}
+    #dom-login{transition:opacity .25s ease}
+    #dom-login.fading{opacity:0;pointer-events:none}
     #dom-login .card{width:100%;max-width:420px;background:var(--card);border-radius:24px;padding:36px 32px 28px;box-shadow:0 12px 40px rgba(26,28,46,.14),0 2px 8px rgba(26,28,46,.08);text-align:center}
     #dom-login img{max-height:104px;max-width:220px;object-fit:contain;margin:0 auto 10px}
     #dom-login h1{font-size:30px;line-height:1.15;color:var(--primary);margin:0 0 6px;font-weight:700;letter-spacing:-.02em}
@@ -38,7 +51,7 @@
     #dom-login .spinner{display:none;width:20px;height:20px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:dom-spin .8s linear infinite}
     #dom-login[aria-busy="true"] .spinner{display:block}
     @keyframes dom-spin{to{transform:rotate(360deg)}}
-    @media (prefers-reduced-motion:reduce){#dom-login .spinner{animation-duration:2s}}
+    @media (prefers-reduced-motion:reduce){#dom-login .spinner,#boot .boot-spinner{animation-duration:2s}#boot,#dom-login{transition:none}}
     #dom-login .status{color:var(--muted);margin-top:12px;font-size:14px;min-height:18px}
     #dom-login .link{display:block;margin:8px auto 0;padding:8px;background:none;border:0;color:var(--primary);font-size:15px;font-weight:600;cursor:pointer;border-radius:8px}
     #dom-login .link:hover,#dom-login .link:focus-visible{text-decoration:underline;outline:none}
@@ -46,16 +59,29 @@
     #dom-login .foot a{color:var(--primary);text-decoration:none}
     #dom-login .foot a:hover{text-decoration:underline}
     @media (max-width:480px){#dom-login{align-items:flex-start;padding-left:14px;padding-right:14px}#dom-login .card{padding:30px 22px 24px;border-radius:20px;margin-top:4vh}}
-    @media (prefers-color-scheme:dark){:root{color-scheme:dark;--ink:#e8eaf6;--muted:#a6aac2;--line:#565c7d;--card:#1c1e30;--error:#f2b8b5;--error-bg:#3a2326}#dom-login{background:linear-gradient(160deg,#14162a,#1a1c2e 60%,#101222)}#dom-login input{background:#23263f}#dom-login .foot{border-top-color:#33365a}}
+    @media (prefers-color-scheme:dark){#boot{background:linear-gradient(160deg,#14162a,#1a1c2e 60%,#101222)}:root{color-scheme:dark;--ink:#e8eaf6;--muted:#a6aac2;--line:#565c7d;--card:#1c1e30;--error:#f2b8b5;--error-bg:#3a2326}#dom-login{background:linear-gradient(160deg,#14162a,#1a1c2e 60%,#101222)}#dom-login input{background:#23263f}#dom-login .foot{border-top-color:#33365a}}
   </style>
-  <!-- Real DOM login form, present from first paint. Flutter Web canvas/
+  <!-- Boot first: branded loading while the persisted session restores.
+       The DOM login form is in the document from first paint but hidden;
+       it is shown only after auth confirms signed-out, so a restored
+       session never flashes the login form. Boot timeout shows an
+       objective error + retry, never an endless spinner.
+       Real DOM login form: Flutter Web canvas/
        semantics credential inputs are created on focus and collapsed when
        unfocused, so Safari/iOS password managers fill only one field and
        not on first tap. This form is the primary web sign-in; Flutter
        registers the auth handler via window.__severinoDomLogin.ready().
        Visual parity with the Flutter login is a requirement, not a
        fallback look: tenant brand, outlined fields, states, a11y. -->
-  <div id="dom-login" aria-busy="false">
+  <div id="boot" role="status" aria-live="polite">
+    <img id="boot-logo" alt="" style="display:none">
+    <h1 id="boot-name">Severino App</h1>
+    <div class="boot-spinner" id="boot-spinner" aria-hidden="true"></div>
+    <div class="boot-status" id="boot-status">Loading…</div>
+    <div class="boot-error" id="boot-error" role="alert"></div>
+    <button type="button" class="boot-retry" id="boot-retry">TRY AGAIN</button>
+  </div>
+  <div id="dom-login" aria-busy="false" hidden>
     <form id="dom-login-form" class="card" method="post" action="#" autocomplete="on" novalidate>
       <h1 id="brand-name">Severino App</h1>
       <div class="sub">Sign in to continue</div>
@@ -85,7 +111,7 @@
       </div>
       <div id="dom-login-error" class="error" role="alert"></div>
       <button type="submit" id="dom-login-submit"><span class="spinner" aria-hidden="true"></span><span id="dom-login-submit-label">SIGN IN</span></button>
-      <div id="dom-login-status" class="status" role="status" aria-live="polite">Loading…</div>
+      <div id="dom-login-status" class="status" role="status" aria-live="polite"></div>
       <button type="button" class="link" id="dom-login-reset">Create account / forgot password</button>
       <button type="button" class="link" id="dom-login-alt">Use alternative form</button>
       <div class="foot">
@@ -104,6 +130,16 @@
           status=document.getElementById('dom-login-status'),
           toggle=document.getElementById('dom-login-toggle'),
           handler=null, resetHandler=null, altHandler=null,
+          boot=document.getElementById('boot'), bootResolved=false,
+          bootTimer=setTimeout(function(){
+            if(bootResolved)return;
+            document.getElementById('boot-spinner').style.display='none';
+            document.getElementById('boot-status').textContent='';
+            var be=document.getElementById('boot-error');
+            be.textContent='Could not load. Check your connection and try again.';
+            be.classList.add('show');
+            document.getElementById('boot-retry').classList.add('show');
+          },15000);
           pending=false, pendingReset=false, pendingAlt=false, busy=false;
       function setBusy(b){busy=b;root.setAttribute('aria-busy',b?'true':'false');
         submit.disabled=b;submitLabel.textContent=b?'SIGNING IN…':'SIGN IN';}
@@ -120,7 +156,7 @@
         try{
           var err=await handler(user.value,pass.value);
           if(err){showError(err);setBusy(false);pass.focus();pass.select();}
-          else{status.textContent='';root.hidden=true;setBusy(false);
+          else{status.textContent='';root.classList.add('fading');setBusy(false);setTimeout(function(){root.hidden=true;root.classList.remove('fading');},260);
             setTimeout(function(){pass.value='';},1000);}
         }catch(e){showError('Could not sign in. Check your connection and try again.');setBusy(false);}
       }
@@ -132,6 +168,10 @@
         toggle.setAttribute('aria-label',show?'Hide password':'Show password');
         toggle.title=show?'Hide password':'Show password';
         pass.focus();});
+      document.getElementById('boot-retry').addEventListener('click',function(){location.reload();});
+      function resolveBoot(){bootResolved=true;clearTimeout(bootTimer);
+        if(!boot.hidden){boot.classList.add('fading');
+          setTimeout(function(){boot.hidden=true;boot.classList.remove('fading');},260);}}
       document.getElementById('dom-login-reset').addEventListener('click',function(){
         if(resetHandler)resetHandler();
         else{pendingReset=true;status.textContent='Loading…';}});
@@ -145,8 +185,8 @@
           if(pendingReset){pendingReset=false;status.textContent='';h();}},
         setAlternativeHandler:function(h){altHandler=h;
           if(pendingAlt){pendingAlt=false;status.textContent='';h();}},
-        show:function(){root.hidden=false;},
-        hide:function(){root.hidden=true;}
+        show:function(){resolveBoot();root.hidden=false;},
+        hide:function(){resolveBoot();root.hidden=true;}
       };
     })();
   </script>

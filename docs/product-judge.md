@@ -43,6 +43,7 @@ Any one fails the verdict regardless of points:
 - export/share/print/message/notification claimed but final artifact/delivery
   not triggered and verified;
 - integration proven only in sandbox while handover implies production;
+- login flash: the login form renders before a persisted session restores, then the app signs in by itself — first paint must be branded boot/loading, login only after signed-out is confirmed, boot timeout with objective error + retry, smooth boot→login/home transitions;
 - meta/explanatory copy in the UI: labels, helpers, banners, or empty states explaining backstage decisions, process rationale, architecture, or why a rule exists instead of naming object/action/state/error/immediate consequence. Rationale belongs in docs/handover/institutional video. Objective copy is scored under UX; pervasive meta text fails the verdict even if journeys work.
 
 ## Evidence: trajectory, not claim
@@ -50,7 +51,7 @@ Any one fails the verdict regardless of points:
 `.severino/judge.json` records verdict, category scores, hard fails, and
 evidence references. Each journey entry names role, viewport, starting state,
 steps, expected result, observed result, timing, and screenshot/video/log path
-or URL. Evidence must be inspectable by someone who was not present. Never
+or URL. Evidence must be inspectable by someone who was not present. Temporal evidence is mandatory for boot/auth: a timestamped screenshot/video sequence for (a) persisted session: boot → home, no login frame; (b) signed out: boot → login; (c) fresh sign-in with autofill filling both fields; (d) slow/offline boot reaching timeout error + retry. A single final-state screenshot proves none of these. Never
 store passwords, tokens, codes, or unnecessary personal data in evidence.
 
 Example shape:

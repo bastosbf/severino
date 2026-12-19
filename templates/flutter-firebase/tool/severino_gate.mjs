@@ -127,6 +127,12 @@ if (/signInWith|createUserWith|AutofillHints\.password/.test(libText)) {
     [/id="dom-login-toggle"/, 'login: DOM show/hide password toggle missing'],
     [/role="alert"/, 'login: DOM login error must be announced (role=alert)'],
     [/aria-busy/, 'login: DOM login busy state missing'],
+    // Boot before login: branded loading while the persisted session
+    // restores; login hidden until signed-out is confirmed (no flash),
+    // boot timeout with retry instead of an endless spinner.
+    [/id="boot"/, 'boot: branded boot/loading overlay missing — first paint must not be the login form'],
+    [/id="dom-login"[^>]*\bhidden\b/, 'boot: DOM login must start hidden, shown only after signed-out is confirmed'],
+    [/id="boot-retry"/, 'boot: boot timeout/retry missing — loading must never be a dead end'],
   ]) if (!re.test(indexHtml)) fail(msg);
 }
 
