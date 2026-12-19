@@ -44,6 +44,7 @@ Any one fails the verdict regardless of points:
   not triggered and verified;
 - integration proven only in sandbox while handover implies production;
 - login flash: the login form renders before a persisted session restores, then the app signs in by itself — first paint must be branded boot/loading, login only after signed-out is confirmed, boot timeout with objective error + retry, smooth boot→login/home transitions;
+- messaging knowledge base (when the app auto-answers from operator content, `docs/modules/messaging-knowledge-base.md`): automated answer without an enabled per-tenant topic source or citation, invented rule/price/deadline, disabled/placeholder/other-tenant content used or leaked, prompt injection changing behavior or triggering an action, PII disclosed/logged, low-confidence or out-of-scope question answered instead of handed off, handoff claimed but not delivered or zero recipients, KB edit without version/audit. Judge probes live: in-scope (cited), out-of-scope (handoff), disabled topic (absent, no leak), placeholder, injection, PII request, edited-topic version trace;
 - meta/explanatory copy in the UI: labels, helpers, banners, or empty states explaining backstage decisions, process rationale, architecture, or why a rule exists instead of naming object/action/state/error/immediate consequence. Rationale belongs in docs/handover/institutional video. Objective copy is scored under UX; pervasive meta text fails the verdict even if journeys work.
 
 ## Evidence: trajectory, not claim

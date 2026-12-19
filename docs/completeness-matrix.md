@@ -57,6 +57,17 @@ For each core entity and actor, decide explicitly:
 - **Operations:** analytics success metric + 3-5 events, alerts, cost walls,
   support/help/settings, brand surfaces, cache/version update, safe shutdown.
 
+## Conditional capability modules
+
+When a capability triggers a module in `docs/modules/`, its required cells
+are mandatory matrix cells, not prompts. Messaging knowledge base
+(`docs/modules/messaging-knowledge-base.md`): per-tenant topics the operator
+can edit/enable/disable, placeholder shells shipped disabled, answers only
+from enabled topics with citation, low-confidence/out-of-scope handoff
+delivered to a human, injection/PII guards, versioning/audit — cells for
+enabled match, no match, disabled topic, placeholder, other tenant,
+injection, and zero-recipient handoff.
+
 Scale depth to risk: a personal list needs fewer cells than staff + PII, but
 never zero. `later` is allowed only with reason, risk, and what trigger would
 promote it. Judge may fail a spec whose obvious category core is deferred as

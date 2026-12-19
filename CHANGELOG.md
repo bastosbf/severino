@@ -7,6 +7,23 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ### Added
 
+- **Conditional capability modules + messaging knowledge base**
+  (2026-12-19, no tag/release): `docs/modules/` holds rule sets loaded only
+  when a capability is present (core keeps one-line pointers; hard fails
+  apply when triggered). First module,
+  `docs/modules/messaging-knowledge-base.md`: per-tenant KB topics the
+  operator edits/enables/disables without a deploy, default placeholder
+  shells shipped disabled with no invented rules, automated answers only
+  from enabled topics with the topic cited (id + version logged),
+  low-confidence/out-of-scope/conflicting questions handed off to a human
+  through a delivered path (zero recipients fails), prompt-injection and
+  PII guards, immutable versioning/audit/rollback/export, required
+  completeness-matrix cells, and Judge probes (in-scope, out-of-scope,
+  disabled topic, placeholder, injection, PII, version trace). Wired into
+  AGENTS.md, completeness matrix, product Judge, and Judge agent.
+
+### Added
+
 - **retro-spec-pr skill** (16 skills total, owner direction, 2026-12-18):
   post-delivery/retroactive learning loop — collect evidence, classify
   escaped defects/friction by cause, ask ambiguities batched with
