@@ -101,6 +101,29 @@ if (!/logEvent|logAppOpen|FirebaseAnalyticsObserver/.test(libText))
 if (!/(Built with Severino|Criado com Severino|SeverinoFooter)/.test(libText))
   fail('footer: Severino attribution not found in lib/');
 
+// --- 4b. Accessible/autofillable login (generic boundary) -------------------
+// Hints alone fail on web: Flutter canvas/semantics credential inputs
+// are created on focus and collapsed unfocused, so Safari/iOS fills one
+// field only, not on first tap. Web sign-in must be a real DOM form in
+// web/index.html (username + current-password, from first paint) bridged
+// to auth; Flutter fields are the sign-up/recovery alternative.
+if (/signInWith|createUserWith|AutofillHints\.password/.test(libText)) {
+  for (const [re, msg] of [
+    [/AutofillGroup/, 'login: AutofillGroup missing — credential fields must be grouped'],
+    [/AutofillHints\.username/, 'login: username-first autofill hint missing'],
+    [/finishAutofillContext\(\s*shouldSave:\s*true\s*\)/, 'login: finishAutofillContext(shouldSave:true) missing after success'],
+    [/ensureSemantics\(\)/, 'login: SemanticsBinding.ensureSemantics() missing — canvas-only fields are unfillable'],
+    [/installDomLoginBridge/, 'login: DOM login bridge missing — web sign-in must use the real DOM form'],
+  ]) if (!re.test(libText)) fail(msg);
+  const indexHtml = existsSync(join(root, 'web/index.html')) ? read(join(root, 'web/index.html')) : '';
+  for (const [re, msg] of [
+    [/id="dom-login-form"/, 'login: web/index.html real DOM login form missing'],
+    [/autocomplete="username"/, 'login: DOM username autocomplete missing'],
+    [/autocomplete="current-password"/, 'login: DOM current-password autocomplete missing'],
+    [/type="submit"/, 'login: DOM login submit button missing'],
+  ]) if (!re.test(indexHtml)) fail(msg);
+}
+
 // --- 5. Rules tests must exist and deny --------------------------------------
 if (existsSync(join(root, 'firestore.rules'))) {
   const rulesTest = join(root, 'test/rules.test.mjs');

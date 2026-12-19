@@ -1,8 +1,11 @@
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'analytics.dart';
+import 'dom_login_bridge.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 /// Email/password sign-in and sign-up. Free on the Spark plan.
 /// (Google sign-in can be added later; phone auth is Blaze-only.)
@@ -19,6 +22,33 @@ class _SignInPageState extends State<SignInPage> {
   bool _isSignUp = false;
   bool _busy = false;
   String? _error;
+  bool _useDomLogin = kIsWeb;
+
+  @override
+  void initState() {
+    super.initState();
+    installDomLoginBridge(onLogin: (identifier, password) async {
+      try {
+        await FirebaseAuth.instance.signInWithEmailAndPassword(
+            email: identifier.trim(), password: password);
+        return null;
+      } on FirebaseAuthException catch (e) {
+        return switch (e.code) {
+          'invalid-email' => 'Enter a valid email address.',
+          'invalid-credential' || 'wrong-password' || 'user-not-found' =>
+            'Email or password is incorrect.',
+          _ => 'Could not sign in. Check your connection and try again.',
+        };
+      }
+    });
+    setDomLoginAlternativeHandler(() {
+      if (mounted) setState(() => _useDomLogin = false);
+      hideDomLogin();
+    });
+    if (_useDomLogin) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => showDomLogin());
+    }
+  }
 
   @override
   void dispose() {
@@ -45,6 +75,7 @@ class _SignInPageState extends State<SignInPage> {
           password: _password.text,
         );
       }
+      TextInput.finishAutofillContext(shouldSave: true);
     } on FirebaseAuthException catch (e) {
       setState(() => _error = switch (e.code) {
             'invalid-email' => 'Enter a valid email address.',
@@ -88,6 +119,19 @@ class _SignInPageState extends State<SignInPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (_useDomLogin) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Severino App')),
+        body: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const Text('Use the sign-in form to continue.'),
+          const SizedBox(height: 16),
+          FilledButton(onPressed: showDomLogin, child: const Text('Show sign-in form')),
+          TextButton(
+              onPressed: () { setState(() => _useDomLogin = false); hideDomLogin(); },
+              child: const Text('Create account / forgot password')),
+        ])),
+      );
+    }
     return Scaffold(
       appBar: AppBar(title: const Text('Severino App')),
       body: Center(
@@ -95,24 +139,31 @@ class _SignInPageState extends State<SignInPage> {
           constraints: const BoxConstraints(maxWidth: 400),
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: Column(
+            child: AutofillGroup(
+              onDisposeAction: AutofillContextAction.cancel,
+              child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 TextField(
                   controller: _email,
                   keyboardType: TextInputType.emailAddress,
-                  autofillHints: const [AutofillHints.email],
+                  autofillHints: const [AutofillHints.username],
+                  autocorrect: false,
+                  enableSuggestions: false,
                   textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(labelText: 'Email'),
+                  decoration: const InputDecoration(labelText: 'Email', hintText: 'Email'),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: _password,
                   obscureText: true,
-                  autofillHints: const [AutofillHints.password],
+                  keyboardType: TextInputType.visiblePassword,
+                  autofillHints: [_isSignUp ? AutofillHints.newPassword : AutofillHints.password],
+                  autocorrect: false,
+                  enableSuggestions: false,
                   textInputAction: TextInputAction.done,
-                  decoration: const InputDecoration(labelText: 'Password'),
+                  decoration: const InputDecoration(labelText: 'Password', hintText: 'Password'),
                   onSubmitted: (_) => _busy ? null : _submit(),
                 ),
                 if (_error != null) ...[
@@ -134,6 +185,7 @@ class _SignInPageState extends State<SignInPage> {
                   child: Text(_isSignUp ? 'I already have an account' : 'Create an account'),
                 ),
               ],
+              ),
             ),
           ),
         ),
