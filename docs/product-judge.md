@@ -42,7 +42,8 @@ Any one fails the verdict regardless of points:
 - signed-in smoke missing/failed, or evidence is only CI/HTTP/bundle/REST;
 - export/share/print/message/notification claimed but final artifact/delivery
   not triggered and verified;
-- integration proven only in sandbox while handover implies production.
+- integration proven only in sandbox while handover implies production;
+- meta/explanatory copy in the UI: labels, helpers, banners, or empty states explaining backstage decisions, process rationale, architecture, or why a rule exists instead of naming object/action/state/error/immediate consequence. Rationale belongs in docs/handover/institutional video. Objective copy is scored under UX; pervasive meta text fails the verdict even if journeys work.
 
 ## Evidence: trajectory, not claim
 
