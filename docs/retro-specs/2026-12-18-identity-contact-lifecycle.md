@@ -19,11 +19,14 @@ regression until someone signed out.
 
 - Principle (domain nouns removed): optional at creation never means
   immutable for life; identity used by the auth provider is decoupled from
-  editable contact identifiers; a system account is not a person; any auth
+  editable contact identifiers; every collected identifier (e.g. phone
+  required + email optional) is an alternative unique login to the same
+  account/password, username autofill accepts all of them; a system account is not a person; any auth
   change is proven by a fresh sign-in, never by a persisted session.
 - Capability trigger: all apps with accounts (near-universal).
 - Illustrative example: an admin creates a person with only a phone number;
-  adding an email later must be a normal edit, with uniqueness enforced.
+  adding an email later must be a normal edit, with uniqueness enforced,
+  and then email+password and phone+password both sign in.
 - Scores: recurrence high | error cost high (lockout, lost recovery) |
   transferability high | executability high (matrix cells + smoke variant) |
   context+burden cost low
@@ -54,6 +57,7 @@ regression until someone signed out.
 
 - `docs/completeness-matrix.md`: mandatory identity/contact lifecycle
   cells — add/change/remove each optional identifier with uniqueness,
+  each identifier proven as a working login (same password),
   system-vs-person account distinction, recovery channel changes.
 - `agents/tester.md` + smoke gate: after any auth/identity change, smoke
   must include sign-out + fresh sign-in for admin and one person role.

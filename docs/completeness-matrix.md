@@ -45,7 +45,7 @@ For each core entity and actor, decide explicitly:
   stale/expired data, provider unavailable, index/config still building.
 - **Accounts:** visitor/member/staff/admin/system-admin distinction; multiple
   people per role and multiple roles per person; who creates/approves/removes
-  whom; profile data; contact identity; passwordless/first access and
+  whom; profile data; contact identity — every collected identifier (phone/email) is unique in scope, normalized, editable, and works as login with the same password, optional-at-signup included; passwordless/first access and
   recovery; revocation; last-admin/owner transfer; shared-device/shared-contact
   cases when plausible.
 - **Data movement:** import, export, share, print/PDF, backup, restore,

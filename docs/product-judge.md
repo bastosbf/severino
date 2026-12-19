@@ -35,6 +35,9 @@ Any one fails the verdict regardless of points:
 - empty/error/loading state broken, misleading, or a dead end;
 - initial admin, account recovery, or role revocation absent/unverified when
   the product has accounts/staff;
+- a collected login identifier (phone/email) that is not unique, not editable,
+  or does not actually sign in, or an optional identifier treated as
+  second-class/immutable;
 - analytics instrumented but not collecting, or owner not shown where to see it;
 - signed-in smoke missing/failed, or evidence is only CI/HTTP/bundle/REST;
 - export/share/print/message/notification claimed but final artifact/delivery
