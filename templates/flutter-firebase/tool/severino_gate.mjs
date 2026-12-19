@@ -121,6 +121,12 @@ if (/signInWith|createUserWith|AutofillHints\.password/.test(libText)) {
     [/autocomplete="username"/, 'login: DOM username autocomplete missing'],
     [/autocomplete="current-password"/, 'login: DOM current-password autocomplete missing'],
     [/type="submit"/, 'login: DOM login submit button missing'],
+    // Visual parity is part of the boundary: a bare unstyled DOM form
+    // that looks like a fallback fails UX even if autofill works.
+    [/name="viewport"/, 'login: viewport meta missing — DOM login renders zoomed-out on mobile'],
+    [/id="dom-login-toggle"/, 'login: DOM show/hide password toggle missing'],
+    [/role="alert"/, 'login: DOM login error must be announced (role=alert)'],
+    [/aria-busy/, 'login: DOM login busy state missing'],
   ]) if (!re.test(indexHtml)) fail(msg);
 }
 

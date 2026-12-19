@@ -2,57 +2,149 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Severino template app — Flutter + Firebase, free tier.">
   <title>Severino App</title>
-  <style>
-    #dom-login{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:24px;box-sizing:border-box;overflow:auto}
-    #dom-login[hidden]{display:none}
-    #dom-login .card{width:100%;max-width:420px;text-align:center}
-    #dom-login label{display:block;text-align:left;font-size:14px;margin:14px 0 6px}
-    #dom-login input{width:100%;box-sizing:border-box;font-size:17px;padding:15px 14px;border:1px solid #888;border-radius:6px}
-    #dom-login button[type=submit]{width:100%;height:56px;margin-top:22px;border:0;border-radius:12px;background:#3f51b5;color:#fff;font-size:17px;font-weight:700;cursor:pointer}
-    #dom-login .link{display:block;margin:12px auto 0;background:none;border:0;color:#3f51b5;cursor:pointer}
-    #dom-login .error{color:#b3261e;margin-top:14px;min-height:20px}
-  </style>
 </head>
 <body>
-  <!-- Real DOM login form from first paint: the primary web sign-in.
-       Flutter registers auth via window.__severinoDomLogin.ready().
-       Sign-up/recovery stay in the Flutter alternative form. -->
-  <div id="dom-login">
-    <form id="dom-login-form" class="card" method="post" action="#" autocomplete="on">
-      <h1>Severino App</h1>
-      <label for="username">Email</label>
-      <input id="username" name="username" type="text" autocomplete="username"
-             placeholder="Email" autocapitalize="none" autocorrect="off" spellcheck="false" required>
-      <label for="password">Password</label>
-      <input id="password" name="password" type="password" autocomplete="current-password"
-             placeholder="Password" required>
+  <style>
+    :root{color-scheme:light;--primary:#3f51b5;--primary-dark:#303f9f;--ink:#1a1c2e;--muted:#5b5f72;--line:#9aa0b5;--error:#b3261e;--error-bg:#fdecea;--card:#fff}
+    *{box-sizing:border-box}
+    body{margin:0}
+    #dom-login{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;overflow:auto;padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));background:linear-gradient(160deg,#e8eaf6 0%,#f7f7fc 55%,#fff 100%);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+    #dom-login[hidden]{display:none}
+    #dom-login .card{width:100%;max-width:420px;background:var(--card);border-radius:24px;padding:36px 32px 28px;box-shadow:0 12px 40px rgba(26,28,46,.14),0 2px 8px rgba(26,28,46,.08);text-align:center}
+    #dom-login img{max-height:104px;max-width:220px;object-fit:contain;margin:0 auto 10px}
+    #dom-login h1{font-size:30px;line-height:1.15;color:var(--primary);margin:0 0 6px;font-weight:700;letter-spacing:-.02em}
+    #dom-login .sub{color:var(--muted);font-size:15px;margin-bottom:30px}
+    #dom-login .field{text-align:left;margin-top:18px}
+    #dom-login label{display:block;font-size:14px;font-weight:600;color:var(--ink);margin:0 0 7px 2px}
+    #dom-login .control{position:relative}
+    #dom-login .control svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:21px;height:21px;color:#6b7090;pointer-events:none}
+    #dom-login input{width:100%;font-size:17px;padding:15px 46px 15px 45px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);-webkit-appearance:none;appearance:none}
+    #dom-login input::placeholder{color:#8a8fa8}
+    #dom-login input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(63,81,181,.22)}
+    #dom-login input[aria-invalid="true"]{border-color:var(--error)}
+    #dom-login .helper{font-size:13px;line-height:1.45;color:var(--muted);margin:7px 2px 0}
+    #dom-login .toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;border-radius:50%;background:none;color:#6b7090;cursor:pointer;display:flex;align-items:center;justify-content:center}
+    #dom-login .toggle:hover,#dom-login .toggle:focus-visible{background:#eef0fa;color:var(--primary);outline:none}
+    #dom-login .toggle svg{position:static;transform:none;width:22px;height:22px}
+    #dom-login .error{display:none;text-align:left;background:var(--error-bg);color:var(--error);border-radius:12px;padding:12px 14px;margin-top:18px;font-size:14px;line-height:1.45}
+    #dom-login .error.show{display:block}
+    #dom-login button[type=submit]{width:100%;height:58px;margin-top:24px;border:0;border-radius:15px;background:var(--primary);color:#fff;font-size:17px;font-weight:700;letter-spacing:.06em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:background .15s}
+    #dom-login button[type=submit]:hover:not(:disabled){background:var(--primary-dark)}
+    #dom-login button[type=submit]:focus-visible{outline:3px solid rgba(63,81,181,.4);outline-offset:2px}
+    #dom-login button[type=submit]:disabled{opacity:.65;cursor:wait}
+    #dom-login .spinner{display:none;width:20px;height:20px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:dom-spin .8s linear infinite}
+    #dom-login[aria-busy="true"] .spinner{display:block}
+    @keyframes dom-spin{to{transform:rotate(360deg)}}
+    @media (prefers-reduced-motion:reduce){#dom-login .spinner{animation-duration:2s}}
+    #dom-login .status{color:var(--muted);margin-top:12px;font-size:14px;min-height:18px}
+    #dom-login .link{display:block;margin:8px auto 0;padding:8px;background:none;border:0;color:var(--primary);font-size:15px;font-weight:600;cursor:pointer;border-radius:8px}
+    #dom-login .link:hover,#dom-login .link:focus-visible{text-decoration:underline;outline:none}
+    #dom-login .foot{margin-top:20px;padding-top:18px;border-top:1px solid #e4e6f0;color:var(--muted);font-size:13.5px;line-height:1.6}
+    #dom-login .foot a{color:var(--primary);text-decoration:none}
+    #dom-login .foot a:hover{text-decoration:underline}
+    @media (max-width:480px){#dom-login{align-items:flex-start;padding-left:14px;padding-right:14px}#dom-login .card{padding:30px 22px 24px;border-radius:20px;margin-top:4vh}}
+    @media (prefers-color-scheme:dark){:root{color-scheme:dark;--ink:#e8eaf6;--muted:#a6aac2;--line:#565c7d;--card:#1c1e30;--error:#f2b8b5;--error-bg:#3a2326}#dom-login{background:linear-gradient(160deg,#14162a,#1a1c2e 60%,#101222)}#dom-login input{background:#23263f}#dom-login .foot{border-top-color:#33365a}}
+  </style>
+  <!-- Real DOM login form, present from first paint. Flutter Web canvas/
+       semantics credential inputs are created on focus and collapsed when
+       unfocused, so Safari/iOS password managers fill only one field and
+       not on first tap. This form is the primary web sign-in; Flutter
+       registers the auth handler via window.__severinoDomLogin.ready().
+       Visual parity with the Flutter login is a requirement, not a
+       fallback look: tenant brand, outlined fields, states, a11y. -->
+  <div id="dom-login" aria-busy="false">
+    <form id="dom-login-form" class="card" method="post" action="#" autocomplete="on" novalidate>
+      <h1 id="brand-name">Severino App</h1>
+      <div class="sub">Sign in to continue</div>
+      <div class="field">
+        <label for="username">Email</label>
+        <div class="control">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg>
+          <input id="username" name="username" type="text" autocomplete="username"
+                 placeholder="Email com DDD" autocapitalize="none"
+                 autocorrect="off" spellcheck="false" enterkeyhint="next"
+                 aria-describedby="username-helper dom-login-error" required>
+        </div>
+        <div class="helper" id="username-helper">Use the email you signed up with.</div>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="control">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          <input id="password" name="password" type="password" autocomplete="current-password"
+                 placeholder="Your password" enterkeyhint="go"
+                 aria-describedby="dom-login-error" required>
+          <button type="button" class="toggle" id="dom-login-toggle"
+                  aria-label="Show password" aria-pressed="false" title="Show password">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
       <div id="dom-login-error" class="error" role="alert"></div>
-      <button type="submit" id="dom-login-submit">Sign in</button>
-      <button type="button" class="link" id="dom-login-alt">Create account / forgot password</button>
+      <button type="submit" id="dom-login-submit"><span class="spinner" aria-hidden="true"></span><span id="dom-login-submit-label">SIGN IN</span></button>
+      <div id="dom-login-status" class="status" role="status" aria-live="polite">Loading…</div>
+      <button type="button" class="link" id="dom-login-reset">Create account / forgot password</button>
+      <button type="button" class="link" id="dom-login-alt">Use alternative form</button>
+      <div class="foot">
+        <a href="https://github.com/bastosbf/severino" target="_blank" rel="noopener">Built with Severino</a></div>
     </form>
   </div>
   <script>
     (function(){
-      var root=document.getElementById('dom-login'),form=document.getElementById('dom-login-form'),
-        user=document.getElementById('username'),pass=document.getElementById('password'),
-        submit=document.getElementById('dom-login-submit'),error=document.getElementById('dom-login-error'),
-        handler=null,altHandler=null,pending=false;
+      var root=document.getElementById('dom-login'),
+          form=document.getElementById('dom-login-form'),
+          user=document.getElementById('username'),
+          pass=document.getElementById('password'),
+          submit=document.getElementById('dom-login-submit'),
+          submitLabel=document.getElementById('dom-login-submit-label'),
+          error=document.getElementById('dom-login-error'),
+          status=document.getElementById('dom-login-status'),
+          toggle=document.getElementById('dom-login-toggle'),
+          handler=null, resetHandler=null, altHandler=null,
+          pending=false, pendingReset=false, pendingAlt=false, busy=false;
+      function setBusy(b){busy=b;root.setAttribute('aria-busy',b?'true':'false');
+        submit.disabled=b;submitLabel.textContent=b?'SIGNING IN…':'SIGN IN';}
+      function showError(msg){error.textContent=msg||'';
+        error.classList.toggle('show',!!msg);
+        user.setAttribute('aria-invalid',msg?'true':'false');
+        pass.setAttribute('aria-invalid',msg?'true':'false');}
       async function doSubmit(){
-        if(!handler){pending=true;return;}
-        pending=false;error.textContent='';submit.disabled=true;
-        try{var err=await handler(user.value,pass.value);
-          if(err){error.textContent=err;submit.disabled=false;}
-          else{root.hidden=true;submit.disabled=false;setTimeout(function(){pass.value='';},1000);}
-        }catch(e){error.textContent='Could not sign in. Try again.';submit.disabled=false;}
+        if(busy)return;
+        if(!user.value.trim()){showError('Enter your email.');user.focus();return;}
+        if(!pass.value){showError('Enter your password.');pass.focus();return;}
+        if(!handler){pending=true;status.textContent='Loading…';submit.disabled=true;submitLabel.textContent='SIGNING IN…';return;}
+        pending=false;showError('');status.textContent='';setBusy(true);
+        try{
+          var err=await handler(user.value,pass.value);
+          if(err){showError(err);setBusy(false);pass.focus();pass.select();}
+          else{status.textContent='';root.hidden=true;setBusy(false);
+            setTimeout(function(){pass.value='';},1000);}
+        }catch(e){showError('Could not sign in. Check your connection and try again.');setBusy(false);}
       }
       form.addEventListener('submit',function(e){e.preventDefault();doSubmit();});
-      document.getElementById('dom-login-alt').addEventListener('click',function(){if(altHandler)altHandler();});
+      toggle.addEventListener('click',function(){
+        var show=pass.type==='password';
+        pass.type=show?'text':'password';
+        toggle.setAttribute('aria-pressed',show?'true':'false');
+        toggle.setAttribute('aria-label',show?'Hide password':'Show password');
+        toggle.title=show?'Hide password':'Show password';
+        pass.focus();});
+      document.getElementById('dom-login-reset').addEventListener('click',function(){
+        if(resetHandler)resetHandler();
+        else{pendingReset=true;status.textContent='Loading…';}});
+      document.getElementById('dom-login-alt').addEventListener('click',function(){
+        if(altHandler)altHandler();
+        else{pendingAlt=true;status.textContent='Loading…';}});
       window.__severinoDomLogin={
-        ready:function(h){handler=h;if(pending)doSubmit();},
-        setAlternativeHandler:function(h){altHandler=h;},
+        ready:function(h){handler=h;status.textContent='';
+          if(pending){submit.disabled=false;doSubmit();}},
+        setResetHandler:function(h){resetHandler=h;
+          if(pendingReset){pendingReset=false;status.textContent='';h();}},
+        setAlternativeHandler:function(h){altHandler=h;
+          if(pendingAlt){pendingAlt=false;status.textContent='';h();}},
         show:function(){root.hidden=false;},
         hide:function(){root.hidden=true;}
       };
