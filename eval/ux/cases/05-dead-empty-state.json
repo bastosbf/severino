@@ -1,0 +1,50 @@
+{
+  "id": "05-dead-empty-state",
+  "expect": {
+    "verdict": "fail",
+    "hardFailsIncludes": [
+      "dead_empty_state"
+    ]
+  },
+  "screen": {
+    "screen": "home",
+    "role": "operator",
+    "viewport": "390x844",
+    "state": "empty",
+    "screenshot": "evidence/home-mobile.png",
+    "firstViewport": {
+      "chromePct": 22,
+      "noticePct": 0,
+      "primaryContentPct": 68,
+      "primaryActionVisible": true
+    },
+    "feedback": {
+      "maxStackedNotices": 0,
+      "transientAsBanner": false,
+      "dismissible": true
+    },
+    "primaryAction": {
+      "label": "Authorize",
+      "present": true,
+      "placement": "first-viewport",
+      "visibleInFirstViewport": true,
+      "worksForRole": true,
+      "thumbReachable": true
+    },
+    "temporal": {
+      "loginFlash": false,
+      "bootTimeoutRetry": true
+    },
+    "copy": {
+      "metaCopyPervasive": false
+    },
+    "emptyState": {
+      "hasPrimaryAction": false
+    },
+    "mobile": {
+      "horizontalScroll": false,
+      "hoverOnlyActions": false,
+      "minTargetDp": 48
+    }
+  }
+}

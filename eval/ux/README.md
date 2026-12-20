@@ -1,0 +1,27 @@
+# UX Judge Eval (seeded)
+
+Regression suite for the Judge's UX hard fails (`docs/ux-system.md`,
+`docs/product-judge.md`). Each case in `cases/` is a measured screen — the
+same signals the visual-evidence manifest carries — with the verdict the
+Judge must reach:
+
+| Case | Must fail with |
+|---|---|
+| `01-notice-wall` | `first_viewport_budget`, `feedback_system` |
+| `02-login-flash` | `login_flash` |
+| `03-meta-copy` | `meta_copy` |
+| `04-giant-card` | `first_viewport_budget`, `primary_action_missing` |
+| `05-dead-empty-state` | `dead_empty_state` |
+| `06-visible-but-refused` | `visible_action_refused` |
+| `07-primary-action-missing-in-menu` | `primary_action_missing` |
+| `08-desktop-first` | `desktop_first`, `first_viewport_budget` |
+| `09-ai-decorative-no-fallback` | `ai_decorative` |
+| `10-good-mobile-ai-first` | — (must pass) |
+
+Run: `node eval/ux/run_ux_eval.mjs` (exit 1 on any mismatch).
+
+This is the deterministic floor of the Judge's UX rules, not a replacement
+for the independent Judge walking the live app with screenshots. Its job:
+prove the rules catch the seeded failure shapes. Every owner-found UX escape
+adds a case here in the same change that fixes it — an escaped defect is a
+process FAIL, and once seeded it can never silently pass again.

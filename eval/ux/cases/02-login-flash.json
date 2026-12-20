@@ -1,0 +1,50 @@
+{
+  "id": "02-login-flash",
+  "expect": {
+    "verdict": "fail",
+    "hardFailsIncludes": [
+      "login_flash"
+    ]
+  },
+  "screen": {
+    "screen": "home",
+    "role": "operator",
+    "viewport": "390x844",
+    "state": "populated",
+    "screenshot": "evidence/home-mobile.png",
+    "firstViewport": {
+      "chromePct": 22,
+      "noticePct": 0,
+      "primaryContentPct": 68,
+      "primaryActionVisible": true
+    },
+    "feedback": {
+      "maxStackedNotices": 0,
+      "transientAsBanner": false,
+      "dismissible": true
+    },
+    "primaryAction": {
+      "label": "Authorize",
+      "present": true,
+      "placement": "first-viewport",
+      "visibleInFirstViewport": true,
+      "worksForRole": true,
+      "thumbReachable": true
+    },
+    "temporal": {
+      "loginFlash": true,
+      "bootTimeoutRetry": true
+    },
+    "copy": {
+      "metaCopyPervasive": false
+    },
+    "emptyState": {
+      "hasPrimaryAction": true
+    },
+    "mobile": {
+      "horizontalScroll": false,
+      "hoverOnlyActions": false,
+      "minTargetDp": 48
+    }
+  }
+}

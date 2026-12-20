@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import 'analytics.dart';
 import 'dom_login_bridge.dart';
+import 'shell/app_feedback.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 
 /// Email/password sign-in and sign-up. Free on the Spark plan.
@@ -101,16 +102,13 @@ class _SignInPageState extends State<SignInPage> {
       await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
       await AppAnalytics.current.passwordRecoveryRequested();
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Password recovery email sent.')),
-        );
+        showAppFeedback(context, 'Password recovery email sent.');
       }
     } on FirebaseAuthException {
       // Generic on purpose: do not reveal whether the account exists.
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('If that email has an account, recovery instructions are on the way.')),
-        );
+        showAppFeedback(context,
+            'If that email has an account, recovery instructions are on the way.');
       }
     } finally {
       if (mounted) setState(() => _busy = false);

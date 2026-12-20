@@ -1,0 +1,61 @@
+{
+  "id": "09-ai-decorative-no-fallback",
+  "expect": {
+    "verdict": "fail",
+    "hardFailsIncludes": [
+      "ai_decorative"
+    ]
+  },
+  "screen": {
+    "screen": "home",
+    "role": "operator",
+    "viewport": "390x844",
+    "state": "populated",
+    "screenshot": "evidence/home-mobile.png",
+    "firstViewport": {
+      "chromePct": 22,
+      "noticePct": 0,
+      "primaryContentPct": 68,
+      "primaryActionVisible": true
+    },
+    "feedback": {
+      "maxStackedNotices": 0,
+      "transientAsBanner": false,
+      "dismissible": true
+    },
+    "primaryAction": {
+      "label": "Authorize",
+      "present": true,
+      "placement": "first-viewport",
+      "visibleInFirstViewport": true,
+      "worksForRole": true,
+      "thumbReachable": true
+    },
+    "temporal": {
+      "loginFlash": false,
+      "bootTimeoutRetry": true
+    },
+    "copy": {
+      "metaCopyPervasive": false
+    },
+    "emptyState": {
+      "hasPrimaryAction": true
+    },
+    "mobile": {
+      "horizontalScroll": false,
+      "hoverOnlyActions": false,
+      "minTargetDp": 48
+    },
+    "aiFirst": true,
+    "aiUx": {
+      "contextualIntent": false,
+      "dismissibleSuggestions": false,
+      "confirmationBeforeConsequential": false,
+      "undo": false,
+      "confidenceShown": false,
+      "manualFallback": false,
+      "humanHandoffDelivered": false,
+      "channelParity": false
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "id": "10-good-mobile-ai-first",
+  "expect": {
+    "verdict": "pass",
+    "hardFailsIncludes": []
+  },
+  "screen": {
+    "screen": "home",
+    "role": "operator",
+    "viewport": "390x844",
+    "state": "populated",
+    "screenshot": "evidence/home-mobile.png",
+    "firstViewport": {
+      "chromePct": 22,
+      "noticePct": 0,
+      "primaryContentPct": 68,
+      "primaryActionVisible": true
+    },
+    "feedback": {
+      "maxStackedNotices": 0,
+      "transientAsBanner": false,
+      "dismissible": true
+    },
+    "primaryAction": {
+      "label": "Authorize",
+      "present": true,
+      "placement": "first-viewport",
+      "visibleInFirstViewport": true,
+      "worksForRole": true,
+      "thumbReachable": true
+    },
+    "temporal": {
+      "loginFlash": false,
+      "bootTimeoutRetry": true
+    },
+    "copy": {
+      "metaCopyPervasive": false
+    },
+    "emptyState": {
+      "hasPrimaryAction": true
+    },
+    "mobile": {
+      "horizontalScroll": false,
+      "hoverOnlyActions": false,
+      "minTargetDp": 48
+    },
+    "aiFirst": true,
+    "aiUx": {
+      "contextualIntent": true,
+      "dismissibleSuggestions": true,
+      "confirmationBeforeConsequential": true,
+      "undo": true,
+      "confidenceShown": true,
+      "manualFallback": true,
+      "humanHandoffDelivered": true,
+      "channelParity": true
+    }
+  }
+}

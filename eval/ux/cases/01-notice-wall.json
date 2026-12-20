@@ -1,0 +1,51 @@
+{
+  "id": "01-notice-wall",
+  "expect": {
+    "verdict": "fail",
+    "hardFailsIncludes": [
+      "first_viewport_budget",
+      "feedback_system"
+    ]
+  },
+  "screen": {
+    "screen": "home",
+    "role": "operator",
+    "viewport": "390x844",
+    "state": "populated",
+    "screenshot": "evidence/home-mobile.png",
+    "firstViewport": {
+      "chromePct": 58,
+      "noticePct": 34,
+      "primaryContentPct": 30,
+      "primaryActionVisible": false
+    },
+    "feedback": {
+      "maxStackedNotices": 4,
+      "transientAsBanner": true,
+      "dismissible": false
+    },
+    "primaryAction": {
+      "label": "Authorize",
+      "present": true,
+      "placement": "first-viewport",
+      "visibleInFirstViewport": true,
+      "worksForRole": true,
+      "thumbReachable": true
+    },
+    "temporal": {
+      "loginFlash": false,
+      "bootTimeoutRetry": true
+    },
+    "copy": {
+      "metaCopyPervasive": false
+    },
+    "emptyState": {
+      "hasPrimaryAction": true
+    },
+    "mobile": {
+      "horizontalScroll": false,
+      "hoverOnlyActions": false,
+      "minTargetDp": 48
+    }
+  }
+}

@@ -1,9 +1,51 @@
 {
   "adminDelivered": false,
   "analyticsCollecting": false,
-  "smoke": {"commit": "", "homeInteractiveMs": null, "result": "unverified",
-    "role": "admin", "timestamp": "", "url": ""},
-  "judge": {"verdict": "unverified", "total": null,
-    "scores": {"completeness": null, "ux": null, "securityData": null},
-    "hardFails": [], "journeys": [], "escapedDefects": []}
+  "smoke": {
+    "commit": "",
+    "homeInteractiveMs": null,
+    "result": "unverified",
+    "role": "admin",
+    "timestamp": "",
+    "url": ""
+  },
+  "judge": {
+    "verdict": "unverified",
+    "total": null,
+    "scores": {
+      "completeness": null,
+      "ux": null,
+      "securityData": null
+    },
+    "hardFails": [],
+    "journeys": [],
+    "visualEvidence": [
+      {
+        "screen": "home",
+        "role": "admin",
+        "viewport": "390x844",
+        "state": "populated",
+        "screenshot": "evidence/judge/home-mobile.png",
+        "firstViewport": {
+          "chromePct": 22,
+          "noticePct": 0,
+          "primaryContentPct": 68,
+          "primaryActionVisible": true
+        },
+        "feedback": {
+          "maxStackedNotices": 0,
+          "transientAsBanner": false
+        },
+        "primaryAction": {
+          "label": "New item",
+          "present": true,
+          "visibleInFirstViewport": true,
+          "worksForRole": true,
+          "thumbReachable": true
+        }
+      }
+    ],
+    "aiFirst": false,
+    "escapedDefects": []
+  }
 }

@@ -101,6 +101,19 @@ if (!/logEvent|logAppOpen|FirebaseAnalyticsObserver/.test(libText))
 if (!/(Built with Severino|Criado com Severino|SeverinoFooter)/.test(libText))
   fail('footer: Severino attribution not found in lib/');
 
+// --- 4a. Feedback system (docs/ux-system.md) ------------------------------
+// One component per job. Direct SnackBar construction outside the shell
+// feedback entry point, and MaterialBanner anywhere in lib/, are how
+// transient events become persistent stacked notice walls. Fail closed.
+for (const p of textFiles.filter((f) => rel(f).startsWith('lib/'))) {
+  const r = rel(p);
+  const text = read(p);
+  if (/\bMaterialBanner\b/.test(text))
+    fail(`feedback: MaterialBanner in ${r} — use AppNoticeBar (capped, max 1, dismissible) or showAppFeedback`);
+  if (r !== 'lib/shell/app_feedback.dart' && /\bSnackBar\s*\(/.test(text))
+    fail(`feedback: direct SnackBar( in ${r} — use showAppFeedback from lib/shell/app_feedback.dart (replaces, never stacks)`);
+}
+
 // --- 4b. Accessible/autofillable login (generic boundary) -------------------
 // Hints alone fail on web: Flutter canvas/semantics credential inputs
 // are created on focus and collapsed unfocused, so Safari/iOS fills one
@@ -223,6 +236,66 @@ if (wantEvidence || (evidenceIfPresent && existsSync(evidencePath))) {
         fail('evidence: judge.journeys need role, viewport, and evidence references');
       if (!Array.isArray(judge.escapedDefects))
         fail('evidence: judge.escapedDefects must be an array (empty is valid)');
+      (judge.escapedDefects ?? []).forEach((d, i) => {
+        if (!d?.severity || !d?.journey || !d?.causeClass)
+          fail(`evidence: judge.escapedDefects[${i}] needs severity, journey, causeClass — escapes are a process FAIL, logged not anecdotal`);
+      });
+      // Visual evidence (docs/ux-system.md): no screenshots + measured
+      // first-viewport budgets, no pass. Budgets: mobile notices <=12%,
+      // chrome <=35%, content >=50%; desktop notices <=8%, chrome <=25%,
+      // content >=60%; max 1 stacked persistent notice; primary action
+      // present, visible in first viewport, working for the role.
+      const ve = judge.visualEvidence;
+      if (!Array.isArray(ve) || !ve.length) {
+        fail('evidence: judge.visualEvidence missing/empty — core screens need mobile+desktop screenshots with measured first-viewport budgets (visual_evidence_missing)');
+      } else {
+        const viewports = new Set(ve.map((v) => String(v?.viewport ?? '')));
+        const hasMobile = [...viewports].some((v) => parseInt(v) > 0 && parseInt(v) <= 480);
+        const hasDesktop = [...viewports].some((v) => parseInt(v) >= 1024);
+        if (!hasMobile) fail('evidence: visualEvidence has no mobile (~390px) capture');
+        if (!hasDesktop) fail('evidence: visualEvidence has no desktop capture');
+        const states = new Set(ve.map((v) => v?.state));
+        for (const st of ['empty', 'loading', 'error'])
+          if (!states.has(st)) fail(`evidence: visualEvidence missing '${st}' state capture`);
+        ve.forEach((v, i) => {
+          const at = `evidence: visualEvidence[${i}] (${v?.screen ?? '?'} ${v?.viewport ?? '?'})`;
+          if (!v?.screen || !v?.role || !v?.viewport || !v?.state || !v?.screenshot)
+            fail(`${at}: needs screen, role, viewport, state, screenshot`);
+          const fv = v?.firstViewport ?? {};
+          const mobile = parseInt(v?.viewport) <= 480;
+          const cap = mobile
+            ? { notice: 12, chrome: 35, content: 50 }
+            : { notice: 8, chrome: 25, content: 60 };
+          if (typeof fv.noticePct !== 'number' || fv.noticePct > cap.notice)
+            fail(`${at}: noticePct ${fv.noticePct} over ${cap.notice}% budget — notice wall (first_viewport_budget)`);
+          if (typeof fv.chromePct !== 'number' || fv.chromePct > cap.chrome)
+            fail(`${at}: chromePct ${fv.chromePct} over ${cap.chrome}% budget — chrome dominates first viewport (first_viewport_budget)`);
+          if (typeof fv.primaryContentPct !== 'number' || fv.primaryContentPct < cap.content)
+            fail(`${at}: primaryContentPct ${fv.primaryContentPct} under ${cap.content}% floor (first_viewport_budget)`);
+          if (fv.primaryActionVisible !== true)
+            fail(`${at}: primary action not visible in first viewport (primary_action_missing)`);
+          const fb = v?.feedback ?? {};
+          if (typeof fb.maxStackedNotices !== 'number' || fb.maxStackedNotices > 1)
+            fail(`${at}: maxStackedNotices ${fb.maxStackedNotices} — at most 1 persistent notice (feedback_system)`);
+          if (fb.transientAsBanner === true)
+            fail(`${at}: transient event rendered as persistent banner (feedback_system)`);
+          const pa = v?.primaryAction ?? {};
+          if (pa.present !== true || pa.visibleInFirstViewport !== true)
+            fail(`${at}: primaryAction missing/hidden (primary_action_missing)`);
+          if (pa.worksForRole !== true)
+            fail(`${at}: primaryAction visible but refused for role (visible_action_refused)`);
+          if (mobile && pa.thumbReachable !== true)
+            fail(`${at}: primaryAction not in thumb reach on mobile (desktop_first)`);
+        });
+      }
+      if (judge.aiFirst === true) {
+        const ai = judge.aiUx ?? {};
+        for (const field of ['contextualIntent', 'dismissibleSuggestions',
+          'confirmationBeforeConsequential', 'undo', 'confidenceShown',
+          'manualFallback', 'humanHandoffDelivered', 'channelParity'])
+          if (ai[field] !== true)
+            fail(`evidence: judge.aiUx.${field} !== true — AI-first product with decorative AI / no fallback (ai_decorative)`);
+      }
     }
   }
 }

@@ -5,6 +5,34 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ## [Unreleased]
 
+### Changed
+
+- **UX Designer and Judge UX rewritten from scratch; measured UX boundary**
+  (2026-12-20, no tag/release): root cause of a shipped notice wall
+  documented generically in `docs/ux-system.md` (prose review, no feedback
+  system, screenshots as decoration, taste scoring, no aggregate budget).
+  New hard budgets: mobile-first first viewport (notices <=12% combined,
+  chrome <=35%, content >=50%, max 1 stacked persistent notice, primary
+  action visible in thumb reach; desktop 8/25/60), feedback system
+  (snackbar vs slim notice bar vs inline vs dialog, ceilings, dismissal,
+  queue), action completeness control-by-control in the real UI
+  (`primary_action_missing`, `visible_action_refused`), mandatory visual
+  evidence manifest (mobile+desktop, states, temporal sequence, measured
+  budgets), objective copy, temporal trajectory (login flash hard fail),
+  accessibility floor, perceived performance, category-pattern bar, and
+  AI-in-UX patterns when AI-first is declared (contextual intent,
+  dismissible suggestions, confirmation/undo, confidence transparency,
+  manual fallback, delivered human handoff, channel parity;
+  `ai_decorative` hard fail; `desktop_first` hard fail). Escaped defect =
+  process FAIL, regression-seeded. Template: `lib/shell/app_feedback.dart`
+  sole feedback entry point; gate fails `MaterialBanner`/direct `SnackBar(`
+  in lib/ and validates visual-evidence budgets, action audit, AI-UX audit,
+  and escaped-defect shape in evidence mode (self-tests 13/13). Seeded eval
+  `eval/ux/` (10 cases: notice wall, login flash, meta-copy, giant card,
+  dead empty state, visible-but-refused, primary action missing in menu,
+  desktop-first, decorative AI, good mobile AI-first) — all judged as
+  required. Release criteria unchanged.
+
 ### Added
 
 - **Conditional capability modules + messaging knowledge base**

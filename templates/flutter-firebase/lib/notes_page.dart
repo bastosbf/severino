@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import 'analytics.dart';
+import 'shell/app_feedback.dart';
 import 'shell/app_states.dart';
 
 enum _NoteSort { newest, oldest, alphabetical }
@@ -101,17 +102,14 @@ class _NotesPageState extends State<NotesPage> {
     await doc.reference.delete();
     await AppAnalytics.current.noteDeleted();
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Text('Note deleted.'),
-        action: SnackBarAction(
-          label: 'Undo',
-          onPressed: () => _notes.add({
-            'text': data['text'],
-            'createdAt': data['createdAt'] ?? FieldValue.serverTimestamp(),
-          }),
-        ),
-      ),
+    showAppFeedback(
+      context,
+      'Note deleted.',
+      actionLabel: 'Undo',
+      onAction: () => _notes.add({
+        'text': data['text'],
+        'createdAt': data['createdAt'] ?? FieldValue.serverTimestamp(),
+      }),
     );
   }
 

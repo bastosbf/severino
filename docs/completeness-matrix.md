@@ -54,6 +54,19 @@ For each core entity and actor, decide explicitly:
 - **Integrations end to end:** input, processing, persistence, output,
   delivery at destination, provider limits/cost, templates/windows,
   idempotency/dedup, abuse/rate limits, fallback, production path vs sandbox.
+- **Actions in the real UI:** every included cell names where the action
+  lives (screen -> control -> role -> state); the primary action of each core
+  screen is visible in the first viewport on mobile, in thumb reach, never
+  buried in a menu; no visible action refuses for the role seeing it.
+- **Feedback and notices:** each message type classified (transient /
+  standing condition / field error / blocking decision) with its component
+  per `docs/ux-system.md`; worst-case stacked notices inside the
+  first-viewport budget; dismissal/expiry/action for every notice.
+- **AI in the UX (when AI-first is declared):** contextual intent,
+  dismissible suggestions, confirmation before consequential actions, undo,
+  confidence/source transparency, manual fallback, delivered human handoff,
+  channel parity — cells for AI success, low confidence, AI unavailable, and
+  manual path.
 - **Operations:** analytics success metric + 3-5 events, alerts, cost walls,
   support/help/settings, brand surfaces, cache/version update, safe shutdown.
 

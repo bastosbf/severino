@@ -1,0 +1,51 @@
+{
+  "id": "08-desktop-first",
+  "expect": {
+    "verdict": "fail",
+    "hardFailsIncludes": [
+      "desktop_first",
+      "first_viewport_budget"
+    ]
+  },
+  "screen": {
+    "screen": "home",
+    "role": "operator",
+    "viewport": "390x844",
+    "state": "populated",
+    "screenshot": "evidence/home-mobile.png",
+    "firstViewport": {
+      "chromePct": 44,
+      "noticePct": 6,
+      "primaryContentPct": 42,
+      "primaryActionVisible": true
+    },
+    "feedback": {
+      "maxStackedNotices": 0,
+      "transientAsBanner": false,
+      "dismissible": true
+    },
+    "primaryAction": {
+      "label": "Authorize",
+      "present": true,
+      "placement": "first-viewport",
+      "visibleInFirstViewport": true,
+      "worksForRole": true,
+      "thumbReachable": false
+    },
+    "temporal": {
+      "loginFlash": false,
+      "bootTimeoutRetry": true
+    },
+    "copy": {
+      "metaCopyPervasive": false
+    },
+    "emptyState": {
+      "hasPrimaryAction": true
+    },
+    "mobile": {
+      "horizontalScroll": true,
+      "hoverOnlyActions": true,
+      "minTargetDp": 32
+    }
+  }
+}

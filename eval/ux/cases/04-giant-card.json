@@ -1,0 +1,51 @@
+{
+  "id": "04-giant-card",
+  "expect": {
+    "verdict": "fail",
+    "hardFailsIncludes": [
+      "first_viewport_budget",
+      "primary_action_missing"
+    ]
+  },
+  "screen": {
+    "screen": "home",
+    "role": "operator",
+    "viewport": "390x844",
+    "state": "populated",
+    "screenshot": "evidence/home-mobile.png",
+    "firstViewport": {
+      "chromePct": 20,
+      "noticePct": 0,
+      "primaryContentPct": 38,
+      "primaryActionVisible": false
+    },
+    "feedback": {
+      "maxStackedNotices": 0,
+      "transientAsBanner": false,
+      "dismissible": true
+    },
+    "primaryAction": {
+      "label": "Authorize",
+      "present": true,
+      "placement": "below-fold",
+      "visibleInFirstViewport": false,
+      "worksForRole": true,
+      "thumbReachable": false
+    },
+    "temporal": {
+      "loginFlash": false,
+      "bootTimeoutRetry": true
+    },
+    "copy": {
+      "metaCopyPervasive": false
+    },
+    "emptyState": {
+      "hasPrimaryAction": true
+    },
+    "mobile": {
+      "horizontalScroll": false,
+      "hoverOnlyActions": false,
+      "minTargetDp": 48
+    }
+  }
+}

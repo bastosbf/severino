@@ -34,6 +34,38 @@ function run(dir, extra = []) {
   }
 }
 
+
+const visualEvidence = [
+  { screen: 'home', role: 'admin', viewport: '390x844', state: 'populated',
+    screenshot: 'evidence/home-mobile.png',
+    firstViewport: { chromePct: 22, noticePct: 0, primaryContentPct: 68, primaryActionVisible: true },
+    feedback: { maxStackedNotices: 0, transientAsBanner: false },
+    primaryAction: { label: 'New item', present: true, visibleInFirstViewport: true, worksForRole: true, thumbReachable: true } },
+  { screen: 'home', role: 'admin', viewport: '1440x900', state: 'populated',
+    screenshot: 'evidence/home-desktop.png',
+    firstViewport: { chromePct: 14, noticePct: 0, primaryContentPct: 78, primaryActionVisible: true },
+    feedback: { maxStackedNotices: 0, transientAsBanner: false },
+    primaryAction: { label: 'New item', present: true, visibleInFirstViewport: true, worksForRole: true } },
+  ...['empty', 'loading', 'error'].map((state) => ({
+    screen: 'home', role: 'admin', viewport: '390x844', state,
+    screenshot: `evidence/home-${state}.png`,
+    firstViewport: { chromePct: 22, noticePct: 0, primaryContentPct: 68, primaryActionVisible: true },
+    feedback: { maxStackedNotices: 0, transientAsBanner: false },
+    primaryAction: { label: 'New item', present: true, visibleInFirstViewport: true, worksForRole: true, thumbReachable: true },
+  })),
+];
+const validEvidence = (judgeExtra = {}) => JSON.stringify({
+  adminDelivered: true,
+  analyticsCollecting: true,
+  smoke: { result: 'pass', url: 'https://app.web.app', commit: 'abc123',
+    timestamp: new Date().toISOString(), role: 'admin', homeInteractiveMs: 2400 },
+  judge: { verdict: 'pass', total: 86,
+    scores: { completeness: 21, ux: 16, securityData: 13 },
+    hardFails: [],
+    journeys: [{ role: 'admin', viewport: '390x844', evidence: 'evidence/judge/admin.png' }],
+    visualEvidence, escapedDefects: [], ...judgeExtra },
+});
+
 test('clean app passes', () => assert.equal(run(fixture()).code, 0));
 
 test('placeholder measurementId fails', () => {
@@ -64,21 +96,7 @@ test('open rules fail', () => {
 
 test('evidence required mode fails when absent, passes when valid', () => {
   assert.equal(run(fixture(), ['--evidence']).code, 1);
-  const ev = JSON.stringify({
-    adminDelivered: true,
-    analyticsCollecting: true,
-    smoke: {
-      result: 'pass', url: 'https://app.web.app', commit: 'abc123',
-      timestamp: new Date().toISOString(), role: 'admin', homeInteractiveMs: 2400,
-    },
-    judge: {
-      verdict: 'pass', total: 86,
-      scores: { completeness: 21, ux: 16, securityData: 13 },
-      hardFails: [],
-      journeys: [{ role: 'admin', viewport: '390x844', evidence: 'evidence/judge/admin.png' }],
-      escapedDefects: [],
-    },
-  });
+  const ev = validEvidence();
   assert.equal(run(fixture({ '.severino/evidence.json': ev }), ['--evidence']).code, 0);
 });
 
@@ -118,4 +136,60 @@ test('judge fail blocks evidence mode', () => {
   const r = run(fixture({ '.severino/evidence.json': ev }), ['--evidence']);
   assert.equal(r.code, 1);
   assert.match(r.out, /judge\.verdict/);
+});
+
+test('MaterialBanner and direct SnackBar fail the feedback gate', () => {
+  const banner = run(fixture({ 'lib/home.dart': 'Widget b() => MaterialBanner(content: Text("hi"), actions: []);' }));
+  assert.equal(banner.code, 1);
+  assert.match(banner.out, /MaterialBanner/);
+  const snack = run(fixture({ 'lib/home.dart': 'void f(c) => ScaffoldMessenger.of(c).showSnackBar(SnackBar(content: Text("Saved")));' }));
+  assert.equal(snack.code, 1);
+  assert.match(snack.out, /direct SnackBar/);
+  const ok = run(fixture({
+    'lib/shell/app_feedback.dart': 'void showAppFeedback(c, m) => ScaffoldMessenger.of(c).showSnackBar(SnackBar(content: Text(m)));',
+    'lib/home.dart': 'void f(c) => showAppFeedback(c, "Saved.");',
+  }));
+  assert.equal(ok.code, 0, ok.out);
+});
+
+test('notice wall evidence fails first-viewport budget', () => {
+  const wall = visualEvidence.map((v, i) => i === 0
+    ? { ...v, firstViewport: { chromePct: 58, noticePct: 34, primaryContentPct: 30, primaryActionVisible: false },
+        feedback: { maxStackedNotices: 4, transientAsBanner: true } }
+    : v);
+  const r = run(fixture({ '.severino/evidence.json': validEvidence({ visualEvidence: wall }) }), ['--evidence']);
+  assert.equal(r.code, 1);
+  assert.match(r.out, /first_viewport_budget/);
+  assert.match(r.out, /feedback_system/);
+});
+
+test('missing visual evidence and missing primary action fail', () => {
+  const noVe = run(fixture({ '.severino/evidence.json': validEvidence({ visualEvidence: [] }) }), ['--evidence']);
+  assert.equal(noVe.code, 1);
+  assert.match(noVe.out, /visual_evidence_missing/);
+  const hidden = visualEvidence.map((v, i) => i === 0
+    ? { ...v, primaryAction: { label: 'Authorize', present: false, visibleInFirstViewport: false, worksForRole: false, thumbReachable: false } }
+    : v);
+  const r = run(fixture({ '.severino/evidence.json': validEvidence({ visualEvidence: hidden }) }), ['--evidence']);
+  assert.equal(r.code, 1);
+  assert.match(r.out, /primary_action_missing/);
+  assert.match(r.out, /visible_action_refused/);
+});
+
+test('AI-first without fallback/handoff fails as decorative AI', () => {
+  const r = run(fixture({ '.severino/evidence.json': validEvidence({
+    aiFirst: true,
+    aiUx: { contextualIntent: false, dismissibleSuggestions: true,
+      confirmationBeforeConsequential: false, undo: false, confidenceShown: false,
+      manualFallback: false, humanHandoffDelivered: false, channelParity: false },
+  }) }), ['--evidence']);
+  assert.equal(r.code, 1);
+  assert.match(r.out, /ai_decorative/);
+  const ok = run(fixture({ '.severino/evidence.json': validEvidence({
+    aiFirst: true,
+    aiUx: { contextualIntent: true, dismissibleSuggestions: true,
+      confirmationBeforeConsequential: true, undo: true, confidenceShown: true,
+      manualFallback: true, humanHandoffDelivered: true, channelParity: true },
+  }) }), ['--evidence']);
+  assert.equal(ok.code, 0, ok.out);
 });

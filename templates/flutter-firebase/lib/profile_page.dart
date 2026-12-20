@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'analytics.dart';
+import 'shell/app_feedback.dart';
 
 /// Profile is a journey, not a sign-out button: identity, recovery,
 /// export, and session actions live here.
@@ -26,14 +27,12 @@ class _ProfilePageState extends State<ProfilePage> {
     try {
       await action();
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(success)));
+        showAppFeedback(context, success);
       }
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not complete that. Try again.')),
-        );
+        showAppFeedback(context, 'Could not complete that. Try again.',
+            kind: AppFeedbackKind.error);
       }
     } finally {
       if (mounted) setState(() => _busy = false);
