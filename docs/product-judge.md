@@ -151,6 +151,14 @@ severity, journey, evidence, date found, and cause class: `spec_omission`,
 `provider_limit`, or `owner_decision`. Owner decisions are not defects when
 the choice and consequence were presented before building. Severe escapes
 reopen the verdict and feed the next spec/template/gate change; every UX
-escape adds a seeded case to `eval/ux/` in the fix change. Eval reports count
+escape adds a seeded case to `eval/ux/` in the fix change.
+
+**Escape closes only with executable regression.** Each entry in
+`judge.escapedDefects` carries `regressionTest`: path to an existing
+test/gate/matrix check in the repo that would have caught it, added in
+the same change as the fix. The gate fails evidence where it is missing
+or points at a nonexistent file (`escape_without_regression`). A prose
+lesson, retro spec, or promise does not close an escape. Example entry:
+`{"severity":"high","journey":"sign-in","causeClass":"ux_miss","regressionTest":"test/sign_in_regression_test.dart"}`. Eval reports count
 escapes and owner interventions; a cheaper build that creates owner QA work
 is not cheaper.

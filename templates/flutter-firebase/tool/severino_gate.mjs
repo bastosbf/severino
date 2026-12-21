@@ -149,6 +149,23 @@ if (/signInWith|createUserWith|AutofillHints\.password/.test(libText)) {
   ]) if (!re.test(indexHtml)) fail(msg);
 }
 
+// --- 4c. Context budget (always-loaded prose caps, fail-closed) ------------
+// AGENTS.md < 1,200 words, each skills/*/SKILL.md < 600, when present.
+// Detail belongs in docs/ loaded on demand.
+{
+  const words = (text) => text.split(/\s+/).filter(Boolean).length;
+  const agentsPath = join(root, 'AGENTS.md');
+  if (existsSync(agentsPath) && words(read(agentsPath)) >= 1200)
+    fail(`context-budget: AGENTS.md ${words(read(agentsPath))} words >= 1200 — move detail to docs/`);
+  const skillsDir = join(root, 'skills');
+  if (existsSync(skillsDir))
+    for (const name of readdirSync(skillsDir)) {
+      const sp = join(skillsDir, name, 'SKILL.md');
+      if (existsSync(sp) && words(read(sp)) >= 600)
+        fail(`context-budget: skills/${name}/SKILL.md ${words(read(sp))} words >= 600 — move detail to docs/`);
+    }
+}
+
 // --- 5. Rules tests must exist and deny --------------------------------------
 if (existsSync(join(root, 'firestore.rules'))) {
   const rulesTest = join(root, 'test/rules.test.mjs');
@@ -239,6 +256,15 @@ if (wantEvidence || (evidenceIfPresent && existsSync(evidencePath))) {
       (judge.escapedDefects ?? []).forEach((d, i) => {
         if (!d?.severity || !d?.journey || !d?.causeClass)
           fail(`evidence: judge.escapedDefects[${i}] needs severity, journey, causeClass — escapes are a process FAIL, logged not anecdotal`);
+        // Escape -> regression boundary: an escaped defect closes only
+        // with an executable regression in the same change. Prose
+        // lessons do not close escapes. regressionTest names an
+        // existing test/gate file in this repo.
+        const reg = typeof d?.regressionTest === 'string' ? d.regressionTest : d?.regressionTest?.path;
+        if (!reg)
+          fail(`evidence: judge.escapedDefects[${i}] has no regressionTest — escape closes only with an executable regression in the same change (escape_without_regression)`);
+        else if (!existsSync(join(root, reg)))
+          fail(`evidence: judge.escapedDefects[${i}].regressionTest '${reg}' does not exist in repo (escape_without_regression)`);
       });
       // Visual evidence (docs/ux-system.md): no screenshots + measured
       // first-viewport budgets, no pass. Budgets: mobile notices <=12%,

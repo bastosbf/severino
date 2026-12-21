@@ -193,3 +193,31 @@ test('AI-first without fallback/handoff fails as decorative AI', () => {
   }) }), ['--evidence']);
   assert.equal(ok.code, 0, ok.out);
 });
+
+test('escaped defect without regression fails; with existing regression passes', () => {
+  const escape = { severity: 'high', journey: 'sign-in', causeClass: 'ux_miss' };
+  const noReg = run(fixture({ '.severino/evidence.json': validEvidence({ escapedDefects: [escape] }) }), ['--evidence']);
+  assert.equal(noReg.code, 1);
+  assert.match(noReg.out, /escape_without_regression/);
+  const ghost = run(fixture({ '.severino/evidence.json': validEvidence({
+    escapedDefects: [{ ...escape, regressionTest: 'test/does_not_exist_test.dart' }] }) }), ['--evidence']);
+  assert.equal(ghost.code, 1);
+  assert.match(ghost.out, /escape_without_regression/);
+  const ok = run(fixture({
+    '.severino/evidence.json': validEvidence({
+      escapedDefects: [{ ...escape, regressionTest: 'test/sign_in_regression_test.dart' }] }),
+    'test/sign_in_regression_test.dart': '// regression: login flash on session restore',
+  }), ['--evidence']);
+  assert.equal(ok.code, 0, ok.out);
+});
+
+test('context budget caps fail closed in app gate', () => {
+  const filler = (n) => Array(n).fill('word').join(' ');
+  const bigAgents = run(fixture({ 'AGENTS.md': filler(1200) }));
+  assert.equal(bigAgents.code, 1);
+  assert.match(bigAgents.out, /context-budget: AGENTS\.md/);
+  const bigSkill = run(fixture({ 'skills/demo/SKILL.md': filler(600) }));
+  assert.equal(bigSkill.code, 1);
+  assert.match(bigSkill.out, /context-budget: skills\/demo/);
+  assert.equal(run(fixture({ 'AGENTS.md': filler(1199), 'skills/demo/SKILL.md': filler(599) })).code, 0);
+});
