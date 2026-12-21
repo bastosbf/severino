@@ -13,6 +13,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { analyzeCopyItems } from
+  '../../templates/flutter-firebase/tool/copy_gate.mjs';
 
 const BUDGET = {
   mobile: { notice: 12, chrome: 35, content: 50 },
@@ -39,7 +41,12 @@ export function judgeScreen(s) {
   if (pa.present === true && pa.worksForRole !== true)
     fails.add('visible_action_refused');
   if (s.temporal?.loginFlash === true) fails.add('login_flash');
-  if (s.copy?.metaCopyPervasive === true) fails.add('meta_copy');
+  // Copy is judged from the actual strings by the same gate CI runs —
+  // never from a self-reported boolean (that was the old 03 case: it
+  // proved the runner could read `true`, nothing about real copy).
+  if (Array.isArray(s.copyStrings) &&
+      analyzeCopyItems(s.copyStrings, s.copyAllowlist ?? []).length)
+    fails.add('meta_copy');
   if (s.state === 'empty' && s.emptyState?.hasPrimaryAction !== true)
     fails.add('dead_empty_state');
   const m = s.mobile ?? {};

@@ -161,6 +161,51 @@ Notices get one line where possible, two at most; if it needs a paragraph,
 it is documentation. Buttons name the outcome ("Delete note", not "OK").
 Errors say what failed and what to do next, in the user's language.
 
+This boundary is executable, not prose: `tool/copy_gate.mjs` in the template
+(imported by `tool/severino_gate.mjs`, so CI + prepush run it fail-closed)
+extracts visible strings from `lib/**/*.dart` + `web/index.html` — named
+slots, `Text(...)`, sentence-like constants, adjacent concatenation,
+interpolation — and enforces:
+
+- **Per-slot budgets** (chars/sentences/words): subtitle/supporting/caption
+  90/1/15, helper 90/2/15, description 110/2/18, hint/label 60/1/10, title
+  70/1/12, message 140/2/24, body text 160/2/28. Toggle rows are stricter:
+  title 60, subtitle 80/1/13 — a toggle subtitle at most names current
+  state, never a sentence of rationale.
+- **Generic forbidden patterns** (EN+PT): explaining a default ("by
+  default", "vem desativado por padrão"), backstage/architecture rationale,
+  "works without…" / "funciona sem…", "each one configures their own…" /
+  "cada um configura o seu…", optional-fill-later, who-pays-controls,
+  system-mailbox trivia; in explanatory slots also rationale connectors
+  ("because…", "porque…", "para garantir que…"), "how it works", note
+  preambles, and no-need reassurance.
+- **Repeated copy**: exact or near-duplicate (similarity >=0.85) strings
+  >=40 chars, and per-file density (>=5 explanatory slots, >350 chars
+  total, avg >70) — "pervasive", quantified. The same explanation pasted
+  on several screens fails even when each copy is short.
+- **Three justified doors for long copy**: error copy (`errorText`/error
+  slot, 200 chars) and dialog content (destructive-confirm consequence)
+  are pattern-exempt by structure; accessibility slots keep their budget;
+  everything else goes through `.severino/copy-allowlist.json` entries
+  `{kind: guide|error|destructive-confirm|legal|accessibility, reason
+  (>=20 chars), text (exact) and/or file}` — file-wide only for guide/legal,
+  unjustified or stale entries fail the gate. A guide the user opens on
+  purpose is where explanation lives; a subtitle is not a guide.
+
+Why prose + hard fail was not enough (retro, 2026-12-21): the rule was
+written in four places and the Judge could hard-fail `meta_copy`, yet
+explanatory copy kept shipping. No CI check looked at strings, so nothing
+failed at commit time; "pervasive" was undefined, so each helper looked
+defensible alone and only the aggregate annoyed; and the seeded eval case
+asserted a self-reported boolean (`metaCopyPervasive: true` -> fail),
+proving the runner could read `true`, not that real copy was caught. The
+fix is the pattern this repo already uses elsewhere (context budget,
+feedback system): measure the artifact, fail closed, seed the escape with
+real strings (`eval/ux/` 03/11/12, judged by the same gate code). The
+Judge still reads copy live for what regexes cannot see — tone, a short
+but useless helper, explanation smuggled into an image or a server-driven
+string — but it no longer carries the whole boundary alone.
+
 ## Temporal UX and perceived performance
 
 - Boot is branded loading; login renders only after signed-out is confirmed.

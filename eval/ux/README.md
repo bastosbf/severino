@@ -9,7 +9,7 @@ Judge must reach:
 |---|---|
 | `01-notice-wall` | `first_viewport_budget`, `feedback_system` |
 | `02-login-flash` | `login_flash` |
-| `03-meta-copy` | `meta_copy` |
+| `03-meta-copy` | `meta_copy` (real strings: toggle/helper/subtitle explaining default, rationale, optional-later) |
 | `04-giant-card` | `first_viewport_budget`, `primary_action_missing` |
 | `05-dead-empty-state` | `dead_empty_state` |
 | `06-visible-but-refused` | `visible_action_refused` |
@@ -17,6 +17,13 @@ Judge must reach:
 | `08-desktop-first` | `desktop_first`, `first_viewport_budget` |
 | `09-ai-decorative-no-fallback` | `ai_decorative` |
 | `10-good-mobile-ai-first` | — (must pass) |
+| `11-objective-copy-good` | — (must pass: short slots, error + destructive-confirm explanation, justified guide allowlist) |
+| `12-repeated-explanatory-copy` | `meta_copy` (same long helper repeated across screens) |
+
+Copy cases carry the actual `copyStrings` (slot + text) and are judged
+by `templates/flutter-firebase/tool/copy_gate.mjs` — the same code the
+template gate runs in CI/prepush. A self-reported
+`metaCopyPervasive` boolean is not evidence and is no longer read.
 
 Run: `node eval/ux/run_ux_eval.mjs` (exit 1 on any mismatch).
 

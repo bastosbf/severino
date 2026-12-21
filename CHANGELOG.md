@@ -7,6 +7,25 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ### Added
 
+- **Objective-copy gate** (2026-12-21, no tag/release): prose + Judge
+  `meta_copy` hard fail did not stop explanatory UI copy shipping
+  repeatedly — no CI check looked at strings, "pervasive" was undefined,
+  and the seeded eval asserted a self-reported boolean. Template now ships
+  `tool/copy_gate.mjs` (imported by `tool/severino_gate.mjs`, CI + prepush
+  fail-closed): extracts visible strings from `lib/` + `web/index.html`,
+  enforces per-slot budgets (subtitle/helper 90 chars, toggle subtitle
+  80/1 sentence), generic EN+PT meta patterns (default/backstage/"works
+  without"/"each one…"/optional-later/rationale connectors), repeated-copy
+  and per-file density limits, with structural exemption for error and
+  destructive-confirm copy and a justified allowlist
+  (`.severino/copy-allowlist.json`, kind+reason; unjustified/stale fail).
+  Eval `03` reworked to real strings judged by the same gate code, `11`
+  good objective copy must pass, `12` repeated explanatory copy must fail.
+  Self-tests: copy gate 11/11, template gate suite 27/27, UX eval 12/12.
+  Retro: `docs/retro-specs/2026-12-21-objective-copy-gate.md`.
+
+### Added
+
 - **CI-mirror pre-push gate** (2026-12-21, no tag/release): template ships
   `tool/prepush.mjs` — discovers the repo workflows and runs the local
   equivalent of every pre-deploy `run:` step fail-closed before push

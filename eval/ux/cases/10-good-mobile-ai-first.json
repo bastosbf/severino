@@ -33,9 +33,6 @@
       "loginFlash": false,
       "bootTimeoutRetry": true
     },
-    "copy": {
-      "metaCopyPervasive": false
-    },
     "emptyState": {
       "hasPrimaryAction": true
     },
@@ -54,6 +51,23 @@
       "manualFallback": true,
       "humanHandoffDelivered": true,
       "channelParity": true
-    }
+    },
+    "copyStrings": [
+      {
+        "slot": "title",
+        "file": "lib/home_page.dart",
+        "text": "Solicitações"
+      },
+      {
+        "slot": "subtitle",
+        "file": "lib/home_page.dart",
+        "text": "3 aguardando resposta"
+      },
+      {
+        "slot": "label",
+        "file": "lib/home_page.dart",
+        "text": "Nova solicitação"
+      }
+    ]
   }
 }

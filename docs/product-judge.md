@@ -61,10 +61,16 @@ codes so gate, eval, and escaped-defect logs can name them:
   then the app signs in by itself — first paint must be branded
   boot/loading, login only after signed-out is confirmed, boot timeout with
   objective error + retry, smooth boot→login/home transitions.
-- `meta_copy`: pervasive meta/explanatory copy — labels, helpers, banners,
-  or empty states explaining backstage decisions, process rationale,
-  architecture, or why a rule exists instead of naming
-  object/action/state/error/immediate consequence. Rationale belongs in
+- `meta_copy`: meta/explanatory copy — labels, helpers, banners, or empty
+  states explaining backstage decisions, process rationale, architecture,
+  a default, or why a rule exists instead of naming
+  object/action/state/error/immediate consequence. Machine floor:
+  `tool/copy_gate.mjs` in CI/prepush (per-slot budgets, generic meta
+  patterns, repeated/density limits, justified guide/error/confirm
+  allowlist; `docs/ux-system.md` "Copy"). A red copy gate is this hard
+  fail without further argument; a green gate does not clear copy the
+  gate cannot see (server-driven strings, images, short-but-useless
+  helpers) — Judge still reads it live. Rationale belongs in
   docs/handover/institutional video.
 - `desktop_first`: mobile treated as shrunk desktop — mobile budget failed
   while desktop passed, hover-only actions, horizontal scroll, primary

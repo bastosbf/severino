@@ -8,6 +8,9 @@ import 'dom_login_bridge.dart';
 import 'shell/app_feedback.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 
+const _signInConnectionError =
+    'Could not sign in. Check your connection and try again.';
+
 /// Email/password sign-in and sign-up. Free on the Spark plan.
 /// (Google sign-in can be added later; phone auth is Blaze-only.)
 class SignInPage extends StatefulWidget {
@@ -38,7 +41,7 @@ class _SignInPageState extends State<SignInPage> {
           'invalid-email' => 'Enter a valid email address.',
           'invalid-credential' || 'wrong-password' || 'user-not-found' =>
             'Email or password is incorrect.',
-          _ => 'Could not sign in. Check your connection and try again.',
+          _ => _signInConnectionError,
         };
       }
     });
@@ -84,7 +87,7 @@ class _SignInPageState extends State<SignInPage> {
               'Email or password is incorrect.',
             'email-already-in-use' => 'An account already exists for this email.',
             'weak-password' => 'Choose a stronger password.',
-            _ => 'Could not sign in. Check your connection and try again.',
+            _ => _signInConnectionError,
           });
     } finally {
       if (mounted) setState(() => _busy = false);

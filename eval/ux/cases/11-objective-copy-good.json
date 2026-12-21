@@ -1,0 +1,98 @@
+{
+  "id": "11-objective-copy-good",
+  "expect": {
+    "verdict": "pass",
+    "hardFailsIncludes": []
+  },
+  "screen": {
+    "screen": "home",
+    "role": "operator",
+    "viewport": "390x844",
+    "state": "populated",
+    "screenshot": "evidence/home-mobile.png",
+    "firstViewport": {
+      "chromePct": 22,
+      "noticePct": 0,
+      "primaryContentPct": 68,
+      "primaryActionVisible": true
+    },
+    "feedback": {
+      "maxStackedNotices": 0,
+      "transientAsBanner": false,
+      "dismissible": true
+    },
+    "primaryAction": {
+      "label": "Authorize",
+      "present": true,
+      "placement": "first-viewport",
+      "visibleInFirstViewport": true,
+      "worksForRole": true,
+      "thumbReachable": true
+    },
+    "temporal": {
+      "loginFlash": false,
+      "bootTimeoutRetry": true
+    },
+    "emptyState": {
+      "hasPrimaryAction": true
+    },
+    "mobile": {
+      "horizontalScroll": false,
+      "hoverOnlyActions": false,
+      "minTargetDp": 48
+    },
+    "aiFirst": true,
+    "aiUx": {
+      "contextualIntent": true,
+      "dismissibleSuggestions": true,
+      "confirmationBeforeConsequential": true,
+      "undo": true,
+      "confidenceShown": true,
+      "manualFallback": true,
+      "humanHandoffDelivered": true,
+      "channelParity": true
+    },
+    "copyStrings": [
+      {
+        "slot": "title",
+        "context": "toggle",
+        "file": "lib/settings_page.dart",
+        "text": "Avisos"
+      },
+      {
+        "slot": "subtitle",
+        "context": "toggle",
+        "file": "lib/settings_page.dart",
+        "text": "Ativo desde 12/12/2026"
+      },
+      {
+        "slot": "helperText",
+        "file": "lib/profile_page.dart",
+        "text": "Mínimo de 8 caracteres"
+      },
+      {
+        "slot": "errorText",
+        "file": "lib/profile_page.dart",
+        "text": "Não foi possível salvar porque a conexão caiu. Verifique a internet e tente de novo."
+      },
+      {
+        "slot": "content",
+        "context": "dialog",
+        "file": "lib/items_page.dart",
+        "text": "Excluir apaga o registro para todos porque ele é compartilhado. Essa ação não pode ser desfeita."
+      },
+      {
+        "slot": "text",
+        "file": "lib/guide_page.dart",
+        "text": "Como funciona: cada um configura o seu canal porque o custo é de quem opera a conta."
+      }
+    ],
+    "copyAllowlist": [
+      {
+        "kind": "guide",
+        "file": "lib/guide_page.dart",
+        "reason": "Step-by-step setup guide the user opens on purpose"
+      }
+    ]
+  }
+}

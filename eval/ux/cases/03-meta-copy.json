@@ -35,9 +35,6 @@
       "loginFlash": false,
       "bootTimeoutRetry": true
     },
-    "copy": {
-      "metaCopyPervasive": true
-    },
     "emptyState": {
       "hasPrimaryAction": true
     },
@@ -45,6 +42,30 @@
       "horizontalScroll": false,
       "hoverOnlyActions": false,
       "minTargetDp": 48
-    }
+    },
+    "copyStrings": [
+      {
+        "slot": "title",
+        "context": "toggle",
+        "file": "lib/settings_page.dart",
+        "text": "Avisos"
+      },
+      {
+        "slot": "subtitle",
+        "context": "toggle",
+        "file": "lib/settings_page.dart",
+        "text": "Funciona sem internet porque cada um configura o seu canal, vem desativado por padrão"
+      },
+      {
+        "slot": "helperText",
+        "file": "lib/profile_page.dart",
+        "text": "Opcional, pode preencher depois quando quiser"
+      },
+      {
+        "slot": "subtitle",
+        "file": "lib/admin_page.dart",
+        "text": "Quem paga controla, por isso o papel define o acesso de cada um"
+      }
+    ]
   }
 }

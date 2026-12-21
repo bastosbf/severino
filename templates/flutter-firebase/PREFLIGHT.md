@@ -94,7 +94,10 @@ grep -rn -e YOUR_FIREBASE_PROJECT_ID -e REPLACE_ME -e severino_app -e "Severino 
 
 - [ ] Executable gate green: `node tool/severino_gate.mjs --completeness` passes locally
       and in CI (placeholders, secret-scan, `measurementId` + Analytics
-      init, footer, rules-test presence, no open rules, completeness matrix). Both workflows
+      init, footer, feedback system, objective copy — slot budgets/meta
+      patterns/repeated copy, allowlist only with kind+reason in
+      `.severino/copy-allowlist.json` — rules-test presence, no open rules,
+      completeness matrix). Both workflows
       run it plus `npm run test:rules` (emulator) before build/deploy,
       fail-closed. Red gate = no deploy; waiver only by explicit owner
       decision with consequence stated.

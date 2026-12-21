@@ -57,16 +57,16 @@ own. Judge fails against them; the gate enforces the machine-checkable part.
   that shifts layout on core screens, raw exception text. Use only the
   template feedback entry point (`lib/shell/app_feedback.dart`); direct
   `SnackBar(` or `MaterialBanner` in app code fails the gate.
-- **Copy is objective:** text names object, action, state, error, or
-  immediate consequence — never backstage decisions, process rationale, or
-  why a rule exists ("who pays controls", "role is what unlocks data").
-  Delete any sentence the user cannot act on; keep only error prevention
-  and destructive/PII consequences. Notices: one line, two at most; a
-  paragraph is documentation. Buttons name the outcome ("Delete note", not
-  "OK"). Errors say what failed + next step, in the user's language.
-  Before/after: "Create accounts with no initial password: phone required,
-  email optional. Role matrix." -> "Accounts and roles"; "Code goes to your
-  verified recovery email; the system address receives no mail" -> "Code to
+- **Copy is objective and gate-checked:** text names object, action, state,
+  error, or immediate consequence — never backstage decisions, a default, or
+  why a rule exists. Delete any sentence the user cannot act on; keep only
+  error prevention and destructive/PII consequences. `tool/copy_gate.mjs`
+  enforces it in CI/prepush (subtitle/helper <=90 chars, toggle subtitle
+  <=80/1 sentence, meta patterns, repeated/density limits;
+  `docs/ux-system.md`): design inside the budgets — explanation goes to an
+  allowlisted guide screen or is deleted, never waived. Buttons name the outcome ("Delete note", not "OK"). Errors
+  say what failed + next step. Before/after: "Code goes to your verified
+  recovery email; the system address receives no mail" -> "Code to
   name@example.com."
 - **Every screen, every state:** populated, empty, loading/skeleton in final
   layout, error/offline with retry, no-permission, duplicate/conflict,

@@ -1,0 +1,1 @@
+[{"file":"lib/guide_page.dart","kind":"guide","reason":"Step-by-step setup guide the user opens on purpose; explanation is the content there"},{"kind":"destructive-confirm","reason":"Confirm dialog naming the irreversible consequence before the destructive action","text":"Deleting removes the record for everyone. This cannot be undone."}]

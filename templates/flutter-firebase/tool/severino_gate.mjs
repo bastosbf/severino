@@ -15,6 +15,7 @@
 // pattern name only — never the matched value.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
+import { checkCopyGate } from './copy_gate.mjs';
 
 const args = process.argv.slice(2);
 const rootIdx = args.indexOf('--root');
@@ -30,6 +31,7 @@ const SKIP_DIRS = new Set(['.git', 'node_modules', 'build', '.dart_tool', '.fire
 const SKIP_FILES = new Set([
   'SETUP.md', 'PREFLIGHT.md', // template docs legitimately name placeholders
   'tool/severino_gate.mjs', 'tool/severino_gate.test.mjs', // pattern definitions
+  'tool/copy_gate.mjs', 'tool/copy_gate.test.mjs',
 ]);
 const TEXT_EXT = /\.(dart|ya?ml|json|md|html|js|mjs|ts|txt|rules|gradle|properties)$/i;
 
@@ -148,6 +150,15 @@ if (/signInWith|createUserWith|AutofillHints\.password/.test(libText)) {
     [/id="boot-retry"/, 'boot: boot timeout/retry missing — loading must never be a dead end'],
   ]) if (!re.test(indexHtml)) fail(msg);
 }
+
+// --- 4b2. Objective copy (meta_copy, docs/ux-system.md "Copy") -----------
+// Prose + Judge hard fail did not stop explanatory copy shipping: no CI
+// check looked at strings, "pervasive" was undefined, and the seeded
+// eval asserted a self-reported boolean. The copy gate extracts visible
+// strings from lib/ + web/index.html and enforces per-slot budgets,
+// generic meta patterns, repeated-copy and density limits, with a
+// justified allowlist for guide/error/destructive-confirm copy.
+for (const f of checkCopyGate(root)) fail(f);
 
 // --- 4c. Context budget (always-loaded prose caps, fail-closed) ------------
 // AGENTS.md < 1,200 words, each skills/*/SKILL.md < 600, when present.

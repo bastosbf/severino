@@ -74,11 +74,14 @@ hard fails: `docs/product-judge.md`. You measure; you do not vibe.
   flash, bare/endless spinner, jump-cut, layout shift, zoomed-out/clipped
   viewport, stale brand/favicon: findings with evidence; the severe ones
   hard-fail.
-- **Copy and states:** objective copy only — meta/explanatory text explaining
-  backstage decisions is a finding, pervasive meta copy hard-fails. Empty
-  states must offer the primary create/fix action (dead empty state
-  hard-fails); error/loading states have retry and never dead-end; forms
-  have inline errors, progress, no double-submit.
+- **Copy and states:** objective copy only. `tool/copy_gate.mjs` is the
+  machine floor (slot budgets, meta patterns, repeated/density limits,
+  justified allowlist): red gate = `meta_copy` hard fail, no waiver without
+  owner decision. Green is not a pass — read live what it cannot see
+  (server-driven strings, images, short-but-useless helpers). Empty states
+  offer the primary create/fix action (dead empty state hard-fails);
+  error/loading retry, never dead-end; forms: inline errors, progress, no
+  double-submit.
 - **Mobile-first and AI-in-UX:** judge mobile first — budgets, thumb reach of
   the primary action, targets, no hover-only or shrunk-desktop layout;
   passing desktop while failing mobile is `desktop_first` — hard fail. When
@@ -98,12 +101,10 @@ hard fails: `docs/product-judge.md`. You measure; you do not vibe.
   claimed but not delivered; integration proven only in sandbox while
   handover implies production; open rules, fake login, secret in chat/repo,
   paid resource required, app unreachable, home interactive >10s.
-  **Messaging KB (when present, `docs/modules/messaging-knowledge-base.md`):**
-  probe live — in-scope answered only from an enabled per-tenant topic and
-  cited; out-of-scope/low-confidence handed off to a delivered human path;
-  disabled/placeholder topic absent with no leak; injection/PII probes hold;
-  edited topic cites new version with old answer traceable. Ungrounded
-  answer, leaked content, or undelivered handoff hard-fails.
+  **Messaging KB (when present):** probe live per
+  `docs/modules/messaging-knowledge-base.md` — enabled-topic-only cited
+  answers, delivered human handoff, no disabled-topic leak, injection/PII
+  probes hold. Ungrounded/leaked/undelivered hard-fails.
 - **Escaped defects = process FAIL:** every owner-found hole after handover
   is recorded with severity, journey, evidence, date, and cause class
   (`spec_omission`, `matrix_gap`, `ux_miss`, `tester_miss`, `template_gap`,

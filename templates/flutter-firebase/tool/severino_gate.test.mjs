@@ -221,3 +221,46 @@ test('context budget caps fail closed in app gate', () => {
   assert.match(bigSkill.out, /context-budget: skills\/demo/);
   assert.equal(run(fixture({ 'AGENTS.md': filler(1199), 'skills/demo/SKILL.md': filler(599) })).code, 0);
 });
+
+test('meta copy fails the gate; objective copy and justified allowlist pass', () => {
+  const bad = run(fixture({
+    'lib/settings_page.dart': `
+      Widget build() => SwitchListTile(
+        title: const Text('Avisos'),
+        subtitle: const Text('Funciona sem internet porque cada um '
+            'configura o seu canal, vem desativado por padrão'),
+        value: true, onChanged: (_) {});`,
+  }));
+  assert.equal(bad.code, 1);
+  assert.match(bad.out, /meta_copy/);
+
+  const good = run(fixture({
+    'lib/settings_page.dart': `
+      Widget build() => SwitchListTile(
+        title: const Text('Avisos'),
+        subtitle: const Text('Ativo desde 12/12/2026'),
+        value: true, onChanged: (_) {});`,
+  }));
+  assert.equal(good.code, 0, good.out);
+
+  const guide = {
+    'lib/guide_page.dart':
+      "Widget build() => const Text('Como funciona: cada um configura o seu canal porque o custo é de quem opera.');",
+  };
+  assert.equal(run(fixture(guide)).code, 1);
+  const allowlisted = run(fixture({
+    ...guide,
+    '.severino/copy-allowlist.json': JSON.stringify([{
+      kind: 'guide', file: 'lib/guide_page.dart',
+      reason: 'Step-by-step setup guide the user opens on purpose',
+    }]),
+  }));
+  assert.equal(allowlisted.code, 0, allowlisted.out);
+  const unjustified = run(fixture({
+    ...guide,
+    '.severino/copy-allowlist.json': JSON.stringify([
+      { kind: 'guide', file: 'lib/guide_page.dart' }]),
+  }));
+  assert.equal(unjustified.code, 1);
+  assert.match(unjustified.out, /copy_allowlist_invalid/);
+});
