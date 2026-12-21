@@ -7,6 +7,32 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ### Added
 
+- **author-agent-skill + agent lint + repeated-escape rate** (2026-12-21,
+  no tag/release): creating/editing agents/skills loads the new on-demand
+  skill `skills/author-agent-skill/SKILL.md` (17 skills total; trigger
+  first, caps, one canonical home per paragraph, catalogs wired, evidence
+  plan or delete) — never always-loaded. `tool/agent_lint.mjs` (this repo
+  only, CI fail-closed, self-tests 12/12) enforces what prose could not:
+  agent <600 / doc <1,600 word caps with named ratchet exceptions that
+  only shrink (`tool/agent_lint.exceptions.json`, stale exceptions fail),
+  duplicated paragraphs ≥25 words across agents/skills/docs (justified
+  boilerplate allowlist, stale entries fail), frontmatter/trigger-clause
+  contract, agent→skill references, catalog drift, and trigger test cases
+  for every agent/skill (`eval/trigger-cases.json`, ≥2 should + ≥2
+  should-not, nearest-neighbor negatives; missing/stale fails). Landing
+  run caught one real duplicated paragraph (lessons↔boundaries, now a
+  pointer) and two catalog drifts. **Repeated-escape rate** is now a
+  measured release criterion (`docs/repeated-escape-rate.md`): repeated =
+  escape of a class that already had a landed gate/regression/matrix/eval
+  defense before the delivery started (prose is not a defense), rate =
+  repeated ÷ total over the last 20 escapes, reported with counts;
+  release requires ≤20%, zero repeated hard-fail-class escapes, n≥10 or
+  explicit owner waiver. Evidence now carries `escapeClass` + `priorGate`
+  per escape, gate-enforced in the template (unmeasured fails). Skill+lint
+  experiment pre-registered in the same doc with kill criteria (repeated
+  prompt-authoring escape, zero value in window, or false-positive tax →
+  delete/demote).
+
 - **Objective-copy gate** (2026-12-21, no tag/release): prose + Judge
   `meta_copy` hard fail did not stop explanatory UI copy shipping
   repeatedly — no CI check looked at strings, "pervasive" was undefined,

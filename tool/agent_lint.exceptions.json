@@ -1,0 +1,7 @@
+{
+  "agents/judge.md": { "cap": 1200, "reason": "rubric detail; shrink toward docs/product-judge.md pointers" },
+  "agents/ux-designer.md": { "cap": 1300, "reason": "measured-UX budgets; shrink toward docs/ux-system.md pointers" },
+  "docs/boundaries.md": { "cap": 3800, "reason": "canonical boundary detail, loaded on demand; split by capability before growing" },
+  "docs/ux-system.md": { "cap": 2800, "reason": "canonical UX budgets/evidence contract, loaded on demand" },
+  "docs/flow-critique-2026-12-12.md": { "cap": 2100, "reason": "dated historical critique; frozen, not a living doc" }
+}

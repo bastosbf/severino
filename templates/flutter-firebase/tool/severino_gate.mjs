@@ -267,6 +267,17 @@ if (wantEvidence || (evidenceIfPresent && existsSync(evidencePath))) {
       (judge.escapedDefects ?? []).forEach((d, i) => {
         if (!d?.severity || !d?.journey || !d?.causeClass)
           fail(`evidence: judge.escapedDefects[${i}] needs severity, journey, causeClass — escapes are a process FAIL, logged not anecdotal`);
+        // Repeated-escape measurement (docs/repeated-escape-rate.md in
+        // Severino): escapeClass names the failure shape; priorGate names
+        // the gate/regression/eval case that already existed to catch this
+        // class before the delivery started, or null when the class is
+        // novel. priorGate non-null = repeated escape. Absent field =
+        // unmeasured, which fails: the rate must never be uncomputable.
+        if (typeof d?.escapeClass !== 'string' || !/^[a-z0-9][a-z0-9_-]*$/.test(d.escapeClass))
+          fail(`evidence: judge.escapedDefects[${i}] needs escapeClass slug naming the failure shape (repeated-escape measurement)`);
+        if (!('priorGate' in (d ?? {})) || (d.priorGate !== null &&
+            (typeof d.priorGate !== 'string' || !d.priorGate.trim())))
+          fail(`evidence: judge.escapedDefects[${i}] needs priorGate: existing gate/regression name, or null for a novel class (repeated-escape measurement)`);
         // Escape -> regression boundary: an escaped defect closes only
         // with an executable regression in the same change. Prose
         // lessons do not close escapes. regressionTest names an

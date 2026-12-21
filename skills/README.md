@@ -19,6 +19,7 @@ Reusable procedural modules (`SKILL.md`) that Severino agents load on demand. Fo
 | [severinify-project](severinify-project/SKILL.md) | Orchestrator |
 | [demo-video](demo-video/SKILL.md) | Orchestrator, UX Designer |
 | [retro-spec-pr](retro-spec-pr/SKILL.md) | Orchestrator, Judge, Tester |
+| [author-agent-skill](author-agent-skill/SKILL.md) | Orchestrator (on demand: creating/editing agents or skills) |
 
 ## Free-deploy pack (Flutter + Firebase)
 

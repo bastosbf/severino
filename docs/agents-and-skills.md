@@ -6,7 +6,7 @@ Design rule: **agents are roles with responsibilities and permissions; skills ar
 
 | Agent | Responsibility | Key outputs | Loads skills |
 |---|---|---|---|
-| **Orchestrator** (tech lead) | Decompose the brief, sequence work, keep state, decide when it is done | Task plan, progress file, final summary | plan-tasks, ship-pr, severinify-project, retro-spec-pr |
+| **Orchestrator** (tech lead) | Decompose the brief, sequence work, keep state, decide when it is done | Task plan, progress file, final summary | plan-tasks, ship-pr, severinify-project, retro-spec-pr, author-agent-skill |
 | **Spec** (product) | Turn the brief into requirements, completeness matrix, and testable acceptance criteria | `SPEC.md`, acceptance checklist (JSON), `.severino/completeness.json` | write-spec |
 | **Architect** | Design, interfaces, data model, trade-offs; keep scope minimal | `DESIGN.md`, ADRs when needed | explore-repo, api-design |
 | **UX Designer** | Visual identity, screens, states, copy; every screen reviewed before ship | Design notes, presentation-layer code | write-spec |
@@ -20,7 +20,7 @@ Deliberately out of v1: separate frontend/backend implementers and a docs agent.
 
 Each agent definition (`agents/<name>.md`) specifies: mission, inputs, outputs, allowed tools/permissions, skills it may load, handoff format, and stopping criteria.
 
-## Skills (13 core + 3 free-deploy)
+## Skills (14 core + 3 free-deploy)
 
 Each skill is a folder with `SKILL.md`: trigger description, inputs, procedure, anti-patterns ("never do X" rules first — they outperform example-heavy content), verification steps, and expected outputs.
 
@@ -39,11 +39,12 @@ Each skill is a folder with `SKILL.md`: trigger description, inputs, procedure, 
 | **severinify-project** | Existing project, or new feature on a Severino app | Intake, audit vs Severino standards, ranked gap report, safe fix slices, live verification; feature loop with same gates |
 | **demo-video** | Announce a new project or feature | Persuasive short video: pain → example conversation → app screen → edge/dedup case → resolution; synced narration, no overlapping text, honest preview caption |
 | **retro-spec-pr** | App/feature done, owner-found hole, or retroactive audit | Anonymized evidence + cause, batched ambiguity questions, dedup/privacy scan, spec-only landing in Severino (owner direct commit, else PR) with eval plan; never implements |
+| **author-agent-skill** | Creating/editing an agent or skill, or a trigger firing wrongly | Trigger first + test cases, caps, one canonical home per paragraph, catalogs wired, `tool/agent_lint.mjs` green, evidence plan or delete |
 | **flutter-firebase-setup** | New app on the free path | Firebase project (Spark), FlutterFire config, `firebase.json`, emulators; design inside free quotas |
 | **firebase-security-rules** | Any Firestore/Auth feature | Deny-by-default rules, per-user isolation, rules tests in emulator |
 | **deploy-flutter-firebase** | App ready to go online | GitHub Actions: analyze + test + build web + deploy Hosting; preview per PR, live on merge; verify URL |
 
-The first 13 are the general core; the last 3 are the free-deploy pack for the Flutter + Firebase template (see `skills/`).
+The first 14 are the general core; the last 3 are the free-deploy pack for the Flutter + Firebase template (see `skills/`). Authoring rules are machine-checked: `node tool/agent_lint.mjs` (agent/doc word caps, duplicated paragraphs, trigger test cases in `eval/trigger-cases.json`, catalog drift) runs in CI fail-closed; load `author-agent-skill` on demand when creating or editing an agent/skill.
 
 ## How they compose
 

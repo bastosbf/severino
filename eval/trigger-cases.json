@@ -1,0 +1,268 @@
+{
+  "_about": "Trigger test cases for every agent and skill (tool/agent_lint.mjs fails closed if any is missing, stale, or below 2 should + 2 should-not). Cases are request shapes, not topics; each should-not names the nearest neighbor that must win instead. When a description changes, re-check its cases in the same change.",
+  "agents": {
+    "architect": {
+      "shouldNotTrigger": [
+        "Write the spec the architecture must fit",
+        "Implement the design"
+      ],
+      "shouldTrigger": [
+        "Design the smallest architecture that fits this spec and the free tier",
+        "Choose interfaces and data model for the approved spec"
+      ]
+    },
+    "deploy": {
+      "shouldNotTrigger": [
+        "Judge whether the product is complete enough to ship",
+        "Write the feature code"
+      ],
+      "shouldTrigger": [
+        "Put the finished app online free and verify the live URL",
+        "Set up preview and live deploys for this app"
+      ]
+    },
+    "implementer": {
+      "shouldNotTrigger": [
+        "Independently review the code just written",
+        "Decide the product scope"
+      ],
+      "shouldTrigger": [
+        "Write the code for this task in a verified increment",
+        "Implement the next planned task and commit it"
+      ]
+    },
+    "judge": {
+      "shouldNotTrigger": [
+        "Fix the holes the verdict found",
+        "Write the unit tests"
+      ],
+      "shouldTrigger": [
+        "Give an independent verdict: is this a complete product or a working slice?",
+        "Score this delivery against the completeness matrix and hard fails"
+      ]
+    },
+    "orchestrator": {
+      "shouldNotTrigger": [
+        "Design the screens",
+        "Write the implementation"
+      ],
+      "shouldTrigger": [
+        "Sequence this brief through the team and decide when it is done",
+        "Decompose this new idea and keep state across stages"
+      ]
+    },
+    "reviewer": {
+      "shouldNotTrigger": [
+        "Score the product/UX completeness for handover",
+        "Implement the review fixes"
+      ],
+      "shouldTrigger": [
+        "Independently review this change; the author cannot review their own code",
+        "Approve or request changes on this diff"
+      ]
+    },
+    "spec": {
+      "shouldNotTrigger": [
+        "Choose the database schema",
+        "Plan the implementation tasks"
+      ],
+      "shouldTrigger": [
+        "Turn this idea into requirements and testable acceptance criteria",
+        "Critique the brief before anything is built"
+      ]
+    },
+    "tester": {
+      "shouldNotTrigger": [
+        "Decide whether the product is complete for its owner",
+        "Write the feature"
+      ],
+      "shouldTrigger": [
+        "Try to break the built app and verify it end to end live",
+        "Write and run tests against the acceptance criteria"
+      ]
+    },
+    "ux-designer": {
+      "shouldNotTrigger": [
+        "Write the backend rules",
+        "Give the final independent verdict"
+      ],
+      "shouldTrigger": [
+        "Design the screens, states, and copy within the mobile density budgets",
+        "Review every screen before ship against the visual budgets"
+      ]
+    }
+  },
+  "skills": {
+    "api-design": {
+      "shouldNotTrigger": [
+        "Implement the endpoint we already designed",
+        "Write the product spec for the billing feature"
+      ],
+      "shouldTrigger": [
+        "Design the API contract between the app and the new billing module",
+        "Define the data contract and error model for this integration"
+      ]
+    },
+    "author-agent-skill": {
+      "shouldNotTrigger": [
+        "Run the tester agent on this build",
+        "Write a spec for a new app feature"
+      ],
+      "shouldTrigger": [
+        "Create a new skill for reviewing database migrations",
+        "This skill never triggers when it should — fix its description",
+        "Edit the tester agent definition to add a handoff rule"
+      ]
+    },
+    "debug-failure": {
+      "shouldNotTrigger": [
+        "Write tests for the new checkout flow",
+        "Review this diff before merge"
+      ],
+      "shouldTrigger": [
+        "The build started failing after the last commit, find out why",
+        "This test passes locally and fails in CI — investigate"
+      ]
+    },
+    "demo-video": {
+      "shouldNotTrigger": [
+        "Write the release notes for this version",
+        "Design the landing page for the app"
+      ],
+      "shouldTrigger": [
+        "Make a short video announcing the new feature to users",
+        "Produce a demo clip showing the app conversation end to end"
+      ]
+    },
+    "deploy-flutter-firebase": {
+      "shouldNotTrigger": [
+        "Set up the Firebase project for a new app",
+        "Write Firestore security rules for user data"
+      ],
+      "shouldTrigger": [
+        "Put the app online with preview deploys per PR",
+        "The deploy pipeline is red, fix the workflow"
+      ]
+    },
+    "explore-repo": {
+      "shouldNotTrigger": [
+        "Implement the feature in the repo we already mapped",
+        "Review the diff that touches the entry point"
+      ],
+      "shouldTrigger": [
+        "Map this unfamiliar codebase before we change anything",
+        "Find the entry points and build commands in this repo"
+      ]
+    },
+    "firebase-security-rules": {
+      "shouldNotTrigger": [
+        "Deploy the app to Firebase Hosting",
+        "Add a login screen with email and password"
+      ],
+      "shouldTrigger": [
+        "Write Firestore rules so users only read their own documents",
+        "Review whether these security rules leak other users' data"
+      ]
+    },
+    "flutter-firebase-setup": {
+      "shouldNotTrigger": [
+        "Bring my existing app up to Severino standards",
+        "Fix the failing deploy workflow"
+      ],
+      "shouldTrigger": [
+        "Start a new Flutter app on the free Firebase plan",
+        "Wire Auth, Firestore, and Hosting into this fresh project"
+      ]
+    },
+    "implement-feature": {
+      "shouldNotTrigger": [
+        "Decide whether export belongs in the spec at all",
+        "Verify the finished export flow in the live app"
+      ],
+      "shouldTrigger": [
+        "Implement the next task from the approved plan",
+        "Build the export button described in the spec"
+      ]
+    },
+    "plan-tasks": {
+      "shouldNotTrigger": [
+        "Write the spec the plan would be based on",
+        "Implement the first task in the plan"
+      ],
+      "shouldTrigger": [
+        "Break the approved spec into ordered, verifiable tasks",
+        "Re-plan the remaining work after this blocker"
+      ]
+    },
+    "retro-spec-pr": {
+      "shouldNotTrigger": [
+        "Fix the bug the owner just reported in the app",
+        "Implement the improvement the retro spec proposed"
+      ],
+      "shouldTrigger": [
+        "The owner found a hole after handover — turn it into a Severino improvement spec",
+        "Retroactively audit this old project for lessons Severino should learn"
+      ]
+    },
+    "review-code": {
+      "shouldNotTrigger": [
+        "Threat-model the new login flow",
+        "Judge whether the finished product is complete for its owner"
+      ],
+      "shouldTrigger": [
+        "Review this diff for correctness and spec drift before merge",
+        "Check this change for simplicity and security issues"
+      ]
+    },
+    "security-review": {
+      "shouldNotTrigger": [
+        "General code review of this refactor diff",
+        "Write the Firestore rules for per-user isolation"
+      ],
+      "shouldTrigger": [
+        "Threat-review the new password reset flow",
+        "Check how we handle secrets and user data in this change"
+      ]
+    },
+    "severinify-project": {
+      "shouldNotTrigger": [
+        "Start a brand-new app from a one-sentence brief",
+        "Turn an escaped defect into a retro spec"
+      ],
+      "shouldTrigger": [
+        "Bring my existing app up to Severino standards",
+        "Add a new feature to this Severino app with the same gates"
+      ]
+    },
+    "ship-pr": {
+      "shouldNotTrigger": [
+        "Review the diff before it is ready to ship",
+        "Deploy the merged change to production"
+      ],
+      "shouldTrigger": [
+        "Prepare and land this reviewed change as a clean PR",
+        "Write the PR summary with verification evidence"
+      ]
+    },
+    "write-spec": {
+      "shouldNotTrigger": [
+        "Break the approved spec into tasks",
+        "Implement the feature the spec describes"
+      ],
+      "shouldTrigger": [
+        "Turn this app idea into a spec with acceptance criteria",
+        "Critique this feature brief and write the completeness matrix"
+      ]
+    },
+    "write-tests": {
+      "shouldNotTrigger": [
+        "Debug why this existing test is failing",
+        "Verify the live app end to end as a user"
+      ],
+      "shouldTrigger": [
+        "Write tests proving these acceptance criteria",
+        "Add a regression test for the bug we just fixed"
+      ]
+    }
+  }
+}

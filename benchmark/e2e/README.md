@@ -9,10 +9,13 @@ cost on coding tasks. This eval measures the product claim:
 > rules, green gates, journeys that actually work live, and how much
 > of the user's time it consumed.
 
-Release recommendation requires **both**: skills pay their context cost
-in the task benchmark **and** Severino wins here. Either alone is not
-enough — cheap process that ships unsafe apps, or safe apps at absurd
-cost/burden, both fail.
+Release recommendation requires **all three**: skills pay their context
+cost in the task benchmark, Severino wins here, **and** the
+repeated-escape rate is ≤20% with zero repeated hard-fail-class escapes
+(minimum n=10, else insufficient data — `docs/repeated-escape-rate.md`).
+Any one alone is not enough — cheap process that ships unsafe apps, safe
+apps at absurd cost/burden, or a system that keeps re-shipping known
+failure shapes all fail.
 
 ## Conditions
 

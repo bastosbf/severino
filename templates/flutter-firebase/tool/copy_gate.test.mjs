@@ -162,3 +162,27 @@ test('html copy is checked with the same patterns', () => {
   assert.ok(analyzeCopyItems(items)
     .some((v) => v.kind === 'meta_copy_pattern'));
 });
+
+test('interpolated data composites are not multi-sentence prose', () => {
+  const items = extractDartCopy(`
+    Widget build() => ListTile(
+      title: Text('$count $label'),
+      subtitle: Text('Block $block - Unit $unit · $status'),
+    );
+  `, 'lib/list_page.dart');
+  assert.deepEqual(analyzeCopyItems(items), []);
+});
+
+test('same error copy on several screens is consistency, not repetition', () => {
+  const err = 'Não foi possível carregar. Confira a conexão e recarregue.';
+  assert.deepEqual(kinds([
+    item(err, 'errorText'),
+    item(err, 'errorText', { file: 'lib/other_page.dart', line: 3 }),
+  ]), []);
+  // The same text as explanatory copy still fails repetition.
+  assert.ok(kinds([
+    item('Configure o canal para receber avisos de novas solicitações'),
+    item('Configure o canal para receber avisos de novas solicitações',
+      'helperText', { file: 'lib/other_page.dart', line: 3 }),
+  ]).includes('meta_copy_repeated'));
+});

@@ -164,7 +164,12 @@ escape adds a seeded case to `eval/ux/` in the fix change.
 test/gate/matrix check in the repo that would have caught it, added in
 the same change as the fix. The gate fails evidence where it is missing
 or points at a nonexistent file (`escape_without_regression`). A prose
-lesson, retro spec, or promise does not close an escape. Example entry:
-`{"severity":"high","journey":"sign-in","causeClass":"ux_miss","regressionTest":"test/sign_in_regression_test.dart"}`. Eval reports count
-escapes and owner interventions; a cheaper build that creates owner QA work
-is not cheaper.
+lesson, retro spec, or promise does not close an escape. Each entry also
+carries `escapeClass` (failure-shape slug) and `priorGate` (the defense
+that already existed for that class before the delivery started, or `null`
+when novel) — the gate fails evidence missing them, because the
+repeated-escape rate (`docs/repeated-escape-rate.md`, a release criterion)
+must always be computable. Example entry:
+`{"severity":"high","journey":"sign-in","causeClass":"ux_miss","escapeClass":"login_flash","priorGate":null,"regressionTest":"test/sign_in_regression_test.dart"}`.
+Eval reports count escapes, repeated escapes, and owner interventions; a
+cheaper build that creates owner QA work is not cheaper.

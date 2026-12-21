@@ -111,8 +111,12 @@ export const ALLOWLIST_KINDS = new Set(
 
 const normalize = (s) => s.toLowerCase().replace(/[…•]/g, ' ')
   .replace(/[^\p{L}\p{N} ]/gu, ' ').replace(/\s+/g, ' ').trim();
+// Ellipsis is not a sentence terminator: the extractor renders every
+// interpolation as '…', so counting it would flag data-composite copy
+// ('Block … · Unit …') as multi-sentence prose.
 const sentences = (s) =>
-  (s.match(/[.!?…]+(?=\s|$)/g) ?? []).length || (s.trim() ? 1 : 0);
+  (s.replace(/\.\.\.|…/g, ' ').match(/[.!?]+(?=\s|$)/g) ?? []).length ||
+  (s.trim() ? 1 : 0);
 const wordCount = (s) => s.split(/\s+/).filter(Boolean).length;
 
 // items: [{text, slot, file?, line?, context?}]
@@ -180,7 +184,11 @@ export function analyzeCopyItems(items, allowlist = []) {
 
   // Repeated copy: the same long explanation on several screens is
   // the pervasive shape budgets alone miss (each copy looks short).
-  const long = checked.filter((i) => normalize(i.text).length >= 40);
+  // Error copy is exempt here too: the same objective error on several
+  // screens is consistency, not repeated explanation (errors already
+  // get pattern exemption + larger budget above).
+  const long = checked.filter((i) => normalize(i.text).length >= 40 &&
+    i.slot !== 'errorText' && i.context !== 'error');
   const byNorm = new Map();
   for (const item of long) {
     const key = normalize(item.text);

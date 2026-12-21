@@ -195,7 +195,8 @@ test('AI-first without fallback/handoff fails as decorative AI', () => {
 });
 
 test('escaped defect without regression fails; with existing regression passes', () => {
-  const escape = { severity: 'high', journey: 'sign-in', causeClass: 'ux_miss' };
+  const escape = { severity: 'high', journey: 'sign-in', causeClass: 'ux_miss',
+    escapeClass: 'login_flash', priorGate: null };
   const noReg = run(fixture({ '.severino/evidence.json': validEvidence({ escapedDefects: [escape] }) }), ['--evidence']);
   assert.equal(noReg.code, 1);
   assert.match(noReg.out, /escape_without_regression/);
@@ -209,6 +210,24 @@ test('escaped defect without regression fails; with existing regression passes',
     'test/sign_in_regression_test.dart': '// regression: login flash on session restore',
   }), ['--evidence']);
   assert.equal(ok.code, 0, ok.out);
+});
+
+test('escaped defect without repeated-escape fields fails; priorGate names a repeat', () => {
+  const base = { severity: 'high', journey: 'sign-in', causeClass: 'ux_miss',
+    regressionTest: 'test/sign_in_regression_test.dart' };
+  const files = (d) => fixture({
+    '.severino/evidence.json': validEvidence({ escapedDefects: [d] }),
+    'test/sign_in_regression_test.dart': '// regression',
+  });
+  const unmeasured = run(files(base), ['--evidence']);
+  assert.equal(unmeasured.code, 1);
+  assert.match(unmeasured.out, /escapeClass slug/);
+  assert.match(unmeasured.out, /priorGate/);
+  const novel = run(files({ ...base, escapeClass: 'login_flash', priorGate: null }), ['--evidence']);
+  assert.equal(novel.code, 0, novel.out);
+  const repeated = run(files({ ...base, escapeClass: 'login_flash',
+    priorGate: 'eval/ux case 02-login-flash' }), ['--evidence']);
+  assert.equal(repeated.code, 0, repeated.out);
 });
 
 test('context budget caps fail closed in app gate', () => {

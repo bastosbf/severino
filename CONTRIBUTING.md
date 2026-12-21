@@ -12,7 +12,11 @@ itself stays English.
 ## Proposing an agent or a skill
 
 Skills are hypotheses, not assets. A skill costs context on every run; it
-must earn that cost.
+must earn that cost. Load `skills/author-agent-skill/SKILL.md` when
+creating/editing an agent or skill; `node tool/agent_lint.mjs` enforces
+the machine-checkable parts fail-closed in CI (agent/doc word caps,
+duplicated paragraphs, trigger test cases in `eval/trigger-cases.json`,
+catalog drift).
 
 - **New/changed skill:** include A/B evidence — the same benchmark task(s)
   run with and without the skill, n ≥ 3 per condition where quota allows,
