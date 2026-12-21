@@ -5,6 +5,18 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ## [Unreleased]
 
+### Added
+
+- **CI-mirror pre-push gate** (2026-12-21, no tag/release): template ships
+  `tool/prepush.mjs` — discovers the repo workflows and runs the local
+  equivalent of every pre-deploy `run:` step fail-closed before push
+  (secret/deploy steps skipped explicitly, unmirrorable expressions and
+  missing local tools fail, evidence hash binds the exact tree, any edit
+  after green invalidates). Generic principle: the workflow is the source
+  of truth, CI is never the first compiler, and a mirrorable CI red is a
+  process escaped defect. Self-tests 7/7. Retro:
+  `docs/retro-specs/2026-12-21-ci-mirror-prepush.md`.
+
 ### Changed
 
 - **UX Designer and Judge UX rewritten from scratch; measured UX boundary**

@@ -5,7 +5,9 @@
   "scripts": {
     "test:rules": "firebase emulators:exec --only firestore,auth \"node --test test/rules.test.mjs\"",
     "gate": "node tool/severino_gate.mjs --evidence-if-present",
-    "test:gate": "node --test tool/severino_gate.test.mjs"
+    "test:gate": "node --test tool/severino_gate.test.mjs",
+    "prepush": "node tool/prepush.mjs",
+    "test:prepush": "node --test tool/prepush.test.mjs"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^4.0.0",

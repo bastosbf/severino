@@ -106,6 +106,10 @@ grep -rn -e YOUR_FIREBASE_PROJECT_ID -e REPLACE_ME -e severino_app -e "Severino 
       `node tool/severino_gate.mjs --evidence` must pass; CI validates
       the file whenever it is committed (freshness: 7 days).
 
+- [ ] Pre-push mirror green on the final tree: `node tool/prepush.mjs`
+      discovers both workflows and runs every pre-deploy step locally
+      (gate, rules tests, pub get, analyze, test, build), fail-closed;
+      `--check` passes after the last edit. CI is never the first compiler.
 - [ ] Workflow gates on `flutter analyze` + `flutter test` before build.
       (Analyzer *infos* do not block a first deploy — see
       `analysis_options.yaml` — but errors do; fix errors, don't silence

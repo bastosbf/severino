@@ -13,7 +13,7 @@ description: Implement one task/feature in a small verified increment — code, 
 - Green provided tests alone aren't done while brief clauses remain unprobed; once every clause has a passing probe, stop — extra probing burns budget.
 
 ## Defaults (adapt freely)
-Smallest slice satisfying the item, repo conventions, your choice of approach/layout/naming/libraries within the stack. Run analyze/lint + relevant tests, commit descriptively (why), update progress/checklist with evidence.
+Smallest slice satisfying the item, repo conventions, your choice of approach/layout/naming/libraries within the stack. Run analyze/lint + relevant tests while iterating; before commit/push run the full CI mirror (`node tool/prepush.mjs`) on the final tree — partial local checks are iteration, the mirror is the gate. Commit descriptively (why), update progress/checklist with evidence.
 
 ## Done when
 Acceptance item demonstrably passes, repo builds clean, diff has no unrelated changes.
