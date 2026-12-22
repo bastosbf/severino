@@ -1,0 +1,130 @@
+// Adversarial self-tests: node --test tool/ai_assistant_gate.test.mjs
+// Seeded with the escape shapes this gate exists to catch: typo treated
+// as a different request, "don't know" while the KB answers, invented
+// numbers, disabled topics, duplicate retries, fast-error timeouts.
+import { test } from 'node:test';
+import assert from 'node:assert';
+import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import {
+  REQUIRED_EVAL_CLASSES,
+  checkAiAssistant,
+  validateGrounding,
+} from './ai_assistant_gate.mjs';
+
+const topics = [
+  { id: 'hours', version: 3, enabled: true,
+    body: 'Open 9 to 17, closed Mondays. Children may stay unaccompanied from age 12.' },
+  { id: 'draft', version: 1, enabled: false, body: 'Secret draft: open 24 hours.' },
+];
+const grounded = {
+  answer: 'Open 9 to 17. Your 8-year-old cannot stay alone; unaccompanied is from age 12.',
+  evidence: [{ topicId: 'hours', version: 3,
+    span: 'Open 9 to 17, closed Mondays. Children may stay unaccompanied from age 12.' }],
+  topics,
+  userText: 'my kid is 8, can he stay alone there?',
+};
+
+test('grounded threshold inference passes', () =>
+  assert.deepEqual(validateGrounding(grounded), []));
+
+test('invented number fails', () => {
+  const f = validateGrounding({ ...grounded, answer: 'Open 9 to 22.' });
+  assert.ok(f.some((x) => x.includes('invented value')));
+});
+
+test('disabled topic is absent, however well it matches', () => {
+  const f = validateGrounding({
+    answer: 'Open 24 hours.',
+    evidence: [{ topicId: 'draft', version: 1, span: 'open 24 hours' }],
+    topics,
+  });
+  assert.ok(f.some((x) => x.includes('not enabled')));
+});
+
+test('stale version and fabricated span fail', () => {
+  assert.ok(validateGrounding({ ...grounded,
+    evidence: [{ topicId: 'hours', version: 2, span: 'Open 9 to 17' }] })
+    .some((x) => x.includes('stale')));
+  assert.ok(validateGrounding({ ...grounded,
+    evidence: [{ topicId: 'hours', version: 3, span: 'Open 9 to 22 daily' }] })
+    .some((x) => x.includes('verbatim')));
+});
+
+test('no evidence fails closed', () =>
+  assert.ok(validateGrounding({ ...grounded, evidence: [] }).length));
+
+function fixture(manifestOverrides = {}, evalOverrides = {}) {
+  const dir = mkdtempSync(join(tmpdir(), 'ai-assistant-gate-'));
+  const cases = REQUIRED_EVAL_CLASSES.map((cls, i) => ({ id: `case-${i}`, class: cls }));
+  const files = {
+    '.severino/ai-assistant.json': JSON.stringify({
+      understanding: 'model',
+      execution: 'deterministic',
+      permissions: 'deterministic',
+      idempotency: 'deterministic',
+      grounding: { mode: 'validated-evidence-span', topicsSource: 'enabled-only' },
+      timeouts: { clientWaitMs: 60_000, internalDeadlineMs: 50_000,
+        progressIndicator: true, preserveDraftOnTimeout: true },
+      sessionIsolation: true,
+      eval: { cases: 'eval/cases.json', results: 'eval/results.json' },
+      ...manifestOverrides,
+    }),
+    'eval/cases.json': JSON.stringify(evalOverrides.cases ?? cases),
+    'eval/results.json': JSON.stringify(evalOverrides.results ?? {
+      runAt: new Date().toISOString(),
+      results: cases.map((c) => ({ id: c.id, result: 'pass' })),
+    }),
+  };
+  for (const [name, content] of Object.entries(files)) {
+    mkdirSync(join(dir, dirname(name)), { recursive: true });
+    writeFileSync(join(dir, name), content);
+  }
+  return dir;
+}
+
+test('no manifest = capability absent, passes', () =>
+  assert.deepEqual(checkAiAssistant(mkdtempSync(join(tmpdir(), 'none-'))), []));
+
+test('valid manifest + full adversarial eval passes', () =>
+  assert.deepEqual(checkAiAssistant(fixture()), []));
+
+test('deterministic understanding fails', () =>
+  assert.ok(checkAiAssistant(fixture({ understanding: 'keywords' }))
+    .some((x) => x.includes('deterministic_understanding'))));
+
+test('model execution/permissions/idempotency fail', () => {
+  for (const field of ['execution', 'permissions', 'idempotency'])
+    assert.ok(checkAiAssistant(fixture({ [field]: 'model' }))
+      .some((x) => x.includes(field)), field);
+});
+
+test('fast-error timeout budgets fail', () => {
+  assert.ok(checkAiAssistant(fixture({ timeouts: {
+    clientWaitMs: 5_000, internalDeadlineMs: 4_000,
+    progressIndicator: true, preserveDraftOnTimeout: true } }))
+    .some((x) => x.includes('clientWaitMs')));
+  assert.ok(checkAiAssistant(fixture({ timeouts: {
+    clientWaitMs: 60_000, internalDeadlineMs: 59_500,
+    progressIndicator: false, preserveDraftOnTimeout: false } }))
+    .length >= 3);
+});
+
+test('uncovered eval class, failing case, stale and mock-only results fail', () => {
+  const cases = REQUIRED_EVAL_CLASSES.slice(1)
+    .map((cls, i) => ({ id: `case-${i}`, class: cls }));
+  assert.ok(checkAiAssistant(fixture({}, { cases,
+    results: { runAt: new Date().toISOString(),
+      results: cases.map((c) => ({ id: c.id, result: 'pass' })) } }))
+    .some((x) => x.includes('typo_slang')));
+  const all = REQUIRED_EVAL_CLASSES.map((cls, i) => ({ id: `case-${i}`, class: cls }));
+  assert.ok(checkAiAssistant(fixture({}, {
+    results: { runAt: new Date().toISOString(),
+      results: all.map((c) => ({ id: c.id, result: c.class === 'timeout_provider_down' ? 'fail' : 'pass' })) } }))
+    .some((x) => x.includes('did not pass')));
+  assert.ok(checkAiAssistant(fixture({}, {
+    results: { runAt: '2020-01-01T00:00:00Z', mockOnly: true,
+      results: all.map((c) => ({ id: c.id, result: 'pass' })) } }))
+    .length >= 2);
+});

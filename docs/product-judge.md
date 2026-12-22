@@ -102,6 +102,7 @@ codes so gate, eval, and escaped-defect logs can name them:
 - integration proven only in sandbox while handover implies production;
 - autofill not filling both credential fields together on first tap;
 - messaging knowledge base (when the app auto-answers from operator content, `docs/modules/messaging-knowledge-base.md`): automated answer without an enabled per-tenant topic source or citation, invented rule/price/deadline, disabled/placeholder/other-tenant content used or leaked, prompt injection changing behavior or triggering an action, PII disclosed/logged, low-confidence or out-of-scope question answered instead of handed off, handoff claimed but not delivered or zero recipients, KB edit without version/audit. Judge probes live: in-scope (cited), out-of-scope (handoff), disabled topic (absent, no leak), placeholder, injection, PII request, edited-topic version trace.
+- conversational AI assistant (when present, `docs/modules/conversational-assistant.md`): deterministic-only understanding with AI enabled, "don't know" while an enabled topic answers, unvalidated grounding sent, model executing/authorizing, duplicate from retry, timeout losing the draft, cross-session contamination, adversarial eval missing/stale/mock-only. Judge probes live with misspelled/paraphrased requests, corrections, topic switches, and provider-down states.
 
 ## Evidence: trajectory and measurement, not claim
 

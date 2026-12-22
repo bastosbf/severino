@@ -46,6 +46,7 @@
       }
     ],
     "aiFirst": false,
+    "aiAssistant": false,
     "escapedDefects": []
   }
 }

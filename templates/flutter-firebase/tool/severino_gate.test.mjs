@@ -312,3 +312,19 @@ test('smoke timestamp age defaults to 7 days and supports --max-evidence-age-day
   assert.equal(fut.code, 1);
   assert.match(fut.out, /future/);
 });
+
+test('ai-assistant manifest with deterministic understanding fails the gate', () => {
+  const r = run(fixture({
+    '.severino/ai-assistant.json': JSON.stringify({ understanding: 'keywords' }),
+  }));
+  assert.equal(r.code, 1);
+  assert.match(r.out, /deterministic_understanding/);
+});
+
+test('evidence claiming an assistant without a manifest fails', () => {
+  const r = run(fixture({
+    '.severino/evidence.json': validEvidence({ aiAssistant: true }),
+  }), ['--evidence']);
+  assert.equal(r.code, 1);
+  assert.match(r.out, /ai_assistant_undeclared/);
+});

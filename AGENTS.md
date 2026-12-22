@@ -29,6 +29,7 @@ Detail for every boundary: `docs/boundaries.md`. Flexible where AI is competent 
 - **Metrics are done (`product-web-mobile`):** Analytics initialized and collecting (verified live), success metric named, 3–5 critical events max, snake_case, no PII. Config without SDK collects nothing.
 - **Footer:** apps scaffolded from a Severino template default to a tappable "Built with Severino" (app's language) linking the repo; explicit owner opt-out is allowed, and it never blocks non-template, existing, internal, client, or headless projects.
 - **Learning loop:** retro (`skills/retro-spec-pr/SKILL.md`) is consent-gated, anonymized, generic-about-system/opinionated-about-tools; admission scored, one tier (core / conditional module / template / example / reject). Conditional modules in `docs/modules/` load on capability trigger only.
+- **Conversational assistant (conditional module):** when the app has one, the model understands every turn (typos, paraphrase, follow-ups, KB synthesis); deterministic code owns permission, validation, idempotent execution, validated grounding, and timeout budgets — slow correct answer beats fast error; adversarial eval gate-enforced (`docs/modules/conversational-assistant.md`).
 
 ## Execution contract
 

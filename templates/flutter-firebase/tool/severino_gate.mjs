@@ -17,6 +17,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { checkCopyGate } from './copy_gate.mjs';
+import { checkAiAssistant } from './ai_assistant_gate.mjs';
 
 const args = process.argv.slice(2);
 const rootIdx = args.indexOf('--root');
@@ -35,6 +36,7 @@ const SKIP_FILES = new Set([
   'SETUP.md', 'PREFLIGHT.md', // template docs legitimately name placeholders
   'tool/severino_gate.mjs', 'tool/severino_gate.test.mjs', // pattern definitions
   'tool/copy_gate.mjs', 'tool/copy_gate.test.mjs',
+  'tool/ai_assistant_gate.mjs', 'tool/ai_assistant_gate.test.mjs',
 ]);
 const TEXT_EXT = /\.(dart|ya?ml|json|md|html|js|mjs|ts|txt|rules|gradle|properties)$/i;
 
@@ -162,6 +164,13 @@ if (/signInWith|createUserWith|AutofillHints\.password/.test(libText)) {
 // generic meta patterns, repeated-copy and density limits, with a
 // justified allowlist for guide/error/destructive-confirm copy.
 for (const f of checkCopyGate(root)) fail(f);
+
+// --- 4b3. Conversational AI assistant (conditional module) ----------------
+// Model understands every turn; code decides/executes deterministically;
+// grounding validated against literal evidence; slow answer beats fast
+// error; adversarial eval covering every required class. Enforced when
+// .severino/ai-assistant.json declares the capability.
+for (const f of checkAiAssistant(root)) fail(f);
 
 // --- 4c. Context budget (always-loaded prose caps, fail-closed) ------------
 // AGENTS.md < 1,200 words, each skills/*/SKILL.md < 600, when present.
@@ -343,6 +352,9 @@ if (wantEvidence || (evidenceIfPresent && existsSync(evidencePath))) {
             fail(`${at}: primaryAction not in thumb reach on mobile (desktop_first)`);
         });
       }
+      if (judge.aiAssistant === true &&
+          !existsSync(join(root, '.severino/ai-assistant.json')))
+        fail('evidence: judge.aiAssistant true but .severino/ai-assistant.json missing — assistant contract undeclared (ai_assistant_undeclared)');
       if (judge.aiFirst === true) {
         const ai = judge.aiUx ?? {};
         for (const field of ['contextualIntent', 'dismissibleSuggestions',

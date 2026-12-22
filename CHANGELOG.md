@@ -7,6 +7,30 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ### Added
 
+- **Conversational AI assistant module + gate** (2026-12-22, no
+  tag/release): new conditional module
+  `docs/modules/conversational-assistant.md` — the model understands
+  every turn (typos, slang, paraphrase, follow-ups, corrections, KB
+  synthesis); deterministic code owns tenant/role/permission, validation,
+  confirmation, idempotent execution, audit, and cost caps. A
+  deterministic matcher is only a shortcut whose miss escalates to the
+  model; "don't know" while an enabled topic answers is an escaped
+  defect. Grounding is validated by code before sending (literal
+  evidence span in the cited enabled topic + version, answer numbers
+  ⊆ evidence ∪ user message). Timeout budgets prefer a slow correct
+  answer over a fast error (60s interactive default, progress state,
+  draft preserved, retry never duplicates); sessions isolated; no-AI
+  mode is declared limited, never pretend. Template ships
+  `tool/ai_assistant_gate.mjs` (wired into `severino_gate.mjs`,
+  self-tests 11/11): apps declaring `.severino/ai-assistant.json` fail
+  closed on deterministic understanding, model-side
+  execution/permissions/idempotency, unvalidated grounding, weak
+  timeouts, or an adversarial eval (12 required classes, real
+  model/path) that is uncovered, failing, stale, or mock-only; evidence
+  claiming an assistant without the manifest fails. Messaging KB module
+  answering contract updated to the same hybrid: model understanding,
+  matcher-miss escalation, validated grounding.
+
 - **author-agent-skill + agent lint + repeated-escape rate** (2026-12-21,
   no tag/release): creating/editing agents/skills loads the new on-demand
   skill `skills/author-agent-skill/SKILL.md` (17 skills total; trigger

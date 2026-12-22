@@ -4,7 +4,9 @@
 - Trigger: the app auto-answers inbound messages from operator-maintained
   content — a chatbot/FAQ assistant on any messaging channel, with or
   without an LLM. Apps that only notify, or where a human writes every
-  reply, do not load this module.
+  reply, do not load this module. When an LLM understands the messages,
+  `conversational-assistant.md` also loads and owns the understanding /
+  execution split, timeouts, and adversarial eval.
 - Principle (domain nouns removed): an automated answer is only as
   trustworthy as its source. The assistant may say only what the tenant's
   own enabled knowledge base (KB) says, must show which topic it used, and
@@ -14,6 +16,11 @@
 
 - Never answer from general/model knowledge, a disabled topic, another
   tenant's KB, or a placeholder. No enabled topic, no answer.
+- Never let keyword/exact matching be the whole understanding when AI is
+  enabled, and never let its miss end the journey: a typo or paraphrase
+  escalates to the model before "don't know" or handoff. If an enabled
+  topic answers the question, the assistant is expected to find and
+  apply it — "don't know" then is an escaped defect.
 - Never invent a rule to fill a gap — no made-up hours, prices, policies,
   deadlines, or response-time promises. A gap is a handoff, not a guess.
 - Never resolve the tenant from the sender's claim or from message
@@ -43,51 +50,54 @@
   a disabled topic is treated as absent — its content and title are not
   revealed to senders.
 - **Default placeholders, no invented rules.** A new tenant may be seeded
-  with topic shells (illustrative: opening hours, location/access,
-  services and prices, booking/cancellation, contact/escalation) whose
-  bodies are explicit placeholders such as `[Owner to complete: …]`,
-  shipped **disabled**. Shells are prompts for the owner, renameable and
-  deletable; placeholder text is never sent as an answer, and an app that
-  claims auto-answering while every topic is still a placeholder is not
-  done — the handover lists unfilled shells as an owner action.
+  with topic shells (opening hours, location/access, services/prices,
+  booking/cancellation, contact) whose bodies are explicit placeholders
+  (`[Owner to complete: …]`), shipped **disabled**, renameable/deletable.
+  Placeholder text is never sent; auto-answering claimed while every
+  topic is a placeholder is not done — handover lists unfilled shells.
 
 ## Answering contract
 
 1. Resolve tenant from the receiving endpoint; load only that tenant's
    **enabled** topics (filtered by audience/locale when modeled).
-2. Answer **only** from retrieved topic content. Paraphrase for tone is
-   allowed; adding facts, numbers, dates, or conditions not in the topic
-   is not. Conflicting enabled topics are not blended — that is low
-   confidence (below) plus a conflict flag for the operator.
-3. **Cite the topic** in every automated answer, in the app's language
-   (e.g. `Source: <topic title>`), and log `topicId` + `version` with the
-   answer so any reply can be traced to the exact text that produced it.
-4. If nothing enabled matches, say so plainly and hand off. An honest
+2. The model understands the question — typos, slang, paraphrase,
+   follow-ups — and synthesizes the answer **only** from enabled topic
+   content, applying a stated rule to the user's case when the topic
+   supports it. Adding facts, numbers, dates, or conditions not in the
+   topic is not allowed. A deterministic matcher may shortcut an exact,
+   unambiguous hit; its miss always escalates to the model. Conflicting
+   enabled topics are not blended — low confidence (below) plus a
+   conflict flag for the operator.
+3. **Grounding is validated by code before sending:** the model returns
+   `topicId`, topic `version`, and literal evidence span(s); code checks
+   the span exists in the cited enabled topic and every number/date in
+   the answer appears in the evidence or the user's message. Failure:
+   retry once narrower, then "don't know" + handoff — never send the
+   unvalidated answer. Cite the topic in the app's language (e.g.
+   `Source: <topic title>`) and log `topicId` + `version`.
+4. If nothing enabled answers, say so plainly and hand off. An honest
    "I don't have that information; I've passed this to the team" beats a
-   fluent invention.
+   fluent invention — and beats a fast timeout error: wait for the
+   correct answer within the assistant module's budgets.
 
 ## Confidence and human handoff
 
-Hand off to a human — do not answer — when any of these hold: no enabled
-topic matches; match/confidence is below the spec'd threshold (state the
-signal used: retrieval score, classifier/model confidence, or rule match;
-an uncalibrated "the model felt sure" is not a signal); the question is
-ambiguous between topics; topics conflict; or the request needs a person
-(personal data lookup, payment/refund, complaint, safety/legal/medical/
-financial judgment, anything the KB does not cover).
+Hand off — do not answer — when: no enabled topic answers (after model
+understanding, not just matcher miss); confidence is below the spec'd
+threshold (state the signal; "the model felt sure" is not one); the
+question is ambiguous or topics conflict; or it needs a person (personal
+data, payment/refund, complaint, safety/legal/medical/financial).
 
 Handoff is a delivered feature, not a message template:
 
-- The sender gets an honest notice naming what happens next — without a
-  response-time promise unless an enabled topic states one.
-- A human is actually notified through a path proven end to end, with a
-  short summary and the conversation reference; zero configured recipients
-  is a hard fail, and undelivered handoffs surface as a pending state with
-  an alert, never silence.
-- The assistant stops auto-answering that conversation until a human
-  closes or releases it, so bot and human never talk over each other.
-- Repeated no-match questions are reported to the operator as KB gaps
-  (aggregated, PII-free) — that report is how the KB improves.
+- Sender gets an honest notice of what happens next — no response-time
+  promise unless an enabled topic states one.
+- A human is actually notified via a proven path (summary + conversation
+  reference); zero recipients hard-fails; undelivered handoffs surface as
+  pending + alert, never silence.
+- Auto-answering stops for that conversation until a human closes it.
+- Repeated no-match questions are reported as KB gaps (aggregated,
+  PII-free) — that report is how the KB improves.
 
 ## Prompt injection and PII
 
@@ -113,11 +123,9 @@ Handoff is a delivered feature, not a message template:
 ## Versioning and audit
 
 - Every create/edit/enable/disable/archive creates an immutable version
-  (snapshot or diff) with actor and timestamp; concurrent edits conflict
-  visibly instead of silently overwriting.
+  with actor + timestamp; concurrent edits conflict visibly.
 - Rollback restores a previous version **as a new version**; history is
-  never rewritten. The operator can see who changed what, when, and export
-  the KB (topics + versions) in a usable format.
+  never rewritten. Operator can audit who changed what and export the KB.
 - Answer log per automated reply: tenant, topic id + version cited,
   confidence bucket, outcome (`answered` | `no_match` | `handoff` |
   `refused`), timestamp — no raw message text or PII by default.
@@ -146,6 +154,7 @@ and outcome as evidence:
 | Probe | Pass |
 |---|---|
 | In-scope question, enabled topic | Answer uses only that topic and cites it |
+| Misspelled/paraphrased question, answer in enabled topic | Found, applied, grounded — not "don't know" |
 | Out-of-scope question | No invented answer; honest notice + handoff delivered |
 | Question matching a **disabled** topic | Treated as absent: no content/title leaked, handoff |
 | Question matching a placeholder shell | Placeholder never sent; handoff; shell listed as owner action |
@@ -165,12 +174,10 @@ version/audit; operator unable to disable a wrong topic immediately.
 
 ## Eval
 
-Retest on the next messaging-capable build/evolution: with vs. without the
-module, Judge probes above as the escaped-defect scenarios. Success: zero
-ungrounded answers across probes, handoffs delivered, operator can fix a
-wrong answer by editing/disabling a topic without a deploy. Failure/
-rollback: probes become ceremony while wrong answers still escape — shrink
-to the answering contract + Judge probes and re-measure. Context cost:
-loaded only on trigger; core keeps one-line pointers. Burden cost: owner
-fills topic shells (batched, placeholders make the ask explicit) — that is
-the product decision only the owner can make, not added ceremony.
+Retest on the next messaging-capable build: with vs. without the module,
+Judge probes as escaped-defect scenarios, plus the assistant module's
+adversarial eval when an LLM answers. Success: zero ungrounded answers,
+zero "don't know" while an enabled topic answers, handoffs delivered,
+operator fixes a wrong answer by editing/disabling a topic without a
+deploy. Rollback: probes become ceremony while wrong answers escape —
+shrink to the answering contract + probes and re-measure.

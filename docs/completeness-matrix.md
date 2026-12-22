@@ -79,7 +79,7 @@ can edit/enable/disable, placeholder shells shipped disabled, answers only
 from enabled topics with citation, low-confidence/out-of-scope handoff
 delivered to a human, injection/PII guards, versioning/audit — cells for
 enabled match, no match, disabled topic, placeholder, other tenant,
-injection, and zero-recipient handoff.
+injection, and zero-recipient handoff. Conversational AI assistant (`docs/modules/conversational-assistant.md`): assistant × role × ask/act/confirm/correct/cancel, with AI-off, provider-down, timeout, ambiguous, duplicate-submission, new-session, and budget-spent states, plus adversarial-eval evidence.
 
 Scale depth to risk: a personal list needs fewer cells than staff + PII, but
 never zero. `later` is allowed only with reason, risk, and what trigger would
