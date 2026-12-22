@@ -67,6 +67,22 @@ against Severino standards (auth model, rules in CI, gates, footer,
 analytics, live E2E), a gap report ranked by risk, then safe fix slices. New
 features on a Severino app follow the same loop at smaller scale.
 
+### Claude Code plugin (skills-only)
+
+Severino also installs as a Claude Code plugin — the 17 skills, generated
+from `skills/` by `tool/build_plugin.mjs` (never hand-edited;
+`npm run plugin:check` fails on drift). No agents, hooks, or MCP server
+in this package yet.
+
+```text
+/plugin marketplace add bastosbf/severino
+/plugin install severino@severino
+```
+
+Skills then trigger by description or explicitly, e.g.
+`/severino:write-spec`. The full contract stays in `AGENTS.md`; the
+plugin is the portable skills layer, not a second Severino.
+
 No agent handy? The template also works by hand:
 [templates/flutter-firebase/SETUP.md](templates/flutter-firebase/SETUP.md),
 with [PREFLIGHT.md](templates/flutter-firebase/PREFLIGHT.md) before your
@@ -138,15 +154,10 @@ tested app in one day; see the honest critiques in
 `docs/flow-critique-2026-12-12.md` and `docs/clean-room-2026-12-12.md`). Not yet stranger-proven: a clean-room run
 with fresh accounts, following only these docs, is the next gate. Skills
 are hypotheses until benchmark A/B data (n ≥ 3) says otherwise. See
-[docs/agents-and-skills.md](docs/agents-and-skills.md) for the catalog,
-[docs/change-tiering.md](docs/change-tiering.md) for scaling from small fixes
-to greenfield apps (Core vs. Packs), and
-[docs/benchmark.md](docs/benchmark.md) for the methodology. Run repo checks
-locally with `npm run check` (enforced in `.github/workflows/ci.yml`).
+[docs/agents-and-skills.md](docs/agents-and-skills.md) for the catalog and
+[docs/benchmark.md](docs/benchmark.md) for the methodology.
 
-Apps scaffolded from a Severino template default to a small "Built with
-Severino" footer linking back here — explicit owner opt-out is allowed, and it
-never blocks non-template, internal, client, or headless projects.
+Apps built with Severino carry a small "Built with Severino" footer linking back here - free to use, attribution appreciated and expected.
 
 ## License
 

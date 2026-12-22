@@ -1,0 +1,24 @@
+{
+  "name": "severino",
+  "owner": {
+    "name": "Bruno Bastos"
+  },
+  "metadata": {
+    "description": "Opinionated software-delivery skills: product critique, spec, UX, build, test, review, deploy — strong at boundaries, flexible elsewhere."
+  },
+  "plugins": [
+    {
+      "name": "severino",
+      "source": "./plugin/claude",
+      "description": "Opinionated software-delivery skills: product critique, spec, UX, build, test, review, deploy — strong at boundaries, flexible elsewhere.",
+      "version": "0.1.0",
+      "license": "MIT",
+      "keywords": [
+        "skills",
+        "software-delivery",
+        "flutter",
+        "firebase"
+      ]
+    }
+  ]
+}

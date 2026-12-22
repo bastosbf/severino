@@ -1,0 +1,17 @@
+{
+  "name": "severino",
+  "version": "0.1.0",
+  "description": "Opinionated software-delivery skills: product critique, spec, UX, build, test, review, deploy — strong at boundaries, flexible elsewhere.",
+  "author": {
+    "name": "Bruno Bastos"
+  },
+  "homepage": "https://github.com/bastosbf/severino",
+  "repository": "https://github.com/bastosbf/severino",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "software-delivery",
+    "flutter",
+    "firebase"
+  ]
+}

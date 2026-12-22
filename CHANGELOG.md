@@ -7,6 +7,17 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ### Added
 
+- **Claude Code plugin, skills-only** (2026-12-22, no tag/release):
+  Severino installs as a plugin from this repo as its own marketplace
+  (`/plugin marketplace add bastosbf/severino`, then
+  `/plugin install severino@severino`). One source of truth: the 17
+  skills in `skills/` generate the package in `plugin/claude/` plus
+  `.claude-plugin/marketplace.json` via `tool/build_plugin.mjs`;
+  `--check` (wired into `npm run check`) fails closed on hand-edited,
+  missing, or orphan generated files and on weak skill triggers.
+  Skills-only by design for this first package — no agents, hooks, or
+  MCP server yet; `AGENTS.md` remains the full contract. Self-tests 4/4.
+
 - **Conversational AI assistant module + gate** (2026-12-22, no
   tag/release): new conditional module
   `docs/modules/conversational-assistant.md` — the model understands
