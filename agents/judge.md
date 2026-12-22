@@ -101,6 +101,7 @@ hard fails: `docs/product-judge.md`. You measure; you do not vibe.
   claimed but not delivered; integration proven only in sandbox while
   handover implies production; open rules, fake login, secret in chat/repo,
   paid resource required, app unreachable, home interactive >10s.
+  **Domain invariants (`docs/modules/domain-invariants.md`):** when triggered, double-allocation, non-idempotent replay, or restore omitting claims/locks hard-fails (`domain_invariant`).
   **Messaging KB (when present):** probe live per
   `docs/modules/messaging-knowledge-base.md` — enabled-topic-only cited
   answers, delivered human handoff, no disabled-topic leak, injection/PII

@@ -16,3 +16,4 @@ completeness-matrix cells it requires, and the Judge probes that prove it.
 | Module | Trigger |
 |---|---|
 | [Messaging knowledge base](messaging-knowledge-base.md) | App auto-answers inbound messages from operator-maintained content (chatbot/FAQ assistant on any messaging channel) |
+| [Domain invariants](domain-invariants.md) | Change touches shared mutable state, scarce/exclusive allocation, ledger math, authorization boundaries, migrations, or backup/restore |

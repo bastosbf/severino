@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Context budget
+        run: node tool/context_budget.mjs
+
+      - name: Agent and skill lint
+        run: node tool/agent_lint.mjs
+
+      - name: Tooling unit tests
+        run: node --test tool/*.test.mjs templates/flutter-firebase/tool/*.test.mjs
+
+      - name: UX Judge seeded eval
+        run: node eval/ux/run_ux_eval.mjs
