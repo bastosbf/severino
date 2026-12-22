@@ -1,0 +1,16 @@
+{
+  "name": "severino",
+  "private": true,
+  "type": "module",
+  "description": "Opinionated AI agents, reusable skills, and templates for software engineering delivery.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "budget": "node tool/context_budget.mjs",
+    "lint": "node tool/agent_lint.mjs",
+    "test": "node --test tool/*.test.mjs templates/flutter-firebase/tool/*.test.mjs",
+    "eval:ux": "node eval/ux/run_ux_eval.mjs",
+    "check": "npm run budget && npm run lint && npm test && npm run eval:ux"
+  }
+}

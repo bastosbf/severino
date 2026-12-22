@@ -283,3 +283,32 @@ test('meta copy fails the gate; objective copy and justified allowlist pass', ()
   assert.equal(unjustified.code, 1);
   assert.match(unjustified.out, /copy_allowlist_invalid/);
 });
+
+test('smoke timestamp age defaults to 7 days and supports --max-evidence-age-days', () => {
+  const tenDaysAgo = new Date(Date.now() - 10 * 24 * 3600 * 1000).toISOString();
+  const future = new Date(Date.now() + 2 * 3600 * 1000).toISOString();
+  const stale = JSON.parse(validEvidence());
+  stale.smoke.timestamp = tenDaysAgo;
+  const staleFiles = { '.severino/evidence.json': JSON.stringify(stale) };
+
+  const def = run(fixture(staleFiles), ['--evidence']);
+  assert.equal(def.code, 1);
+  assert.match(def.out, /older than 7 days/);
+
+  const custom = run(fixture(staleFiles), ['--evidence', '--max-evidence-age-days', '30']);
+  assert.equal(custom.code, 0, custom.out);
+
+  const disabled = run(fixture(staleFiles), ['--evidence', '--max-evidence-age-days', '0']);
+  assert.equal(disabled.code, 0, disabled.out);
+
+  const badArg = run(fixture(staleFiles), ['--evidence', '--max-evidence-age-days', '-1']);
+  assert.equal(badArg.code, 1);
+  assert.match(badArg.out, /non-negative number/);
+
+  const futureEv = JSON.parse(validEvidence());
+  futureEv.smoke.timestamp = future;
+  const fut = run(fixture({ '.severino/evidence.json': JSON.stringify(futureEv) }),
+    ['--evidence', '--max-evidence-age-days', '0']);
+  assert.equal(fut.code, 1);
+  assert.match(fut.out, /future/);
+});

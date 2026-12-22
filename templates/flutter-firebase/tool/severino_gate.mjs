@@ -9,6 +9,7 @@
 //   node tool/severino_gate.mjs --evidence           + require .severino/evidence.json
 //   node tool/severino_gate.mjs --evidence-if-present validate evidence only if committed
 //   node tool/severino_gate.mjs --completeness       require .severino/completeness.json
+//   node tool/severino_gate.mjs --max-evidence-age-days <N>  smoke age limit (default 7; 0 disables)
 //   node tool/severino_gate.mjs --root <dir>         check another directory (tests)
 //
 // Exit 1 with one line per failure. Secret-scan reports file:line and the
@@ -23,6 +24,8 @@ const root = rootIdx >= 0 ? args[rootIdx + 1] : process.cwd();
 const wantEvidence = args.includes('--evidence');
 const evidenceIfPresent = args.includes('--evidence-if-present');
 const wantCompleteness = args.includes('--completeness');
+const ageIdx = args.indexOf('--max-evidence-age-days');
+const maxEvidenceAgeDays = ageIdx >= 0 ? Number(args[ageIdx + 1]) : 7;
 
 const failures = [];
 const fail = (msg) => failures.push(msg);
@@ -246,8 +249,12 @@ if (wantEvidence || (evidenceIfPresent && existsSync(evidencePath))) {
       if (typeof s.homeInteractiveMs !== 'number' || s.homeInteractiveMs > 10_000)
         fail('evidence: smoke.homeInteractiveMs missing or >10000 — home gate failed/unrecorded');
       const age = Date.now() - Date.parse(s.timestamp ?? '');
-      if (!(age >= 0 && age < 7 * 24 * 3600 * 1000))
-        fail('evidence: smoke timestamp missing, future, or older than 7 days — re-run smoke');
+      if (!Number.isFinite(maxEvidenceAgeDays) || maxEvidenceAgeDays < 0)
+        fail('evidence: --max-evidence-age-days must be a non-negative number');
+      else if (!(age >= 0))
+        fail('evidence: smoke timestamp missing, invalid, or in the future — re-run smoke');
+      else if (maxEvidenceAgeDays > 0 && age >= maxEvidenceAgeDays * 24 * 3600 * 1000)
+        fail(`evidence: smoke timestamp older than ${maxEvidenceAgeDays} days — re-run smoke or pass --max-evidence-age-days`);
       const judge = ev.judge ?? {};
       if (judge.verdict !== 'pass')
         fail('evidence: judge.verdict !== "pass" — independent product/UX Judge must pass');

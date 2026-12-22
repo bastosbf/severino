@@ -16,7 +16,7 @@
       "chromePct": 22,
       "noticePct": 0,
       "primaryContentPct": 68,
-      "primaryActionVisible": true
+      "primaryActionVisible": false
     },
     "feedback": {
       "maxStackedNotices": 0,
