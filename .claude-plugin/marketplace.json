@@ -11,7 +11,7 @@
       "name": "severino",
       "source": "./plugin/claude",
       "description": "Opinionated software-delivery skills: product critique, spec, UX, build, test, review, deploy — strong at boundaries, flexible elsewhere.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "license": "MIT",
       "keywords": [
         "skills",

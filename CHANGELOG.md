@@ -5,6 +5,24 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Plugin version-bump gate** (2026-12-23, no tag/release): marketplace
+  installs only receive an update when the plugin version changes, and
+  `PLUGIN_VERSION` was a fixed constant — a skill fix could publish
+  without ever reaching installed users. `tool/plugin_release.json` now
+  records `{version, contentHash}` of the registered package;
+  `build_plugin.mjs --check` (in `npm run check`) and the build itself
+  fail closed when packaged skills change without a bump above the
+  recorded version, with no waiver flag. Plugin bumped 0.1.0 → 0.1.1 to
+  register the current state. Seeded tests: skill edit/add/remove
+  without bump fails, with bump passes; missing/malformed record fails
+  closed (self-tests 8/8). Install smoke with the real Claude Code CLI
+  (2.1.357): marketplace and plugin manifests validate, marketplace add
+  + install succeed, `severino@severino` 0.1.1 enabled with all 17
+  skills; executing a skill still needs a logged-in session and was
+  not proven here.
+
 ### Added
 
 - **Claude Code plugin, skills-only** (2026-12-22, no tag/release):

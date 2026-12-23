@@ -71,8 +71,12 @@ features on a Severino app follow the same loop at smaller scale.
 
 Severino also installs as a Claude Code plugin — the 17 skills, generated
 from `skills/` by `tool/build_plugin.mjs` (never hand-edited;
-`npm run plugin:check` fails on drift). No agents, hooks, or MCP server
-in this package yet.
+`npm run plugin:check` fails on drift). Installed users only receive an
+update when the plugin version changes, so the check also fails closed
+when packaged skills change without a `PLUGIN_VERSION` bump above the
+release recorded in `tool/plugin_release.json` — the build itself
+refuses to bless new content under an old version. No agents, hooks, or
+MCP server in this package yet.
 
 ```text
 /plugin marketplace add bastosbf/severino

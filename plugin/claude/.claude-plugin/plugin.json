@@ -1,6 +1,6 @@
 {
   "name": "severino",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Opinionated software-delivery skills: product critique, spec, UX, build, test, review, deploy — strong at boundaries, flexible elsewhere.",
   "author": {
     "name": "Bruno Bastos"
