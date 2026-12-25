@@ -342,3 +342,17 @@ under the old rules and keep their old verdicts — the proxy never
 retroactively decides an anticipated or historical run. A version 1
 record dated after 2026-12-25, or a version 2 record dated before
 2026-12-26, fails validation.
+
+**Amendment 2026-12-25 (setup unblocked, before decidable runs).**
+Analytics enabled on the sandbox project; measurementId `G-P7B6MBB0BV`
+inserted in every condition config, SDK init added where missing
+(minimal no-PII `app_open` plus each app's existing named events).
+Root cause of the stale deploy was a hardcoded `<base href="/b/">`
+breaking `flutter build web --base-href` (deploy skipped); fixed to
+the `$FLUTTER_BASE_HREF` placeholder, with a template gate regression.
+Deploy proven live 2026-12-25: marker `2026-12-25-base-href-analytics`
+served at `/version.txt` ~3min after push, condition URLs serving new
+content, collect endpoint accepted an `app_open` event (204) for the
+property. Owner account claimed in the brief-3 D-condition app with
+fresh sign-in and owner reads verified. Pre-flight for 26/28 stays:
+marker must serve new content before building, else stop and escalate.
