@@ -104,6 +104,7 @@ function classify(step) {
   if (step.kind === 'uses') return { action: 'skip', why: 'setup/action step; tool must exist locally' };
   if (/secrets\./.test(step.cmd)) return { action: 'skip', why: 'references secrets (deploy/credential step)' };
   if (/(^|\n)\s*firebase\s+deploy\b/.test(step.cmd)) return { action: 'skip', why: 'deploy step' };
+  if (/verify_live_deploy\.mjs/.test(step.cmd)) return { action: 'skip', why: 'post-deploy live verification; needs the deployed commit marker (CI-only)' };
   if (/\$\{\{/.test(step.cmd)) return { action: 'fail', why: 'unresolvable ${{ }} expression — cannot mirror faithfully' };
   // Global installs are setup, not checks: never mutate the machine to
   // mirror CI. The installed tool must already exist or its step fails.

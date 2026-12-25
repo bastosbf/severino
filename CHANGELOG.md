@@ -17,6 +17,25 @@ pre-1.0: minor = new capability, patch = fixes/docs.
   exist. Result records use `benchmark/e2e/result-record.template.json`
   and must pass `tool/eval_record.mjs` (fail-closed; unmetered tokens
   read undecidable, never invented; tie costing more does not pay).
+  Amended 2026-12-25, before either decidable run: builder tokens are
+  not exposed by the runtime, so a declared metering proxy (gross loaded
+  context words with a fixed counting method, wall-clock, tool/subagent
+  calls, questions/interventions) decides the cost legs under the same
+  thresholds — the 6,000-word B−D context cap is unchanged. Record
+  schema v2 requires complete proxy metering (missing = undecidable,
+  never a win); v1 records dated ≤ 2026-12-25 stay valid with their
+  original verdicts.
+- **Deploy-claim regression** (2026-12-25, no tag/release): template
+  `deploy-live.yml` now deploys Hosting and Firestore as independent
+  jobs (broken rules never hold back Hosting, and vice versa; rules
+  land first when new app code depends on them), writes a
+  `/version.json` commit marker into the build, and fails CI unless
+  the live site serves that exact marker
+  (`tool/verify_live_deploy.mjs`, seeded tests: stale/missing/SPA-
+  fallback marker fails, propagation retry passes). The gate also
+  rejects non-compiling prefix+wildcard match segments
+  (`/foo_{rest=**}`) before CI. Closes the repeated
+  `deploy_claim_not_live` escape in `benchmark/escapes.json`.
 
 ### Added
 

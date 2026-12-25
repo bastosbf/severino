@@ -227,6 +227,18 @@ if (existsSync(join(root, 'firestore.rules'))) {
   const rules = read(join(root, 'firestore.rules'));
   if (/allow\s+read,\s*write:\s*if\s+true/.test(rules))
     fail('rules: firestore.rules is open (allow read, write: if true) — test mode must never ship');
+  // A match segment is a literal OR one wildcard ({id} / {rest=**}),
+  // never a mix: /foo_{id=**} does not compile, and rules that do not
+  // compile must fail here, not silently hold back a deploy in CI.
+  for (const [, path] of rules.matchAll(/\bmatch\s+(\/[^\s{]*(?:\{[^}]*\}[^\s{]*)*)\s*\{/g)) {
+    const segments = path.split('/').filter(Boolean);
+    segments.forEach((seg, i) => {
+      if (seg.includes('{') && !/^\{[A-Za-z_]\w*(=\*\*)?\}$/.test(seg))
+        fail(`rules: invalid match segment "${seg}" in "${path}" — a segment is a literal or a single wildcard ({id} or {rest=**}), never a prefix+wildcard mix`);
+      if (seg.endsWith('=**}') && i !== segments.length - 1)
+        fail(`rules: recursive wildcard "${seg}" in "${path}" must be the last segment`);
+    });
+  }
 }
 
 

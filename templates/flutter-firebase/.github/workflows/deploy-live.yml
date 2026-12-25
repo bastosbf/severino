@@ -8,8 +8,14 @@ concurrency:
   group: deploy-live
   cancel-in-progress: false
 
+# Hosting and Firestore deploy as independent jobs: broken rules never
+# hold back a healthy Hosting deploy, and a failed Hosting deploy never
+# holds back rules. The workflow still goes red if either job fails —
+# red means "not fully deployed", never claim otherwise. Safe order:
+# if a release's new app code depends on new rules, land the rules in
+# an earlier commit so they are live before the app that needs them.
 jobs:
-  build_and_deploy:
+  hosting:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -24,18 +30,6 @@ jobs:
       - name: Severino gate
         run: node tool/severino_gate.mjs --evidence-if-present
 
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-
-      # Rules tests are a gate, not a suggestion: emulator + deny cases.
-      - name: Firestore rules tests
-        run: |
-          npm install
-          npm install -g firebase-tools
-          npm run test:rules
-
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -46,12 +40,52 @@ jobs:
       - run: flutter test
       - run: flutter build web --release
 
+      # Version marker for the post-deploy live assertion below: the
+      # site must serve this commit's SHA, not a stale fallback.
+      - name: Write version marker
+        env:
+          EXPECT_SHA: ${{ github.sha }}
+        run: node tool/verify_live_deploy.mjs --write-marker build/web/version.json --expect "$EXPECT_SHA"
+
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           channelId: live
           projectId: YOUR_FIREBASE_PROJECT_ID
+
+      # A green deploy step only proves an upload was accepted. This
+      # fetches the live marker with retries and fails the job unless
+      # the new build is actually being served.
+      - name: Verify live deploy serves this commit
+        env:
+          EXPECT_SHA: ${{ github.sha }}
+        run: node tool/verify_live_deploy.mjs --url https://YOUR_FIREBASE_PROJECT_ID.web.app/version.json --expect "$EXPECT_SHA"
+
+  firestore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Severino gate
+        run: node tool/severino_gate.mjs --evidence-if-present
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      # Rules tests are a gate, not a suggestion: emulator + deny cases.
+      # They gate only this job, never the Hosting deploy.
+      - name: Firestore rules tests
+        run: |
+          npm install
+          npm install -g firebase-tools
+          npm run test:rules
 
       - name: Deploy Firestore rules and indexes
         env:

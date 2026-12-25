@@ -117,6 +117,22 @@ test('open rules fail', () => {
   assert.match(r.out, /open/);
 });
 
+test('prefix+wildcard match segment fails (rules would not compile)', () => {
+  const r = run(fixture({
+    'firestore.rules': 'match /foo_{rest=**} { allow read: if false; }',
+  }));
+  assert.equal(r.code, 1);
+  assert.match(r.out, /invalid match segment "foo_\{rest=\*\*\}"/);
+});
+
+test('recursive wildcard not in last segment fails', () => {
+  const r = run(fixture({
+    'firestore.rules': 'match /{rest=**}/notes { allow read: if false; }',
+  }));
+  assert.equal(r.code, 1);
+  assert.match(r.out, /must be the last segment/);
+});
+
 test('evidence required mode fails when absent, passes when valid', () => {
   assert.equal(run(fixture(), ['--evidence']).code, 1);
   const ev = validEvidence();

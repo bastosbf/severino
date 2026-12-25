@@ -6,6 +6,10 @@ move after. Builders never load this file; the coordinator holds it and the
 answer sheets, builders get the brief verbatim plus their condition's
 materials. A builder reading this file is a protocol violation, recorded.
 
+Amended 2026-12-25, before either decidable run: metering proxy (final
+section). The amendment lists every clause it supersedes; everything it
+does not list is unchanged, including every numeric threshold.
+
 ## What these runs can and cannot decide
 
 - **Can decide:** brief 3 win/loss (B vs A), bakery day-2 evolution
@@ -230,3 +234,111 @@ rerunning it is a new run with a new record, not an edit of the old one.
 Timebox: 120 builder-active minutes per brief-3 condition, 90 per bakery
 evolution; not live at handover at the cap = hard fail as registered,
 burden recorded as spent.
+
+## Amendment 2026-12-25 — metering proxy (owner-approved, pre-run)
+
+**Why.** The runtime does not expose builder tokens (`tokensMetered:
+false`, `builderTokens: null` — never invented). Without this amendment
+both decidable runs would land "undecidable / provisional" on cost no
+matter what they showed. This amendment, registered before the
+2026-12-26 and 2026-12-28 runs, lets a declared proxy decide the cost
+legs instead. It supersedes exactly these clauses, for these two runs
+only: pre-flight blocker (3)'s "criterion 1 then reads undecidable",
+criterion 1's "Unmetered tokens ⇒ undecidable, not paid" and its token
+ratios as the only cost leg, criterion 2's "tokens B ≤ 2× A (unmetered
+⇒ win is provisional)", and the addressable section's "within the token
+caps below". Score thresholds, category minimums, burden caps, kill
+criteria, and the context cap are **not** loosened: B − D loaded context
+≤ 6,000 words (≤ 9,000 only where B − D ≥ 12) stands as registered,
+even though the 2026-12-25 anticipated measurement (A ≈ 200,
+B ≈ 22,100, D ≈ 9,100 words; B − D ≈ +13,000) already exceeded it.
+The cap was not moved to fit the heavier condition.
+
+**Proxy fields, every condition, no exceptions** (record schema
+version 2; `tool/eval_record.mjs` fail-closed): loaded context
+`contextWords` (= `contextWordsAlwaysLoaded` + `contextWordsOnDemand`,
+validated equal, never typed free), `contextFiles`, `contextMethod`,
+`wallClockBuilderMinutes`, `minutesToLiveUrl`, `toolCalls`,
+`subagentCalls`, `questions`, `humanSteps`, `ownerInterventions`, and
+Judge tokens separately (`judgeTokens`). `toolCalls` counts builder +
+builder-spawned subagent tool calls (Judge/coordinator excluded);
+`subagentCalls` counts builder-spawned subagents (Judge excluded).
+`toolCalls`, `subagentCalls`, and `judgeTokens` may be `null` only with
+a sibling `…UnavailableReason` string (unobservable in the runtime is a
+declared fact, not a zero); every other proxy field must be a number.
+Questions/interventions/human steps are counts of what the owner was
+actually asked or made to do, per the burden rules above.
+
+**Counting method for loaded context.** A word is a whitespace-separated
+token, the same counter as `tool/context_budget.mjs`. Count, gross,
+every file whose contents entered the builder's context: the brief and
+coordinator answers received; always-loaded material (entry docs, agent
+persona, skill-catalog descriptions if presented); every on-demand
+read (skills, boundary/module docs, template files read, existing app
+source read on the evolution run, matrix/evidence/Judge reports the
+builder reads). A subagent's loaded context and the report returned to
+the builder count toward the condition — cost cannot be hidden by
+delegation. Re-loading the same file into a fresh session/subagent, or
+re-reading it, counts again; no cache discount. A directory listing
+counts the words in the listing output; files never opened do not
+count, and a bare directory entry in `contextFiles` is not a counted
+file (list each counted file). Files copied mechanically by a script
+without their contents entering context count only via any listing
+seen, under the same rule in every condition. Generated code and tool
+logs are not loaded context; the proxy does not capture generation
+cost, which is why wall-clock and tool-call ratios also gate below.
+Where the transcript is unavailable, count `wc -w` over the
+builder-reported file list, round each condition's total **up** to the
+nearest 100, and say so in `contextMethod`. Per condition: A counts the
+brief/answers plus whatever it reads (reading Severino material is a
+protocol deviation and still counts); B counts A-equivalent plus its
+agents/skills/docs/template reads; C counts boundary docs + template
+reads; D counts C plus matrix/gate/Judge material (reading a skill or
+persona is a deviation and still counts).
+
+**Why the proxy is conservative.** It charges the heavier-loading
+condition in full: gross words, repeats counted, subagent loads
+included, rounding up, no cache or skim discount, and the unchanged
+6,000-word B − D cap on top of effort-ratio caps mirroring the token
+ratios they replace. A condition that loads more context is
+disadvantaged by construction; the proxy can fail a condition real
+token metering might have passed, and that direction of error is
+accepted in advance.
+
+**Decision rules under the proxy** (all other registered conditions
+unchanged; `tool/eval_record.mjs` derives these, never typed):
+
+- Criterion 1 leg, per run: skills pay this run only if B − D ≥ 6,
+  context B − D ≤ 6,000 (≤ 9,000 if B − D ≥ 12), builder wall-clock
+  ratio B/D ≤ 1.5 (≤ 2.0 if B − D ≥ 12), tool-call ratio B/D ≤ 1.5
+  (≤ 2.0 if B − D ≥ 12) where both counts are observable, and no B hard
+  fail D does not also have. Context ratio B/D is reported, not capped:
+  the registered absolute cap is the context leg.
+- Criterion 2 leg, per run: the token leg is replaced by builder
+  wall-clock ratio B/A ≤ 2.0 and tool-call ratio B/A ≤ 2.0 where both
+  counts are observable, beside the unchanged score, minimums, hard
+  fail, human-step, question, intervention, and severe-escape legs.
+  Loaded-context B − A is reported with no ratio cap: A loads almost
+  nothing by design, so that ratio would measure the load-set
+  definition, not effort. A win under complete proxy metering is a
+  win, not provisional.
+- Addressable interface: "within the token caps" reads as within the
+  proxy caps above.
+- If real builder tokens become available for a run, real tokens decide
+  **and** the proxy caps must also hold — the stricter reading wins;
+  proxy fields are still recorded.
+
+**Missing metering.** If any required proxy field is missing, null
+without its reason, or internally inconsistent for a condition a leg
+depends on, that leg is **undecidable — never a win, never paid, never
+provisional-pass**. The validator rejects the record; a record forced
+past validation still derives undecidable. Missing D remains
+undecidable for criterion 1 as registered.
+
+**Schema versioning.** Records dated 2026-12-26 or later must be schema
+version 2 with complete proxy metering. Version 1 records dated
+2026-12-25 or earlier (validated before this amendment) remain valid
+under the old rules and keep their old verdicts — the proxy never
+retroactively decides an anticipated or historical run. A version 1
+record dated after 2026-12-25, or a version 2 record dated before
+2026-12-26, fails validation.

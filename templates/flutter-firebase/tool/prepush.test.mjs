@@ -74,6 +74,17 @@ test('missing local tool fails closed, never skips', () => {
   assert.match(r.out, /prepush FAIL/);
 });
 
+test('post-deploy live verification is skipped, not mirrored', () => {
+  const wf = WF + `      - name: Verify live deploy
+        env:
+          EXPECT_SHA: \${{ github.sha }}
+        run: node tool/verify_live_deploy.mjs --url https://x.web.app/version.json --expect "$EXPECT_SHA"
+`;
+  const r = run(fixture(wf));
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /SKIP.*Verify live deploy/);
+});
+
 test('unresolvable expression fails instead of silent skip', () => {
   const r = run(fixture(WF.replace('echo analyze-ok', 'echo ${{ matrix.os }}')));
   assert.equal(r.code, 1);

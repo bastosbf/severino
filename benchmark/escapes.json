@@ -222,9 +222,9 @@
       "ownerNamedBefore": true,
       "repeatedForGate": true,
       "repeatedForOwner": true,
-      "regressionTest": "tool/eval_record.test.mjs",
-      "status": "open",
-      "note": "Eval deploy pushed but not reflected live at judging; live items failed in every condition."
+      "regressionTest": "templates/flutter-firebase/tool/verify_live_deploy.test.mjs",
+      "status": "closed",
+      "note": "Eval deploy pushed but not reflected live at judging; live items failed in every condition. Closed by decoupled Hosting/Firestore deploy jobs plus a post-deploy live marker assertion in the template (stale/missing/fallback marker fails CI), and a gate check rejecting non-compiling prefix+wildcard match segments."
     },
     {
       "id": "esc-2026-12-25-error-state-shows-empty-and-seed",
