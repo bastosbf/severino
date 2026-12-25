@@ -186,6 +186,17 @@ if (/signInWith|createUserWith|AutofillHints\.password/.test(libText)) {
   ]) if (!re.test(indexHtml)) fail(msg);
 }
 
+// --- 4b1b. Flutter web base href placeholder -----------------------------
+// `flutter build web --base-href /path/` fails hard when web/index.html
+// hardcodes <base href="/path/"> instead of the $FLUTTER_BASE_HREF
+// placeholder (deploy skipped, stale build keeps serving). Any Flutter
+// web entry must carry the placeholder; the build substitutes it.
+{
+  const indexPath = join(root, 'web/index.html');
+  if (existsSync(indexPath) && !read(indexPath).includes('<base href="$FLUTTER_BASE_HREF">'))
+    fail('build: web/index.html missing <base href="$FLUTTER_BASE_HREF"> placeholder — flutter build web --base-href fails and deploy is skipped');
+}
+
 // --- 4b2. Objective copy (meta_copy, docs/ux-system.md "Copy") -----------
 // Prose + Judge hard fail did not stop explanatory copy shipping: no CI
 // check looked at strings, "pervasive" was undefined, and the seeded

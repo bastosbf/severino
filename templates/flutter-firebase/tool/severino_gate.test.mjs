@@ -455,3 +455,10 @@ test('footer: silent removal fails, recorded owner opt-out passes, invalid recor
   const stale = run(fixture({ '.severino/footer-opt-out.json': '{"optOut":true}' }));
   assert.equal(stale.code, 1); assert.match(stale.out, /footer-opt-out\.json invalid/);
 });
+
+test('build: hardcoded base href fails, FLUTTER_BASE_HREF placeholder passes', () => {
+  const bad = run(fixture({ 'web/index.html': '<base href="/app/">' }));
+  assert.equal(bad.code, 1); assert.match(bad.out, /FLUTTER_BASE_HREF/);
+  const good = run(fixture({ 'web/index.html': '<base href="$FLUTTER_BASE_HREF">' }));
+  assert.equal(good.code, 0, good.out);
+});
