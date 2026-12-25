@@ -18,6 +18,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { checkCopyGate } from './copy_gate.mjs';
 import { checkAiAssistant } from './ai_assistant_gate.mjs';
+import { checkDataSafety } from './data_safety_gate.mjs';
 import { deriveJudgeScore, RUBRIC_VERSION } from './judge_score.mjs';
 import { createHash } from 'node:crypto';
 
@@ -39,6 +40,7 @@ const SKIP_FILES = new Set([
   'tool/severino_gate.mjs', 'tool/severino_gate.test.mjs', // pattern definitions
   'tool/copy_gate.mjs', 'tool/copy_gate.test.mjs',
   'tool/ai_assistant_gate.mjs', 'tool/ai_assistant_gate.test.mjs',
+  'tool/data_safety_gate.mjs', 'tool/data_safety_gate.test.mjs',
   'tool/judge_score.mjs', 'tool/judge_score.test.mjs',
 ]);
 const TEXT_EXT = /\.(dart|ya?ml|json|md|html|js|mjs|ts|txt|rules|gradle|properties)$/i;
@@ -199,6 +201,12 @@ for (const f of checkCopyGate(root)) fail(f);
 // error; adversarial eval covering every required class. Enforced when
 // .severino/ai-assistant.json declares the capability.
 for (const f of checkAiAssistant(root)) fail(f);
+
+// --- 4b4. Data safety (escaped-defect regressions, 2026-12-25) -----------
+// Error-as-empty, unbounded listeners, silent truncation, offline claims
+// without persistence, CSV formula injection, single-batch restore: each
+// shipped past prose review; the gate checks the machine-visible shape.
+for (const f of checkDataSafety(root)) fail(f);
 
 // --- 4c. Context budget (always-loaded prose caps, fail-closed) ------------
 // AGENTS.md < 1,200 words, each skills/*/SKILL.md < 600, when present.

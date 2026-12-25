@@ -142,12 +142,14 @@ class MembershipService {
     return doc.exists ? Invite.fromDoc(doc) : null;
   }
 
-  Stream<List<Membership>> watchMembers() => _memberships.snapshots().map(
+  Stream<List<Membership>> watchMembers({int limit = 200}) =>
+      _memberships.limit(limit).snapshots().map(
         (snap) => snap.docs.map(Membership.fromDoc).toList()
           ..sort((a, b) => a.email.compareTo(b.email)),
       );
 
-  Stream<List<Invite>> watchInvites() => _invites.snapshots().map(
+  Stream<List<Invite>> watchInvites({int limit = 200}) =>
+      _invites.limit(limit).snapshots().map(
         (snap) => snap.docs.map(Invite.fromDoc).toList()
           ..sort((a, b) => a.email.compareTo(b.email)),
       );

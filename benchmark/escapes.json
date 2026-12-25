@@ -180,9 +180,9 @@
       "ownerNamedBefore": false,
       "repeatedForGate": false,
       "repeatedForOwner": false,
-      "regressionTest": "docs/retro-specs/README.md",
-      "status": "open",
-      "note": "Reference-data collection covered featured items only while an addressable full catalog existed."
+      "regressionTest": "tool/reference_data_gate.test.mjs",
+      "status": "closed",
+      "note": "Reference-data collection covered featured items only while an addressable full catalog existed. Closed 2026-12-25: executable gate with seeded bad/good cases (see regressionTest)."
     },
     {
       "id": "esc-2026-12-23-deploy-not-reflected",
@@ -208,9 +208,9 @@
       "ownerNamedBefore": false,
       "repeatedForGate": false,
       "repeatedForOwner": false,
-      "regressionTest": "skills/demo-video/SKILL.md",
-      "status": "open",
-      "note": "Generated narration spliced two voices to fake one word; subjective artifact shipped without an isolated audition."
+      "regressionTest": "tool/media_gate.test.mjs",
+      "status": "closed",
+      "note": "Generated narration spliced two voices to fake one word; subjective artifact shipped without an isolated audition. Closed 2026-12-25: executable gate with seeded bad/good cases (see regressionTest)."
     },
     {
       "id": "esc-2026-12-25-deploy-claim-not-live",
@@ -236,9 +236,9 @@
       "ownerNamedBefore": false,
       "repeatedForGate": false,
       "repeatedForOwner": false,
-      "regressionTest": "benchmark/results/e2e/2026-12-25-brief3/result.json",
-      "status": "open",
-      "note": "Listener/boot error rendered empty state with sample-data action."
+      "regressionTest": "templates/flutter-firebase/tool/data_safety_gate.test.mjs",
+      "status": "closed",
+      "note": "Listener/boot error rendered empty state with sample-data action. Closed 2026-12-25: executable gate with seeded bad/good cases (see regressionTest)."
     },
     {
       "id": "esc-2026-12-25-unbounded-collection-listeners",
@@ -250,9 +250,9 @@
       "ownerNamedBefore": false,
       "repeatedForGate": false,
       "repeatedForOwner": false,
-      "regressionTest": "benchmark/results/e2e/2026-12-25-brief3/result.json",
-      "status": "open",
-      "note": "Whole-collection listeners without limit on a growing dataset."
+      "regressionTest": "templates/flutter-firebase/tool/data_safety_gate.test.mjs",
+      "status": "closed",
+      "note": "Whole-collection listeners without limit on a growing dataset. Closed 2026-12-25: executable gate with seeded bad/good cases (see regressionTest)."
     },
     {
       "id": "esc-2026-12-25-silent-truncation-list-and-export",
@@ -264,9 +264,9 @@
       "ownerNamedBefore": false,
       "repeatedForGate": false,
       "repeatedForOwner": false,
-      "regressionTest": "benchmark/results/e2e/2026-12-25-brief3/result.json",
-      "status": "open",
-      "note": "List/export silently capped in-memory records; completeness claimed."
+      "regressionTest": "templates/flutter-firebase/tool/data_safety_gate.test.mjs",
+      "status": "closed",
+      "note": "List/export silently capped in-memory records; completeness claimed. Closed 2026-12-25: executable gate with seeded bad/good cases (see regressionTest)."
     },
     {
       "id": "esc-2026-12-25-offline-sync-claim-without-persistence",
@@ -278,9 +278,9 @@
       "ownerNamedBefore": false,
       "repeatedForGate": false,
       "repeatedForOwner": false,
-      "regressionTest": "benchmark/results/e2e/2026-12-25-brief3/result.json",
-      "status": "open",
-      "note": "Copy promised sync while offline persistence was not enabled."
+      "regressionTest": "templates/flutter-firebase/tool/data_safety_gate.test.mjs",
+      "status": "closed",
+      "note": "Copy promised sync while offline persistence was not enabled. Closed 2026-12-25: executable gate with seeded bad/good cases (see regressionTest)."
     },
     {
       "id": "esc-2026-12-25-csv-formula-injection",
@@ -292,9 +292,9 @@
       "ownerNamedBefore": false,
       "repeatedForGate": false,
       "repeatedForOwner": false,
-      "regressionTest": "benchmark/results/e2e/2026-12-25-brief3/result.json",
-      "status": "open",
-      "note": "CSV export did not neutralize leading formula characters."
+      "regressionTest": "templates/flutter-firebase/tool/data_safety_gate.test.mjs",
+      "status": "closed",
+      "note": "CSV export did not neutralize leading formula characters. Closed 2026-12-25: executable gate with seeded bad/good cases (see regressionTest)."
     },
     {
       "id": "esc-2026-12-25-restore-single-batch-cap",
@@ -306,9 +306,9 @@
       "ownerNamedBefore": false,
       "repeatedForGate": false,
       "repeatedForOwner": false,
-      "regressionTest": "benchmark/results/e2e/2026-12-25-brief3/result.json",
-      "status": "open",
-      "note": "Restore in one batch fails entirely above the batch cap."
+      "regressionTest": "templates/flutter-firebase/tool/data_safety_gate.test.mjs",
+      "status": "closed",
+      "note": "Restore in one batch fails entirely above the batch cap. Closed 2026-12-25: executable gate with seeded bad/good cases (see regressionTest)."
     }
   ]
 }
