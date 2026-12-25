@@ -13,6 +13,7 @@ description: Make a short, persuasive demo video that sells a new project or fea
 - **Honest preview.** Fictional data only — never real PII, names, phones, or screenshots with them. If the flow isn't live yet (pending number, approval, rollout), the video and caption say "preview" and name what's pending; never imply production delivery that doesn't exist.
 - **No overlapping text, ever.** Measured layout per slide/frame; extract frames from the final file and inspect them before delivering. Overlap = rebuild, not ship.
 - **Narration synced to visuals.** One narration segment per scene; scene duration = narration + short pause. Silent slides with walls of text are a failed demo. Captions/subtitles when the channel supports them.
+- **Narration manifest before render, gate-enforced.** Generate the manifest from the script and render only through `tool/render_demo_video.mjs --script <file> --render '<cmd>'`: every segment names its voice and records `auditionApproved` from an isolated audition; unauditioned, spliced, or undeclared multi-voice narration fails before the renderer runs. Never stitch voices to fake a word — re-record the segment whole.
 - Secrets, tokens, admin screens with real data: never in frame.
 
 ## Defaults (adapt freely)

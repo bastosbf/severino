@@ -19,6 +19,7 @@ import { join, relative, sep } from 'node:path';
 import { checkCopyGate } from './copy_gate.mjs';
 import { checkAiAssistant } from './ai_assistant_gate.mjs';
 import { checkDataSafety } from './data_safety_gate.mjs';
+import { checkReferenceData } from './reference_data_gate.mjs';
 import { deriveJudgeScore, RUBRIC_VERSION } from './judge_score.mjs';
 import { validateHumanSteps } from './human_steps_gate.mjs';
 import { createHash } from 'node:crypto';
@@ -44,6 +45,8 @@ const SKIP_FILES = new Set([
   'tool/data_safety_gate.mjs', 'tool/data_safety_gate.test.mjs',
   'tool/judge_score.mjs', 'tool/judge_score.test.mjs',
   'tool/human_steps_gate.mjs', 'tool/human_steps_gate.test.mjs',
+  'tool/reference_data_gate.mjs', 'tool/reference_data_gate.test.mjs',
+  'tool/collect_reference_data.mjs', 'tool/collect_reference_data.test.mjs',
 ]);
 const TEXT_EXT = /\.(dart|ya?ml|json|md|html|js|mjs|ts|txt|rules|gradle|properties)$/i;
 
@@ -199,6 +202,28 @@ if (/signInWith|createUserWith|AutofillHints\.password/.test(libText)) {
     fail('build: web/index.html missing <base href="$FLUTTER_BASE_HREF"> placeholder — flutter build web --base-href fails and deploy is skipped');
 }
 
+// --- 4b1c. CI toolchain versions (Firebase CLI / emulator floors) --------
+// firebase-tools current majors require Node >=22 and Java >=21 for the
+// Firestore emulator; older pins fail only inside CI, after local checks
+// pass, and the deploy is skipped. Any workflow pinning setup-node /
+// setup-java below the floor fails here, before push.
+{
+  const wfDir = join(root, '.github/workflows');
+  if (existsSync(wfDir)) {
+    for (const name of readdirSync(wfDir).filter((n) => /\.ya?ml$/i.test(n))) {
+      const lines = read(join(wfDir, name)).split('\n');
+      lines.forEach((line, i) => {
+        const node = line.match(/node-version:\s*['"]?(\d+)/);
+        if (node && Number(node[1]) < 22)
+          fail(`ci-toolchain: .github/workflows/${name}:${i + 1} node-version ${node[1]} < 22 — current firebase-tools requires Node >=22, deploy fails in CI (ci_toolchain_version)`);
+        const java = line.match(/java-version:\s*['"]?(\d+)/);
+        if (java && Number(java[1]) < 21)
+          fail(`ci-toolchain: .github/workflows/${name}:${i + 1} java-version ${java[1]} < 21 — Firestore emulator requires Java >=21, rules job fails in CI (ci_toolchain_version)`);
+      });
+    }
+  }
+}
+
 // --- 4b2. Objective copy (meta_copy, docs/ux-system.md "Copy") -----------
 // Prose + Judge hard fail did not stop explanatory copy shipping: no CI
 // check looked at strings, "pervasive" was undefined, and the seeded
@@ -220,6 +245,52 @@ for (const f of checkAiAssistant(root)) fail(f);
 // without persistence, CSV formula injection, single-batch restore: each
 // shipped past prose review; the gate checks the machine-visible shape.
 for (const f of checkDataSafety(root)) fail(f);
+
+// --- 4b5. Reference-data coverage (featured_only_reference_data) ----------
+// Seed/reference datasets must declare coverage scope/totalKnown/
+// collected; partial collection claimed as full-catalog, or featured-
+// only without a reason, fails here in CI/prepush — no separate
+// invocation to remember. No seed/ or reference-data/ dir = pass.
+// tool/collect_reference_data.mjs generates the manifest at collection
+// time (collected derived from items) and refuses failing datasets.
+for (const f of checkReferenceData(root)) fail(f);
+
+// --- 4b5. Deep link by stable ID (addressable entity route) ----------------
+// Stable-ID links failed in every condition of the 2026-12-25 evals:
+// detail lived in a dialog/list selection, so no URL opened an entity
+// after reload. Machine-checkable shape, entity name free: an
+// addressable route entry, the ID extracted from the route, the entity
+// resolved by that ID (doc(<id>), never picked from a loaded list),
+// in-app navigation naming the route with the entity ID, and an honest
+// not-found state for a missing ID. A route that ignores its ID fails.
+{
+  const libFiles = textFiles.filter((p) => rel(p).startsWith('lib/'));
+  if (libFiles.length) {
+    const routing = /onGenerateRoute|MaterialApp\.router|GoRoute\s*\(|\broutes\s*:/.test(libText);
+    if (!routing)
+      fail('deep-link: no addressable route entry in lib/ (onGenerateRoute / MaterialApp.router / GoRoute / routes:) — no URL can open an entity by stable ID (deep_link_missing)');
+    const idFromRoute =
+      /pathSegments\b[\s\S]{0,300}?\b\w+\[\s*1\s*\]|pathParameters|params\s*\[\s*['"]id['"]\s*\]/.test(libText);
+    const resolvedById = /\.doc\(\s*\w*[Ii]d\w*\s*\)/.test(libText);
+    if (routing && !(idFromRoute && resolvedById))
+      fail('deep-link: route ignores its ID — extract the ID from the route (pathSegments[1] / pathParameters) and resolve the entity with doc(<id>), not from a loaded list (deep_link_ignores_id)');
+    if (!/pushNamed\s*\([^)]*(\$\{?\w*\.id\b|Route\s*\(\s*\w+\.id\s*\))/.test(libText) &&
+        !/\.go\s*\([^)]*\$\{?\w*\.id\b/.test(libText))
+      fail('deep-link: in-app navigation never names the entity route with its ID (pushNamed(..., \'/<entity>/${doc.id}\')) — detail is not addressable (deep_link_missing)');
+    if (!/not found/i.test(libText) || !/\.exists\b/.test(libText))
+      fail('deep-link: no honest not-found state — a missing/deleted ID must render "not found" (exists check), never a silent redirect home (deep_link_not_found_missing)');
+    // Path deep links only boot if hosting rewrites unknown paths to
+    // the app entry; without it /<entity>/<id> is a hosting 404.
+    const firebaseJson = join(root, 'firebase.json');
+    if (existsSync(firebaseJson)) {
+      let cfg;
+      try { cfg = JSON.parse(read(firebaseJson)); } catch { /* invalid JSON fails elsewhere */ }
+      const rewrites = cfg?.hosting?.rewrites ?? [];
+      if (cfg?.hosting && !rewrites.some((r) => r?.destination === '/index.html'))
+        fail('deep-link: firebase.json hosting has no rewrite to /index.html — /<entity>/<id> cold-loads as a hosting 404 (deep_link_missing)');
+    }
+  }
+}
 
 // --- 4c. Context budget (always-loaded prose caps, fail-closed) ------------
 // AGENTS.md < 1,200 words, each skills/*/SKILL.md < 600, when present.
@@ -364,6 +435,35 @@ if (wantEvidence || (evidenceIfPresent && existsSync(evidencePath))) {
         fail('evidence: smoke needs url, commit, timestamp, role (never password)');
       if (typeof s.homeInteractiveMs !== 'number' || s.homeInteractiveMs > 10_000)
         fail('evidence: smoke.homeInteractiveMs missing or >10000 — home gate failed/unrecorded');
+      // Per-route performance budget: home was the only timed route, so
+      // a touched route could hang past any budget unrecorded. Smoke
+      // records interactiveMs per touched route; every route must be
+      // within budget — smoke.routeBudgetMs (default 10000), overridable
+      // per route with budgetMs for a route with a declared reason to
+      // be slower. Missing routeTimings = unmeasured, which fails:
+      // silence about a touched route is not a pass.
+      const routeBudget = s.routeBudgetMs ?? 10_000;
+      if (!(typeof routeBudget === 'number' && Number.isFinite(routeBudget) && routeBudget > 0))
+        fail('evidence: smoke.routeBudgetMs must be a positive number when declared');
+      if (!Array.isArray(s.routeTimings) || s.routeTimings.length === 0) {
+        fail('evidence: smoke.routeTimings missing/empty — record interactiveMs per touched route (route_perf_budget)');
+      } else {
+        s.routeTimings.forEach((rt, i) => {
+          const at = `evidence: smoke.routeTimings[${i}] (${rt?.route ?? '?'})`;
+          if (typeof rt?.route !== 'string' || !rt.route.trim())
+            fail(`${at}: route must be a non-empty string (route_perf_budget)`);
+          if (!(typeof rt?.interactiveMs === 'number' &&
+              Number.isFinite(rt.interactiveMs) && rt.interactiveMs >= 0)) {
+            fail(`${at}: interactiveMs missing/invalid — touched route unmeasured (route_perf_budget)`);
+            return;
+          }
+          const budget = rt.budgetMs ?? routeBudget;
+          if (!(typeof budget === 'number' && Number.isFinite(budget) && budget > 0))
+            fail(`${at}: budgetMs must be a positive number when declared (route_perf_budget)`);
+          else if (rt.interactiveMs > budget)
+            fail(`${at}: interactiveMs ${rt.interactiveMs} > budget ${budget} — route over performance budget (route_perf_budget)`);
+        });
+      }
       const age = Date.now() - Date.parse(s.timestamp ?? '');
       if (!Number.isFinite(maxEvidenceAgeDays) || maxEvidenceAgeDays < 0)
         fail('evidence: --max-evidence-age-days must be a non-negative number');

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'dom_login_bridge.dart';
 import 'membership.dart';
+import 'note_detail_page.dart';
 import 'shell/app_feedback.dart';
 import 'shell/app_shell.dart';
 import 'shell/app_states.dart';
@@ -13,7 +14,11 @@ import 'sign_in_page.dart';
 /// the one screen that applies (claim first admin, accept invite,
 /// verify email, no access, revoked). Sign-up alone grants nothing.
 class AuthGate extends StatelessWidget {
-  const AuthGate({super.key});
+  const AuthGate({super.key, this.noteId});
+
+  /// Set when the route addressed a note (`/notes/<id>`): after sign-in
+  /// and membership, that note opens by ID instead of the shell.
+  final String? noteId;
 
   @override
   Widget build(BuildContext context) {
@@ -26,16 +31,19 @@ class AuthGate extends StatelessWidget {
         }
         final user = snapshot.data;
         if (user != null) hideDomLogin();
-        return user == null ? const SignInPage() : _MembershipGate(user: user);
+        return user == null
+            ? const SignInPage()
+            : _MembershipGate(user: user, noteId: noteId);
       },
     );
   }
 }
 
 class _MembershipGate extends StatefulWidget {
-  const _MembershipGate({required this.user});
+  const _MembershipGate({required this.user, this.noteId});
 
   final User user;
+  final String? noteId;
 
   @override
   State<_MembershipGate> createState() => _MembershipGateState();
@@ -77,7 +85,10 @@ class _MembershipGateState extends State<_MembershipGate> {
         }
         final membership = snapshot.data;
         if (membership != null && membership.isActive) {
-          return AppShell(user: user, membership: membership);
+          final noteId = widget.noteId;
+          return noteId == null
+              ? AppShell(user: user, membership: membership)
+              : NoteDetailPage(user: user, noteId: noteId);
         }
         if (membership != null) {
           return _AccessPage(
@@ -90,8 +101,9 @@ class _MembershipGateState extends State<_MembershipGate> {
           key: ValueKey(_refresh),
           future: () async {
             final claimed = await _service.isClaimed();
-            final invite =
-                user.email == null ? null : await _service.inviteFor(user.email!);
+            final invite = user.email == null
+                ? null
+                : await _service.inviteFor(user.email!);
             return (claimed, invite);
           }(),
           builder: (context, access) {
@@ -129,15 +141,15 @@ class _MembershipGateState extends State<_MembershipGate> {
                   }),
                   onSecondary: () => _run(() async {
                     await user.reload();
-                    await FirebaseAuth.instance.currentUser
-                        ?.getIdToken(true);
+                    await FirebaseAuth.instance.currentUser?.getIdToken(true);
                     if (mounted) setState(() => _refresh++);
                   }),
                 );
               }
               return _AccessPage(
                 title: 'Join this app',
-                message: 'Invitation for ${user.email} as ${invite.role.label}.',
+                message:
+                    'Invitation for ${user.email} as ${invite.role.label}.',
                 actionLabel: 'Join',
                 busy: _busy,
                 onAction: () => _run(() => _service.join(user, invite)),

@@ -18,6 +18,15 @@ function fixture(overrides = {}) {
     'lib/main.dart': 'FirebaseAnalytics.instance.logAppOpen(); /* Built with Severino */',
     'lib/membership.dart':
       "collection('memberships'); claimAdmin(); watchAudit();",
+    'lib/routes.dart': [
+      'MaterialApp(onGenerateRoute: (settings) {',
+      '  final segments = Uri.parse(settings.name).pathSegments;',
+      '  final id = segments[1];',
+      "  return MaterialPageRoute(builder: (_) => Detail(doc: notes.doc(id)));",
+      '});',
+      "Navigator.pushNamed(context, '/notes/${doc.id}');",
+      "if (!snapshot.exists) return Text('Note not found');",
+    ].join('\n'),
     'firestore.rules': [
       'match /setup/bootstrap { allow read: if request.auth != null; }',
       'match /memberships/{uid} { allow read: if request.auth.uid == uid; }',
@@ -85,7 +94,9 @@ const validEvidence = (judgeExtra = {}) => JSON.stringify({
   adminDelivered: true,
   analyticsCollecting: true,
   smoke: { result: 'pass', url: 'https://app.web.app', commit: 'abc123',
-    timestamp: new Date().toISOString(), role: 'admin', homeInteractiveMs: 2400 },
+    timestamp: new Date().toISOString(), role: 'admin', homeInteractiveMs: 2400,
+    routeTimings: [{ route: '/', interactiveMs: 2400 },
+      { route: '/items', interactiveMs: 1800 }] },
   judge: { verdict: 'pass', rubricVersion: RUBRIC_VERSION,
     modelFamily: 'family-a', builderModelFamily: 'family-b',
     items: atomicItems, total: 100,
@@ -98,6 +109,50 @@ const validEvidence = (judgeExtra = {}) => JSON.stringify({
 });
 
 test('clean app passes', () => assert.equal(run(fixture()).code, 0));
+
+test('no addressable route fails (deep link missing)', () => {
+  const r = run(fixture({
+    'lib/routes.dart': 'MaterialApp(home: NotesPage()); // detail in a dialog',
+  }));
+  assert.equal(r.code, 1);
+  assert.match(r.out, /deep_link_missing/);
+});
+
+test('route that ignores its ID fails', () => {
+  const r = run(fixture({
+    'lib/routes.dart': [
+      'MaterialApp(onGenerateRoute: (settings) =>',
+      '  MaterialPageRoute(builder: (_) => NotesPage()));',
+      "Navigator.pushNamed(context, '/notes/${doc.id}');",
+      "if (!snapshot.exists) return Text('Note not found');",
+    ].join('\n'),
+  }));
+  assert.equal(r.code, 1);
+  assert.match(r.out, /deep_link_ignores_id/);
+});
+
+test('missing honest not-found state fails', () => {
+  const r = run(fixture({
+    'lib/routes.dart': [
+      'MaterialApp(onGenerateRoute: (settings) {',
+      '  final segments = Uri.parse(settings.name).pathSegments;',
+      '  final id = segments[1];',
+      "  return MaterialPageRoute(builder: (_) => Detail(doc: notes.doc(id)));",
+      '});',
+      "Navigator.pushNamed(context, '/notes/${doc.id}');",
+    ].join('\n'),
+  }));
+  assert.equal(r.code, 1);
+  assert.match(r.out, /deep_link_not_found_missing/);
+});
+
+test('hosting without index rewrite fails (cold deep link 404s)', () => {
+  const r = run(fixture({
+    'firebase.json': JSON.stringify({ hosting: { public: 'build/web' } }),
+  }));
+  assert.equal(r.code, 1);
+  assert.match(r.out, /deep-link: firebase\.json hosting has no rewrite/);
+});
 
 test('placeholder measurementId fails', () => {
   const r = run(fixture({ 'lib/firebase_options.dart': "measurementId: 'REPLACE_ME'" }));
@@ -490,9 +545,84 @@ test('footer: silent removal fails, recorded owner opt-out passes, invalid recor
   assert.equal(stale.code, 1); assert.match(stale.out, /footer-opt-out\.json invalid/);
 });
 
+test('ci-toolchain: node<22 / java<21 workflow pins fail, 22/21 pass', () => {
+  const bad = run(fixture({ '.github/workflows/deploy.yml':
+    'steps:\n  - uses: actions/setup-node@v4\n    with:\n      node-version: 20\n  - uses: actions/setup-java@v4\n    with:\n      java-version: 17\n' }));
+  assert.equal(bad.code, 1); assert.match(bad.out, /ci_toolchain_version/);
+  assert.match(bad.out, /node-version 20 < 22/);
+  assert.match(bad.out, /java-version 17 < 21/);
+  const good = run(fixture({ '.github/workflows/deploy.yml':
+    'steps:\n  - uses: actions/setup-node@v4\n    with:\n      node-version: 22\n  - uses: actions/setup-java@v4\n    with:\n      java-version: 21\n' }));
+  assert.equal(good.code, 0, good.out);
+});
+
 test('build: hardcoded base href fails, FLUTTER_BASE_HREF placeholder passes', () => {
   const bad = run(fixture({ 'web/index.html': '<base href="/app/">' }));
   assert.equal(bad.code, 1); assert.match(bad.out, /FLUTTER_BASE_HREF/);
   const good = run(fixture({ 'web/index.html': '<base href="$FLUTTER_BASE_HREF">' }));
   assert.equal(good.code, 0, good.out);
+});
+
+test('reference-data coverage runs in the static gate when seed/ exists', () => {
+  const partialAsFull = run(fixture({
+    'seed/catalog.json': JSON.stringify({
+      coverage: { scope: 'full-catalog', totalKnown: 300, collected: 40 }, items: [] }),
+  }));
+  assert.equal(partialAsFull.code, 1);
+  assert.match(partialAsFull.out, /featured_only_reference_data/);
+
+  const featuredNoReason = run(fixture({
+    'reference-data/highlights.json': JSON.stringify({
+      coverage: { scope: 'featured-only', totalKnown: 300, collected: 40 }, items: [] }),
+  }));
+  assert.equal(featuredNoReason.code, 1);
+  assert.match(featuredNoReason.out, /featured-only coverage needs a reason/);
+
+  const bareArray = run(fixture({ 'seed/catalog.json': '[{"id":1}]' }));
+  assert.equal(bareArray.code, 1);
+  assert.match(bareArray.out, /no coverage declaration/);
+
+  const honest = run(fixture({
+    'seed/catalog.json': JSON.stringify({
+      coverage: { scope: 'featured-only', totalKnown: 300, collected: 40,
+        reason: 'source exposes featured items only; full catalog has no addressable pages' },
+      items: [] }),
+  }));
+  assert.equal(honest.code, 0, honest.out);
+});
+
+test('route performance budget: slow touched route fails, declared budgets apply', () => {
+  const withSmoke = (smokeExtra) => {
+    const ev = JSON.parse(validEvidence());
+    Object.assign(ev.smoke, smokeExtra);
+    return run(fixture({ '.severino/evidence.json': JSON.stringify(ev) }), ['--evidence']);
+  };
+  // Default budget 10000: a 12s touched route fails even with fast home.
+  const slow = withSmoke({ routeTimings: [{ route: '/', interactiveMs: 2400 },
+    { route: '/reports', interactiveMs: 12000 }] });
+  assert.equal(slow.code, 1);
+  assert.match(slow.out, /route_perf_budget/);
+  assert.match(slow.out, /\/reports/);
+
+  // Unmeasured touched routes fail: missing and malformed timings.
+  const missing = withSmoke({ routeTimings: undefined });
+  assert.equal(missing.code, 1);
+  assert.match(missing.out, /routeTimings missing\/empty/);
+  const malformed = withSmoke({ routeTimings: [{ route: '/items' }] });
+  assert.equal(malformed.code, 1);
+  assert.match(malformed.out, /unmeasured/);
+
+  // Configurable in the record: tighter smoke-wide budget bites,
+  // per-route budgetMs declares a slower route explicitly.
+  const tight = withSmoke({ routeBudgetMs: 2000,
+    routeTimings: [{ route: '/', interactiveMs: 2400 }] });
+  assert.equal(tight.code, 1);
+  assert.match(tight.out, /interactiveMs 2400 > budget 2000/);
+  const declared = withSmoke({ routeTimings: [{ route: '/', interactiveMs: 2400 },
+    { route: '/reports', interactiveMs: 12000, budgetMs: 15000 }] });
+  assert.equal(declared.code, 0, declared.out);
+  const badBudget = withSmoke({ routeBudgetMs: 0,
+    routeTimings: [{ route: '/', interactiveMs: 100 }] });
+  assert.equal(badBudget.code, 1);
+  assert.match(badBudget.out, /routeBudgetMs must be a positive number/);
 });

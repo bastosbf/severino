@@ -5,7 +5,7 @@
   "scripts": {
     "test:rules": "firebase emulators:exec --only firestore,auth \"node --test test/rules.test.mjs\"",
     "gate": "node tool/severino_gate.mjs --evidence-if-present",
-    "test:gate": "node --test tool/severino_gate.test.mjs tool/copy_gate.test.mjs tool/ai_assistant_gate.test.mjs tool/verify_live_deploy.test.mjs",
+    "test:gate": "node --test tool/severino_gate.test.mjs tool/copy_gate.test.mjs tool/ai_assistant_gate.test.mjs tool/verify_live_deploy.test.mjs tool/reference_data_gate.test.mjs tool/collect_reference_data.test.mjs",
     "prepush": "node tool/prepush.mjs",
     "test:prepush": "node --test tool/prepush.test.mjs"
   },

@@ -8,7 +8,10 @@ materials. A builder reading this file is a protocol violation, recorded.
 
 Amended 2026-12-25, before either decidable run: metering proxy (final
 section). The amendment lists every clause it supersedes; everything it
-does not list is unchanged, including every numeric threshold.
+does not list is unchanged, including every numeric threshold. Further
+amended 2026-12-25, still before either decidable run: procedural-skill
+retirement rule (last section) — consequence timing only, no threshold
+or cap moves.
 
 ## What these runs can and cannot decide
 
@@ -368,3 +371,37 @@ totals (2026-12-25 anticipated runs) is broken for the autonomy
 category; those records keep their v1 verdicts. Human steps in these
 runs are recorded in the human-step card contract
 (`docs/human-steps-card.md`) and counted in burden as before.
+
+**Amendment 2026-12-25 (procedural-skill retirement, before decidable
+runs).** Owner-approved, registered before the 2026-12-26 and
+2026-12-28 runs, so the consequence is fixed before any result exists
+and cannot be renegotiated after one. It supersedes exactly one clause:
+the kill-criteria timing for procedural skills ("if B − D ≤ 5 on both
+runs … default outcome is demotion"). Every threshold, margin, and cap
+above is unchanged — the 6-point margin, the B − D loaded-context cap
+(≤ 6,000 words, ≤ 9,000 only where B − D ≥ 12), and the metering-proxy
+wall-clock/tool-call ratio caps all stand as registered.
+
+- **Retirement trigger.** If, in a decidable run (complete proxy
+  metering, D present, record valid under this registration), B − D ≤ 5
+  — inside the pre-registered margin, a tie for decision purposes —
+  generic procedural skills (`skills/*/SKILL.md` procedure prose) are
+  retired: deleted, or converted into boundary + executable gate where
+  a machine-checkable boundary exists. Boundaries, template, gates,
+  completeness matrix, and Judge are not procedural skills and stay.
+  Retirement executes once the run is recorded; there is no further
+  prose-defense round — no new wording, re-scoping, or
+  withholding-style argument reopens it. Reversal requires a new
+  pre-registered experiment, registered before it runs, not a debate
+  after the fact.
+- **Survival.** If B − D ≥ 6 within the caps above, procedural skills
+  stay, and the result must confirm in a replicate decidable run
+  (B − D ≥ 6 within the caps again) before any skills-pay or release
+  claim rests on it; a replicate at B − D ≤ 5 triggers retirement
+  under the same rule, with no prose-defense round.
+- **Undecidable is neither.** A run that is undecidable under the
+  metering rules (missing D, missing/invalid proxy fields) triggers
+  neither retirement nor survival; it is recorded undecidable and the
+  next decidable run decides. Criterion 1's other legs (bakery
+  B − D ≥ 0, combined B − D ≥ 6, no B hard fail D lacks) are unchanged
+  and still gate any skills-pay claim.

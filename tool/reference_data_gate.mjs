@@ -14,10 +14,36 @@
 // a bare array with no coverage declaration fails. Silence about
 // coverage is the escape — declaring featured-only honestly passes.
 //
+// Flow integration (2026-12-25): this file ships in the template too
+// (templates/flutter-firebase/tool/, byte-identical, sync-tested) and
+// severino_gate runs it unconditionally, so an app repo with seed/ or
+// reference-data/ is checked in CI/prepush without anyone remembering
+// to invoke it. tool/collect_reference_data.mjs generates the coverage
+// manifest at collection time and refuses to write a failing dataset.
+//
 // Usage: node tool/reference_data_gate.mjs [--root <dir>]
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+
+export function checkCoverage(cov, rel) {
+  const failures = [];
+  if (!cov) {
+    failures.push(`reference-data featured_only_reference_data ${rel}: no coverage declaration — declare scope/totalKnown/collected, silence is not full coverage`);
+    return failures;
+  }
+  if (!['full-catalog', 'featured-only'].includes(cov.scope))
+    failures.push(`reference-data ${rel}: coverage.scope must be full-catalog or featured-only`);
+  if (cov.scope === 'featured-only' && !(typeof cov.reason === 'string' && cov.reason.trim().length >= 20))
+    failures.push(`reference-data featured_only_reference_data ${rel}: featured-only coverage needs a reason (>=20 chars) — why the full catalog was not collected`);
+  if (!(Number.isFinite(cov.totalKnown) && Number.isFinite(cov.collected)))
+    failures.push(`reference-data ${rel}: coverage.totalKnown and coverage.collected must be numbers`);
+  else if (cov.collected > cov.totalKnown)
+    failures.push(`reference-data ${rel}: collected (${cov.collected}) > totalKnown (${cov.totalKnown}) — coverage numbers do not add up`);
+  else if (cov.scope === 'full-catalog' && cov.collected < cov.totalKnown)
+    failures.push(`reference-data featured_only_reference_data ${rel}: scope claims full-catalog but collected ${cov.collected}/${cov.totalKnown}`);
+  return failures;
+}
 
 export function checkReferenceData(root) {
   const failures = [];
@@ -30,20 +56,7 @@ export function checkReferenceData(root) {
       try { data = JSON.parse(readFileSync(join(dir, name), 'utf8')); }
       catch { failures.push(`reference-data ${rel}: invalid JSON`); continue; }
       const cov = data && !Array.isArray(data) ? data.coverage : null;
-      if (!cov) {
-        failures.push(`reference-data featured_only_reference_data ${rel}: no coverage declaration — declare scope/totalKnown/collected, silence is not full coverage`);
-        continue;
-      }
-      if (!['full-catalog', 'featured-only'].includes(cov.scope))
-        failures.push(`reference-data ${rel}: coverage.scope must be full-catalog or featured-only`);
-      if (cov.scope === 'featured-only' && !(typeof cov.reason === 'string' && cov.reason.trim().length >= 20))
-        failures.push(`reference-data featured_only_reference_data ${rel}: featured-only coverage needs a reason (>=20 chars) — why the full catalog was not collected`);
-      if (!(Number.isFinite(cov.totalKnown) && Number.isFinite(cov.collected)))
-        failures.push(`reference-data ${rel}: coverage.totalKnown and coverage.collected must be numbers`);
-      else if (cov.collected > cov.totalKnown)
-        failures.push(`reference-data ${rel}: collected (${cov.collected}) > totalKnown (${cov.totalKnown}) — coverage numbers do not add up`);
-      else if (cov.scope === 'full-catalog' && cov.collected < cov.totalKnown)
-        failures.push(`reference-data featured_only_reference_data ${rel}: scope claims full-catalog but collected ${cov.collected}/${cov.totalKnown}`);
+      failures.push(...checkCoverage(cov, rel));
     }
   }
   return failures;

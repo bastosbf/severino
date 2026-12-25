@@ -12,7 +12,11 @@ private GitHub repo (2,000 free Actions minutes/month) + Firebase Spark plan
   standard empty/loading/error states, auth gate, sign-in/sign-up/recovery,
   profile with change-password/export/sign-out, and a completed
   reference-entity journey (notes: search/sort/create/detail/edit/
-  delete-confirm/undo).
+  delete-confirm/undo). Detail is addressable by stable ID:
+  `/notes/<id>` (`lib/deep_link.dart`, path URLs, hosting rewrite)
+  resolves the document by ID through sign-in and reload; a missing
+  ID renders an honest not-found state. The gate fails apps with no
+  ID route, a route that ignores its ID, or no not-found state.
 - Accounts/admin (`lib/membership.dart`, `lib/admin_page.dart`): invite-only
   membership with `admin`/`member` roles, one-time first-admin claim,
   invite by email with verified-email join, role changes, revoke/restore

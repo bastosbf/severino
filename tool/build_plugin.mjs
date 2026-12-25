@@ -23,7 +23,7 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const PLUGIN_NAME = 'severino';
-export const PLUGIN_VERSION = '0.1.2';
+export const PLUGIN_VERSION = '0.1.3';
 // Honest label: this package is Severino Lite — skills only. It must never
 // promise the full system (agents, executable gates, template), which
 // ships only via a repo clone + AGENTS.md.

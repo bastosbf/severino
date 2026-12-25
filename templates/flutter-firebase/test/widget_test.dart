@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:severino_app/shell/app_states.dart';
 import 'package:severino_app/shell/app_theme.dart';
+import 'package:severino_app/deep_link.dart';
 import 'package:severino_app/membership.dart';
 import 'package:severino_app/sign_in_page.dart';
 
 void main() {
-  testWidgets('sign-in page shows recovery and account actions', (tester) async {
+  testWidgets('sign-in page shows recovery and account actions',
+      (tester) async {
     await tester.pumpWidget(const MaterialApp(home: SignInPage()));
     // Label + hint render each name twice; assert both fields exist.
     expect(find.byType(TextField), findsNWidgets(2));
@@ -66,5 +68,25 @@ void main() {
   test('shell theme provides light and dark variants', () {
     expect(AppTheme.light().brightness, Brightness.light);
     expect(AppTheme.dark().brightness, Brightness.dark);
+  });
+
+  test('deep link route resolves the stable ID, rejects the rest', () {
+    expect(noteIdFromRoute('/notes/abc123'), 'abc123');
+    expect(noteIdFromRoute(noteRoute('a b')), 'a b');
+    expect(noteIdFromRoute('/notes'), isNull);
+    expect(noteIdFromRoute('/notes/'), isNull);
+    expect(noteIdFromRoute('/notes/a/b'), isNull);
+    expect(noteIdFromRoute('/other/abc123'), isNull);
+    expect(noteIdFromRoute('/'), isNull);
+    expect(noteIdFromRoute(null), isNull);
+    expect(isHomeRoute('/'), isTrue);
+    expect(isHomeRoute('/notes'), isTrue);
+    expect(isHomeRoute('/notes/abc123'), isFalse);
+  });
+
+  testWidgets('unknown route is an honest not-found page', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: RouteNotFoundPage()));
+    expect(find.text('Page not found'), findsOneWidget);
+    expect(find.text('Back to notes'), findsOneWidget);
   });
 }

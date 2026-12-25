@@ -3,12 +3,14 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import 'analytics.dart';
+import 'deep_link.dart';
 import 'shell/app_feedback.dart';
 import 'shell/app_states.dart';
 
 enum _NoteSort { newest, oldest, alphabetical }
 
-/// Reference entity journey: search, sort, create, detail, edit,
+/// Reference entity journey: search, sort, create, detail by stable
+/// ID route (`/notes/<id>`, see deep_link.dart), edit,
 /// delete with confirmation + undo, and designed empty/error states.
 class NotesPage extends StatefulWidget {
   const NotesPage({super.key, required this.user});
@@ -113,29 +115,6 @@ class _NotesPageState extends State<NotesPage> {
     );
   }
 
-  void _detail(QueryDocumentSnapshot<Map<String, dynamic>> doc) {
-    showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Note'),
-        content: SelectableText(doc.data()['text'] as String? ?? ''),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
-          ),
-          FilledButton(
-            onPressed: () {
-              Navigator.pop(context);
-              _edit(doc);
-            },
-            child: const Text('Edit'),
-          ),
-        ],
-      ),
-    );
-  }
-
   List<QueryDocumentSnapshot<Map<String, dynamic>>> _visible(
     List<QueryDocumentSnapshot<Map<String, dynamic>>> docs,
   ) {
@@ -185,8 +164,10 @@ class _NotesPageState extends State<NotesPage> {
                   initialValue: _sort,
                   onSelected: (value) => setState(() => _sort = value),
                   itemBuilder: (_) => const [
-                    PopupMenuItem(value: _NoteSort.newest, child: Text('Newest first')),
-                    PopupMenuItem(value: _NoteSort.oldest, child: Text('Oldest first')),
+                    PopupMenuItem(
+                        value: _NoteSort.newest, child: Text('Newest first')),
+                    PopupMenuItem(
+                        value: _NoteSort.oldest, child: Text('Oldest first')),
                     PopupMenuItem(
                       value: _NoteSort.alphabetical,
                       child: Text('Alphabetical'),
@@ -198,7 +179,10 @@ class _NotesPageState extends State<NotesPage> {
           ),
           Expanded(
             child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-              stream: _notes.orderBy('createdAt', descending: true).limit(50).snapshots(),
+              stream: _notes
+                  .orderBy('createdAt', descending: true)
+                  .limit(50)
+                  .snapshots(),
               builder: (context, snapshot) {
                 if (snapshot.hasError) {
                   return ErrorState(onRetry: () => setState(() {}));
@@ -207,7 +191,8 @@ class _NotesPageState extends State<NotesPage> {
                 final docs = _visible(snapshot.data!.docs);
                 if (docs.isEmpty) {
                   return EmptyState(
-                    title: _query.isEmpty ? 'No notes yet' : 'No matching notes',
+                    title:
+                        _query.isEmpty ? 'No notes yet' : 'No matching notes',
                     message: _query.isEmpty
                         ? 'Create your first note to see it here.'
                         : 'Try a different search.',
@@ -232,7 +217,8 @@ class _NotesPageState extends State<NotesPage> {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        onTap: () => _detail(doc),
+                        onTap: () =>
+                            Navigator.pushNamed(context, noteRoute(doc.id)),
                         trailing: PopupMenuButton<String>(
                           tooltip: 'Note actions',
                           onSelected: (value) {
@@ -241,7 +227,8 @@ class _NotesPageState extends State<NotesPage> {
                           },
                           itemBuilder: (_) => const [
                             PopupMenuItem(value: 'edit', child: Text('Edit')),
-                            PopupMenuItem(value: 'delete', child: Text('Delete')),
+                            PopupMenuItem(
+                                value: 'delete', child: Text('Delete')),
                           ],
                         ),
                       ),

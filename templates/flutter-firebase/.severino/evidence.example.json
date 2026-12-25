@@ -4,6 +4,18 @@
   "smoke": {
     "commit": "",
     "homeInteractiveMs": null,
+    "routeBudgetMs": 10000,
+    "routeTimings": [
+      {
+        "route": "/",
+        "interactiveMs": null
+      },
+      {
+        "route": "/items",
+        "interactiveMs": null,
+        "budgetMs": 10000
+      }
+    ],
     "result": "unverified",
     "role": "admin",
     "timestamp": "",

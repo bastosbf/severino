@@ -104,7 +104,10 @@ grep -rn -e YOUR_FIREBASE_PROJECT_ID -e REPLACE_ME -e severino_app -e "Severino 
 - [ ] After the live logged-in smoke, commit `.severino/evidence.json`
       (copy `.severino/evidence.example.json`): `adminDelivered`,
       `analyticsCollecting`, smoke url/commit/timestamp/role/
-      homeInteractiveMs, Judge verdict/total/category scores/hard fails/
+      homeInteractiveMs, routeTimings (interactiveMs per touched route;
+      budget `routeBudgetMs`, default 10000, per-route `budgetMs`
+      override — any route over budget fails the evidence gate),
+      Judge verdict/total/category scores/hard fails/
       journey evidence/escaped defects — never a password/token. Then
       `node tool/severino_gate.mjs --evidence` must pass; CI validates
       the file whenever it is committed (freshness: 7 days).
