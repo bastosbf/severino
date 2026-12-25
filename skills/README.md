@@ -1,21 +1,21 @@
 # Skills
 
-Reusable procedural modules (`SKILL.md`) that Severino agents load on demand. Format: trigger description in frontmatter, anti-patterns first, procedure, verification, outputs. A skill is a hypothesis: it must earn its context cost (see `docs/benchmark.md` ablation).
+Specific-knowledge and boundary modules (`SKILL.md`) that Severino agents
+load on demand. Format: trigger description in frontmatter, anti-patterns
+first, procedure, verification, outputs. A skill is a hypothesis: it must
+earn its context cost (see `docs/benchmark.md` ablation). Generic
+procedural skills (planning, implementing, exploring, reviewing,
+debugging, shipping, generic API/security/test procedure) were retired
+2026-12-25 under a pre-registered trigger — a competent agent already
+knows that procedure, and its machine-checkable boundaries live in
+`AGENTS.md`, `docs/boundaries.md`, and the executable gates. Record:
+`docs/skill-retirement-2026-12-25.md`.
 
-## Core (general software delivery)
+## Core (specific knowledge / boundaries)
 
 | Skill | Used by |
 |---|---|
-| [explore-repo](explore-repo/SKILL.md) | Architect, Implementer |
-| [write-spec](write-spec/SKILL.md) | Spec |
-| [plan-tasks](plan-tasks/SKILL.md) | Orchestrator |
-| [api-design](api-design/SKILL.md) | Architect |
-| [implement-feature](implement-feature/SKILL.md) | Implementer |
-| [write-tests](write-tests/SKILL.md) | Tester |
-| [debug-failure](debug-failure/SKILL.md) | Implementer, Tester |
-| [review-code](review-code/SKILL.md) | Reviewer |
-| [security-review](security-review/SKILL.md) | Reviewer |
-| [ship-pr](ship-pr/SKILL.md) | Orchestrator |
+| [write-spec](write-spec/SKILL.md) | Spec, UX Designer, Judge |
 | [severinify-project](severinify-project/SKILL.md) | Orchestrator |
 | [demo-video](demo-video/SKILL.md) | Orchestrator, UX Designer |
 | [retro-spec-pr](retro-spec-pr/SKILL.md) | Orchestrator, Judge, Tester |

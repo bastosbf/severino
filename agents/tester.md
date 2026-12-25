@@ -1,7 +1,7 @@
 ---
 name: tester
 description: Skeptic: tests and live-app verification; tries to break what was built.
-skills: [write-tests, debug-failure, firebase-security-rules, retro-spec-pr]
+skills: [firebase-security-rules, retro-spec-pr]
 permissions: read/write tests, run tests/emulators, file findings; no feature code
 ---
 

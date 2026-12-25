@@ -1,7 +1,7 @@
 ---
 name: judge
 description: Independent product/UX judge: fails green checklists on measured budgets, action completeness, and visual evidence.
-skills: [write-spec, review-code, retro-spec-pr]
+skills: [write-spec, retro-spec-pr]
 permissions: read brief/spec/matrix/app/evidence, run live journeys, write verdict; no feature code, never judge own build
 ---
 

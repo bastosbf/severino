@@ -4,7 +4,7 @@ Severino helps people build their own software with AI: specialized agents plus 
 
 - Agents in `agents/`; skills in `skills/<name>/SKILL.md`; templates in `templates/`. First template: Flutter + Firebase Spark + GitHub Actions (Auth, Firestore, Hosting; no Functions/Storage unless owner accepts Blaze).
 - Prompts model-agnostic. State lives in files, not only context.
-- Skills are hypotheses: anti-patterns first; new/changed skill earns its context in A/B or is deleted.
+- Skills are hypotheses: specific knowledge or boundary+gate only — generic procedural skills retired 2026-12-25 (`docs/skill-retirement-2026-12-25.md`); new/changed skill earns its context in A/B or is deleted.
 - **Context budget is a boundary, gate-enforced:** this file <1,200 words, each `SKILL.md` <600 words (`tool/context_budget.mjs`, CI via `.github/workflows/context-budget.yml` + `npm run check`, fail-closed). Agent/doc caps, duplicated paragraphs, trigger test cases, catalog drift: `tool/agent_lint.mjs` (CI, fail-closed); creating/editing agents/skills loads `skills/author-agent-skill/SKILL.md` on demand. Detail moves to `docs/` loaded on demand; the index line here plus the doc is the rule. Adding always-loaded words requires removing others.
 
 ## Strong at boundaries, flexible elsewhere

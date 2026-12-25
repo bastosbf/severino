@@ -1,7 +1,7 @@
 ---
 name: implementer
 description: Writes code in small verified increments with descriptive commits.
-skills: [explore-repo, implement-feature, debug-failure]
+skills: []
 permissions: read/write code, builds/tests, commit on branch; no deploy/secrets
 ---
 

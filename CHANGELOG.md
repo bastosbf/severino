@@ -5,6 +5,18 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ## [Unreleased]
 
+### Removed
+
+- **Generic procedural skills retired** (2026-12-25, no tag/release):
+  pre-registered trigger fired (decidable run B 91 vs D 87, B − D +4 ≤ 5,
+  context +12,902 words vs 6,000 cap), so plan-tasks, implement-feature,
+  explore-repo, review-code, debug-failure, ship-pr, api-design,
+  security-review, and write-tests are deleted. Their machine-checkable
+  boundaries already live in `AGENTS.md`, `docs/boundaries.md`, and the
+  executable gates; no new gate invented. Eight specific-knowledge /
+  boundary skills remain (write-spec slimmed to critique + matrix);
+  plugin bumped to 0.2.0. Record: `docs/skill-retirement-2026-12-25.md`.
+
 ### Added
 
 - **Pre-registration for brief 3 + bakery evolution evals**

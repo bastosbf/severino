@@ -4,14 +4,14 @@
     "name": "Bruno Bastos"
   },
   "metadata": {
-    "description": "Severino Lite (skills-only): opinionated software-delivery skills — product critique, spec, UX, build, test, review, deploy. No agents, gates, or template; the full Severino system is a repo clone + AGENTS.md."
+    "description": "Severino Lite (skills-only): opinionated software-delivery skills — product critique/spec, severinify, retro, demo video, Flutter+Firebase free deploy. No agents, gates, or template; the full Severino system is a repo clone + AGENTS.md."
   },
   "plugins": [
     {
       "name": "severino",
       "source": "./plugin/claude",
-      "description": "Severino Lite (skills-only): opinionated software-delivery skills — product critique, spec, UX, build, test, review, deploy. No agents, gates, or template; the full Severino system is a repo clone + AGENTS.md.",
-      "version": "0.1.3",
+      "description": "Severino Lite (skills-only): opinionated software-delivery skills — product critique/spec, severinify, retro, demo video, Flutter+Firebase free deploy. No agents, gates, or template; the full Severino system is a repo clone + AGENTS.md.",
+      "version": "0.2.0",
       "license": "MIT",
       "keywords": [
         "skills",

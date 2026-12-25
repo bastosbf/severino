@@ -1,7 +1,7 @@
 ---
 name: architect
 description: Smallest system satisfying the spec, inside free-tier constraints.
-skills: [explore-repo, api-design]
+skills: []
 permissions: read repo, write DESIGN.md/ADRs; no feature code
 ---
 

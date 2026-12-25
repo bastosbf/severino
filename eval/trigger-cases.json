@@ -93,16 +93,6 @@
     }
   },
   "skills": {
-    "api-design": {
-      "shouldNotTrigger": [
-        "Implement the endpoint we already designed",
-        "Write the product spec for the billing feature"
-      ],
-      "shouldTrigger": [
-        "Design the API contract between the app and the new billing module",
-        "Define the data contract and error model for this integration"
-      ]
-    },
     "author-agent-skill": {
       "shouldNotTrigger": [
         "Run the tester agent on this build",
@@ -112,16 +102,6 @@
         "Create a new skill for reviewing database migrations",
         "This skill never triggers when it should — fix its description",
         "Edit the tester agent definition to add a handoff rule"
-      ]
-    },
-    "debug-failure": {
-      "shouldNotTrigger": [
-        "Write tests for the new checkout flow",
-        "Review this diff before merge"
-      ],
-      "shouldTrigger": [
-        "The build started failing after the last commit, find out why",
-        "This test passes locally and fails in CI — investigate"
       ]
     },
     "demo-video": {
@@ -144,16 +124,6 @@
         "The deploy pipeline is red, fix the workflow"
       ]
     },
-    "explore-repo": {
-      "shouldNotTrigger": [
-        "Implement the feature in the repo we already mapped",
-        "Review the diff that touches the entry point"
-      ],
-      "shouldTrigger": [
-        "Map this unfamiliar codebase before we change anything",
-        "Find the entry points and build commands in this repo"
-      ]
-    },
     "firebase-security-rules": {
       "shouldNotTrigger": [
         "Deploy the app to Firebase Hosting",
@@ -174,26 +144,6 @@
         "Wire Auth, Firestore, and Hosting into this fresh project"
       ]
     },
-    "implement-feature": {
-      "shouldNotTrigger": [
-        "Decide whether export belongs in the spec at all",
-        "Verify the finished export flow in the live app"
-      ],
-      "shouldTrigger": [
-        "Implement the next task from the approved plan",
-        "Build the export button described in the spec"
-      ]
-    },
-    "plan-tasks": {
-      "shouldNotTrigger": [
-        "Write the spec the plan would be based on",
-        "Implement the first task in the plan"
-      ],
-      "shouldTrigger": [
-        "Break the approved spec into ordered, verifiable tasks",
-        "Re-plan the remaining work after this blocker"
-      ]
-    },
     "retro-spec-pr": {
       "shouldNotTrigger": [
         "Fix the bug the owner just reported in the app",
@@ -202,26 +152,6 @@
       "shouldTrigger": [
         "The owner found a hole after handover — turn it into a Severino improvement spec",
         "Retroactively audit this old project for lessons Severino should learn"
-      ]
-    },
-    "review-code": {
-      "shouldNotTrigger": [
-        "Threat-model the new login flow",
-        "Judge whether the finished product is complete for its owner"
-      ],
-      "shouldTrigger": [
-        "Review this diff for correctness and spec drift before merge",
-        "Check this change for simplicity and security issues"
-      ]
-    },
-    "security-review": {
-      "shouldNotTrigger": [
-        "General code review of this refactor diff",
-        "Write the Firestore rules for per-user isolation"
-      ],
-      "shouldTrigger": [
-        "Threat-review the new password reset flow",
-        "Check how we handle secrets and user data in this change"
       ]
     },
     "severinify-project": {
@@ -234,16 +164,6 @@
         "Add a new feature to this Severino app with the same gates"
       ]
     },
-    "ship-pr": {
-      "shouldNotTrigger": [
-        "Review the diff before it is ready to ship",
-        "Deploy the merged change to production"
-      ],
-      "shouldTrigger": [
-        "Prepare and land this reviewed change as a clean PR",
-        "Write the PR summary with verification evidence"
-      ]
-    },
     "write-spec": {
       "shouldNotTrigger": [
         "Break the approved spec into tasks",
@@ -252,16 +172,6 @@
       "shouldTrigger": [
         "Turn this app idea into a spec with acceptance criteria",
         "Critique this feature brief and write the completeness matrix"
-      ]
-    },
-    "write-tests": {
-      "shouldNotTrigger": [
-        "Debug why this existing test is failing",
-        "Verify the live app end to end as a user"
-      ],
-      "shouldTrigger": [
-        "Write tests proving these acceptance criteria",
-        "Add a regression test for the bug we just fixed"
       ]
     }
   }

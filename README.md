@@ -69,7 +69,7 @@ features on a Severino app follow the same loop at smaller scale.
 
 ### Claude Code plugin — Severino Lite (skills-only)
 
-Severino Lite also installs as a Claude Code plugin — only the 17 skills, generated
+Severino Lite also installs as a Claude Code plugin — only the 8 skills, generated
 from `skills/` by `tool/build_plugin.mjs` (never hand-edited;
 `npm run plugin:check` fails on drift). Installed users only receive an
 update when the plugin version changes, so the check also fails closed
