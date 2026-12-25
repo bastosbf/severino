@@ -203,7 +203,7 @@ if (/signInWith|createUserWith|AutofillHints\.password/.test(libText)) {
 }
 
 // --- 4b1c. CI toolchain versions (Firebase CLI / emulator floors) --------
-// firebase-tools current majors require Node >=22 and Java >=21 for the
+// firebase-tools current majors require Node >=22 and Java >=25 for the
 // Firestore emulator; older pins fail only inside CI, after local checks
 // pass, and the deploy is skipped. Any workflow pinning setup-node /
 // setup-java below the floor fails here, before push.
@@ -217,8 +217,8 @@ if (/signInWith|createUserWith|AutofillHints\.password/.test(libText)) {
         if (node && Number(node[1]) < 22)
           fail(`ci-toolchain: .github/workflows/${name}:${i + 1} node-version ${node[1]} < 22 — current firebase-tools requires Node >=22, deploy fails in CI (ci_toolchain_version)`);
         const java = line.match(/java-version:\s*['"]?(\d+)/);
-        if (java && Number(java[1]) < 21)
-          fail(`ci-toolchain: .github/workflows/${name}:${i + 1} java-version ${java[1]} < 21 — Firestore emulator requires Java >=21, rules job fails in CI (ci_toolchain_version)`);
+        if (java && Number(java[1]) < 25)
+          fail(`ci-toolchain: .github/workflows/${name}:${i + 1} java-version ${java[1]} < 25 — Firestore emulator requires Java >=25, rules job fails in CI (ci_toolchain_version)`);
       });
     }
   }

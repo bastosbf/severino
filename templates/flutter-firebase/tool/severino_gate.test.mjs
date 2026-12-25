@@ -545,14 +545,14 @@ test('footer: silent removal fails, recorded owner opt-out passes, invalid recor
   assert.equal(stale.code, 1); assert.match(stale.out, /footer-opt-out\.json invalid/);
 });
 
-test('ci-toolchain: node<22 / java<21 workflow pins fail, 22/21 pass', () => {
+test('ci-toolchain: node<22 / java<25 workflow pins fail, 22/25 pass', () => {
   const bad = run(fixture({ '.github/workflows/deploy.yml':
-    'steps:\n  - uses: actions/setup-node@v4\n    with:\n      node-version: 20\n  - uses: actions/setup-java@v4\n    with:\n      java-version: 17\n' }));
+    'steps:\n  - uses: actions/setup-node@v4\n    with:\n      node-version: 20\n  - uses: actions/setup-java@v4\n    with:\n      java-version: 21\n' }));
   assert.equal(bad.code, 1); assert.match(bad.out, /ci_toolchain_version/);
   assert.match(bad.out, /node-version 20 < 22/);
-  assert.match(bad.out, /java-version 17 < 21/);
+  assert.match(bad.out, /java-version 21 < 25/);
   const good = run(fixture({ '.github/workflows/deploy.yml':
-    'steps:\n  - uses: actions/setup-node@v4\n    with:\n      node-version: 22\n  - uses: actions/setup-java@v4\n    with:\n      java-version: 21\n' }));
+    'steps:\n  - uses: actions/setup-node@v4\n    with:\n      node-version: 22\n  - uses: actions/setup-java@v4\n    with:\n      java-version: 25\n' }));
   assert.equal(good.code, 0, good.out);
 });
 

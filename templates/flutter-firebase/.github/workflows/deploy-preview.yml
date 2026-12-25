@@ -22,7 +22,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
+          java-version: 25
 
       # Rules tests are a gate, not a suggestion: emulator + deny cases.
       - name: Firestore rules tests
