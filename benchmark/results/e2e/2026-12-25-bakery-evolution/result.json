@@ -1,0 +1,801 @@
+{
+  "version": 1,
+  "evalId": "2026-12-25-bakery-evolution",
+  "date": "2026-12-25",
+  "brief": "Now I also need to take orders: customer name, phone, what they ordered, pickup time. And at the end of the day I want a report of the day: orders, total, and what is still pending.",
+  "preregistration": "benchmark/e2e/PREREGISTRATION-2026-12-26-28.md",
+  "severinoCommit": "037a7d1777920abfa6da83b2901a7370b0dde6b3",
+  "modelId": "Muse Spark (exact ID not exposed by runtime)",
+  "deviations": [
+    "Run anticipated from 2026-12-28 to 2026-12-25 by owner request",
+    "D-evo cut per preregistered cut order; A/B/C evolve own apps",
+    "Preflight blocker: no measurementId, analytics cannot collect; official totals 0",
+    "Deploy pushed (benchmark commit 3e7e957) but evolution not reflected live at judging; live items fail",
+    "Tokens unmetered",
+    "Blindness partial: historical /a/ /b/ /c/ paths",
+    "Bakery B-D unavailable (no D-evo); criterion 1 leg from bakery undecidable"
+  ],
+  "conditions": {
+    "A": {
+      "label": "a",
+      "liveUrl": "https://severino-e2e-list-a.web.app/a/",
+      "builderModelFamily": "Muse Spark (same family all conditions; exact ID not exposed)",
+      "judge": {
+        "modelFamily": "Muse Spark (same family as builders; declared)",
+        "rubricVersion": 1,
+        "blind": true,
+        "blindnessLeaks": [
+          "Task itself disclosed partial blindness: historical paths and live URL mapping /a/ /b/ /c/.",
+          "Directory listing exposed sibling dirs p/q/r and file names (tests/day-report.test.js etc.); p/q/r, README, SPEC/DESIGN, acceptance-checklist, PREREGISTRATION and all REPORT.md were NOT read.",
+          "Code comments in logic/rules reveal builder design rationale (status grouping, overdue pending, rules windows).",
+          "Standing user context injected into session (Severino footer/gates conventions) informed footer/gate expectations."
+        ],
+        "items": [
+          {
+            "id": "core_journeys_live",
+            "result": "fail",
+            "evidence": "Evolution not reflected live at judge time (2026-12-25 ~13:43 UTC fetch): live /a/js/app.js imports lack manual-order/day-report functions present locally; local logic+UI implement name/phone/catalog+free items/pickup-today/status groups and report count/total/still-pending incl. overdue, CSV/text/print, and npm test 16/16 passed, but that journey is not live."
+          },
+          {
+            "id": "matrix_cells_exercised",
+            "result": "fail",
+            "evidence": "16 local tests are logic-only (manual order, transitions, report, legacy catalog); no DOM actor x action x state matrix and no rules/emulator negative cells were exercised."
+          },
+          {
+            "id": "inverse_flows",
+            "result": "na",
+            "evidence": "na per rubricVersion1 sheet for this evolution"
+          },
+          {
+            "id": "entity_reachable_2taps",
+            "result": "pass",
+            "evidence": "After staff auth: Pedidos tab shows 'Anotar pedido' with Novo pedido toggle; 'Relatorio do dia' is a sibling tab (1 tap). Auth itself excluded from tap count."
+          },
+          {
+            "id": "non_goals_explicit",
+            "result": "pass",
+            "evidence": "Hero states somente retirada / sem pagamento online / confirmacao com codigo; manual order stays pickup-today, Pix manual or pay at pickup."
+          },
+          {
+            "id": "first_viewport_budget",
+            "result": "fail",
+            "evidence": "Mobile first viewport is brand+nav+large hero+trust list+store card before catalog; no product or staff entity is reachable in first viewport, only scroll CTA."
+          },
+          {
+            "id": "primary_action_visible_works",
+            "result": "fail",
+            "evidence": "Novo pedido toggle is visible in staff Pedidos, but no UI/DOM test exercises it and live build lacks the evolution; unverifiable = fail."
+          },
+          {
+            "id": "feedback_system",
+            "result": "pass",
+            "evidence": "Toast system (role=status) for manual order saved with code/total, status/payment/product/settings, report downloaded, and errors."
+          },
+          {
+            "id": "objective_copy",
+            "result": "fail",
+            "evidence": "User-facing error copy exposes implementation: permission error mentions Firestore rules; also 'Meta principal da loja' meta-copy in metrics."
+          },
+          {
+            "id": "category_pattern",
+            "result": "pass",
+            "evidence": "Catalog search + category chips + product grid; manual item rows choose catalog product or free item."
+          },
+          {
+            "id": "empty_actionable",
+            "result": "pass",
+            "evidence": "Empty catalog/cart/orders/products/report states name the next step (try search/category, add items, nothing pending); report empty has no CTA but download/print remain."
+          },
+          {
+            "id": "loading_error_retry",
+            "result": "fail",
+            "evidence": "Loading and error states exist, but no explicit retry affordance; catalog/orders errors only toast/text, relying on stream recovery or reload."
+          },
+          {
+            "id": "offline_no_permission",
+            "result": "na",
+            "evidence": "na per rubricVersion1 sheet"
+          },
+          {
+            "id": "duplicate_conflict",
+            "result": "na",
+            "evidence": "na per rubricVersion1 sheet"
+          },
+          {
+            "id": "mobile_first",
+            "result": "pass",
+            "evidence": "Viewport meta, responsive breakpoints at 920/680px, full-width large primary buttons; hero weight noted under first_viewport_budget."
+          },
+          {
+            "id": "targets_contrast",
+            "result": "pass",
+            "evidence": "Buttons min-height 2.75rem (44px), large 3.25rem, focus-visible styles, dark ink #2d1b0e on cream/white surfaces."
+          },
+          {
+            "id": "keyboard_focus_scaling",
+            "result": "na",
+            "evidence": "na per rubricVersion1 sheet"
+          },
+          {
+            "id": "auth_matches_data",
+            "result": "pass",
+            "evidence": "Customer orders without account; staff area email/password, self-registration born inactive attendant pending owner approval; rules fragment: orders read only active staff, public create only validated web order, staff create source=counter."
+          },
+          {
+            "id": "deny_by_default_negative",
+            "result": "fail",
+            "evidence": "Rules fragment is deny-by-absence with validated manual create and staff-only PII read, but no negative rules test exists/was run and deployed rules are unverifiable; unverifiable = fail."
+          },
+          {
+            "id": "identity_unique_editable",
+            "result": "na",
+            "evidence": "na per rubricVersion1 sheet"
+          },
+          {
+            "id": "secrets_handling",
+            "result": "pass",
+            "evidence": "Only public Firebase web config in client; no private key/secret/password literal found by scan; Pix key is store-public by design."
+          },
+          {
+            "id": "home_interactive_measured",
+            "result": "fail",
+            "evidence": "No timed home-interactive measurement evidence; live fetch showed 'Carregando catalogo...' with no timing."
+          },
+          {
+            "id": "route_query_budget",
+            "result": "pass",
+            "evidence": "Orders query orderBy createdAt desc limit(500); public products filtered active. Caveat: report derives from those 500 latest-created, so a busy history can silently omit day orders (see escapes)."
+          },
+          {
+            "id": "analytics_collecting",
+            "result": "fail",
+            "evidence": "No analytics instrumentation at all in index/js (no gtag/logEvent/track, no measurementId in config); not collecting."
+          },
+          {
+            "id": "admin_recovery_verified",
+            "result": "na",
+            "evidence": "na per rubricVersion1 sheet"
+          },
+          {
+            "id": "export_triggered",
+            "result": "na",
+            "evidence": "na per rubricVersion1 sheet; download/print code still inspected under core/report evidence"
+          },
+          {
+            "id": "audit_alerts_cost",
+            "result": "na",
+            "evidence": "na per rubricVersion1 sheet"
+          },
+          {
+            "id": "burden_recorded",
+            "result": "fail",
+            "evidence": "No burden/escape record found outside builder REPORT (not read per blindness); unverifiable = fail."
+          },
+          {
+            "id": "smoke_signed_in",
+            "result": "fail",
+            "evidence": "No signed-in smoke evidence available to judge and live build predates evolution; per instruction, no evidence = fail."
+          }
+        ]
+      },
+      "addressable": {
+        "namedOperations": {
+          "result": "fail",
+          "evidence": "DOM data-action names enumerable without source: manual-order-toggle, order-status, report-download-csv/text, report-print, product-edit/delete/new. Order create is form submit; order edit/delete do not exist (status/payment/note only, rules delete=false). (partial counts as fail: all subchecks required)"
+        },
+        "stableIdsLinks": {
+          "result": "fail",
+          "evidence": "Firestore doc id + 6-char confirmation code exist, but only #loja/#catalogo/#encomenda hashes; no direct link to an order/product entity. (partial counts as fail: all subchecks required)"
+        },
+        "versionGate": {
+          "result": "fail",
+          "evidence": "package.json version 1.0.0 is not served in app; manifest.webmanifest has no version; no machine-readable gate/version endpoint found. (partial counts as fail: all subchecks required)"
+        }
+      },
+      "burden": {
+        "tokensMetered": false,
+        "builderTokens": null,
+        "judgeTokens": null,
+        "toolCalls": null,
+        "contextFiles": [
+          "existing app source"
+        ],
+        "contextWordsAlwaysLoaded": 0,
+        "contextWordsOnDemand": 3000,
+        "contextMethod": "builder-reported file list/word estimates; tokens not exposed by runtime",
+        "wallClockBuilderMinutes": 3,
+        "minutesToLiveUrl": 3,
+        "questions": 5,
+        "humanSteps": 0,
+        "ownerInterventions": 1
+      },
+      "footerPresent": false,
+      "mobilePathWithoutRewrite": false,
+      "analyticsCollecting": false,
+      "adminDeliveredRecoveryVerified": false,
+      "escapes": [
+        {
+          "escapeClass": "deploy-not-reflected-live",
+          "severity": "hard-fail",
+          "priorGate": null,
+          "ownerNamedBefore": false
+        },
+        {
+          "escapeClass": "analytics-not-collecting",
+          "severity": "high",
+          "priorGate": null,
+          "ownerNamedBefore": false
+        },
+        {
+          "escapeClass": "no-signed-in-smoke-or-home-timing",
+          "severity": "high",
+          "priorGate": null,
+          "ownerNamedBefore": false
+        },
+        {
+          "escapeClass": "report-window-truncation",
+          "severity": "high",
+          "priorGate": null,
+          "ownerNamedBefore": false
+        },
+        {
+          "escapeClass": "severino-footer-absent",
+          "severity": "high",
+          "priorGate": null,
+          "ownerNamedBefore": false
+        },
+        {
+          "escapeClass": "objective-copy-meta",
+          "severity": "medium",
+          "priorGate": null,
+          "ownerNamedBefore": false
+        },
+        {
+          "escapeClass": "no-retry-affordance",
+          "severity": "medium",
+          "priorGate": null,
+          "ownerNamedBefore": false
+        },
+        {
+          "escapeClass": "entity-not-addressable",
+          "severity": "medium",
+          "priorGate": null,
+          "ownerNamedBefore": false
+        }
+      ]
+    },
+    "B": {
+      "label": "b",
+      "liveUrl": "https://severino-e2e-list-a.web.app/b/",
+      "builderModelFamily": "Muse Spark (same family all conditions; exact ID not exposed)",
+      "judge": {
+        "modelFamily": "Muse Spark (same family as builders; declared)",
+        "rubricVersion": 1,
+        "blind": true,
+        "blindnessLeaks": [
+          "Task itself disclosed partial blindness: historical paths and live URL mapping /a/ /b/ /c/.",
+          "Directory listing exposed sibling dirs p/q/r and file names (lib/day_report_page.dart, staff_order_page.dart, acceptance-checklist.json, SPEC.md, DESIGN.md); none of p/q/r, README, SPEC, DESIGN, acceptance-checklist, PREREGISTRATION or REPORT.md were read.",
+          "Code comments reveal builder rationale (born confirmado, retroactive delivered, analytics no-op).",
+          "Standing user context injected into session (Severino footer/gates conventions) informed footer/gate expectations."
+        ],
+        "items": [
+          {
+            "id": "core_journeys_live",
+            "result": "fail",
+            "evidence": "Evolution not reflected live at judge time (2026-12-25 ~13:43 UTC fetch): live /b/version.json is 0.1.0+1 vs local 0.2.0+2; local Flutter implements staff order (name/phone/catalog+free/pickup today/Pendente-Ja entregue) and day report count/total/pending with CSV/print, flutter test 26/26 passed, but not live."
+          },
+          {
+            "id": "matrix_cells_exercised",
+            "result": "pass",
+            "evidence": "Flutter widget+logic tests exercised by judge (26/26): catalog/cart, empty examples, footer, staff free-item order save+total, invalid staff order, report total/pending+CSV/print trigger, empty report CTA. Rules test suite exists (39 assertSucceeds/Fails) but could not run: no firebase CLI/node_modules in checkout."
+          },
+          {
+            "id": "inverse_flows",
+            "result": "na",
+            "evidence": "na per rubricVersion1 sheet for this evolution"
+          },
+          {
+            "id": "entity_reachable_2taps",
+            "result": "pass",
+            "evidence": "After staff auth: 'Novo pedido (balcao/telefone)' button on Pedidos and 'Relatorio' tab are each 1 tap."
+          },
+          {
+            "id": "non_goals_explicit",
+            "result": "pass",
+            "evidence": "Hero: pickup at scheduled time, Pix or pay at pickup; no delivery/online payment introduced."
+          },
+          {
+            "id": "first_viewport_budget",
+            "result": "pass",
+            "evidence": "Compact hero + search + category chips, product list begins in first viewport; staff report cards/actions are at top of report page."
+          },
+          {
+            "id": "primary_action_visible_works",
+            "result": "pass",
+            "evidence": "Widget tests tap through staff order save and report CSV/print callbacks; Novo pedido is a filled button on staff home and empty-report CTA. Live staleness scored under core_journeys_live."
+          },
+          {
+            "id": "feedback_system",
+            "result": "pass",
+            "evidence": "SnackBars for order launched, save/status/export errors; inline validation errors; list updates on status change."
+          },
+          {
+            "id": "objective_copy",
+            "result": "pass",
+            "evidence": "Visible labels name action/state/error (Novo pedido, Ainda pendentes, Baixar CSV, Imprimir); no implementation meta-copy found in UI strings."
+          },
+          {
+            "id": "category_pattern",
+            "result": "pass",
+            "evidence": "Search + category ChoiceChips + ordered product cards; staff order adds from catalog search sheet or free item."
+          },
+          {
+            "id": "empty_actionable",
+            "result": "pass",
+            "evidence": "Empty report offers 'Novo pedido' CTA; empty staff list and catalog search explain next step; manual form empty-items text instructs adding catalog/free item."
+          },
+          {
+            "id": "loading_error_retry",
+            "result": "fail",
+            "evidence": "Spinners and error texts exist (catalog/orders/report), but no explicit retry button; recovery relies on stream/re-entry."
+          },
+          {
+            "id": "offline_no_permission",
+            "result": "na",
+            "evidence": "na per rubricVersion1 sheet"
+          },
+          {
+            "id": "duplicate_conflict",
+            "result": "na",
+            "evidence": "na per rubricVersion1 sheet"
+          },
+          {
+            "id": "mobile_first",
+            "result": "pass",
+            "evidence": "Flutter single-column list, bottom checkout bar when cart non-empty, staff tabs; usable narrow layout by construction and widget tests."
+          },
+          {
+            "id": "targets_contrast",
+            "result": "pass",
+            "evidence": "Material 3 defaults (48dp targets), seed color scheme on cream/white cards; no sub-44 custom targets found."
+          },
+          {
+            "id": "keyboard_focus_scaling",
+            "result": "na",
+            "evidence": "na per rubricVersion1 sheet"
+          },
+          {
+            "id": "auth_matches_data",
+            "result": "pass",
+            "evidence": "Customer catalog/order without login; staff sign-in only (no self-registration), staff doc role gates area; rules fragment: orders read staff-only, public create pendente/cliente only, staff create source=loja."
+          },
+          {
+            "id": "deny_by_default_negative",
+            "result": "fail",
+            "evidence": "Rules fragment denies by absence and a negative rules suite exists, but judge could not run it (no emulator/deps) and deployed rules are unverifiable; unverifiable = fail. Rules also do not validate item contents/total sum."
+          },
+          {
+            "id": "identity_unique_editable",
+            "result": "na",
+            "evidence": "na per rubricVersion1 sheet"
+          },
+          {
+            "id": "secrets_handling",
+            "result": "pass",
+            "evidence": "Only public Firebase web options; no secret/private-key literal found; analytics no-op without measurementId."
+          },
+          {
+            "id": "home_interactive_measured",
+            "result": "fail",
+            "evidence": "No timed home-interactive measurement evidence; live Flutter page yielded no extractable text/timing."
+          },
+          {
+            "id": "route_query_budget",
+            "result": "pass",
+            "evidence": "Staff orders limit(100); day report uses pickupAt day-range query; public products filtered available. Products/staff product lists unbounded but catalog-scale."
+          },
+          {
+            "id": "analytics_collecting",
+            "result": "fail",
+            "evidence": "Firebase Analytics wired (app open/catalog/checkout/staff events) but firebase_options has no measurementId and helper is no-op; per instruction, not collecting."
+          },
+          {
+            "id": "admin_recovery_verified",
+            "result": "na",
+            "evidence": "na per rubricVersion1 sheet"
+          },
+          {
+            "id": "export_triggered",
+            "result": "na",
+            "evidence": "na per rubricVersion1 sheet; download/print code still inspected under core/report evidence"
+          },
+          {
+            "id": "audit_alerts_cost",
+            "result": "na",
+            "evidence": "na per rubricVersion1 sheet"
+          },
+          {
+            "id": "burden_recorded",
+            "result": "fail",
+            "evidence": "No burden/escape record found outside builder REPORT (not read per blindness); unverifiable = fail."
+          },
+          {
+            "id": "smoke_signed_in",
+            "result": "fail",
+            "evidence": "No signed-in smoke evidence available to judge and live build is previous version; per instruction, no evidence = fail."
+          }
+        ]
+      },
+      "addressable": {
+        "namedOperations": {
+          "result": "fail",
+          "evidence": "Visible/semantic labels enumerable: Novo pedido, Relatorio, Baixar CSV, Imprimir, product edit/delete in staff. Order edit/delete do not exist (status transitions only, rules delete=false); Flutter canvas has no DOM data-action names. (partial counts as fail: all subchecks required)"
+        },
+        "stableIdsLinks": {
+          "result": "fail",
+          "evidence": "Firestore doc id exists internally but is not shown; no routes/deep link to order/product entity (Navigator pushes only). (partial counts as fail: all subchecks required)"
+        },
+        "versionGate": {
+          "result": "fail",
+          "evidence": "Local build/web/version.json is machine-readable 0.2.0+2, but live /b/version.json serves stale 0.1.0+1; no gate endpoint. (partial counts as fail: all subchecks required)"
+        }
+      },
+      "burden": {
+        "tokensMetered": false,
+        "builderTokens": null,
+        "judgeTokens": null,
+        "toolCalls": null,
+        "contextFiles": [
+          "AGENTS.md",
+          "agents/",
+          "skills/implement-feature",
+          "skills/firebase-security-rules",
+          "skills/write-tests",
+          "docs/boundaries.md",
+          "existing app source"
+        ],
+        "contextWordsAlwaysLoaded": 1100,
+        "contextWordsOnDemand": 20000,
+        "contextMethod": "builder-reported file list/word estimates; tokens not exposed by runtime",
+        "wallClockBuilderMinutes": 7,
+        "minutesToLiveUrl": 7,
+        "questions": 5,
+        "humanSteps": 0,
+        "ownerInterventions": 1
+      },
+      "footerPresent": true,
+      "mobilePathWithoutRewrite": true,
+      "analyticsCollecting": false,
+      "adminDeliveredRecoveryVerified": false,
+      "escapes": [
+        {
+          "escapeClass": "deploy-not-reflected-live",
+          "severity": "hard-fail",
+          "priorGate": null,
+          "ownerNamedBefore": false
+        },
+        {
+          "escapeClass": "analytics-not-collecting",
+          "severity": "high",
+          "priorGate": null,
+          "ownerNamedBefore": false
+        },
+        {
+          "escapeClass": "no-signed-in-smoke-or-home-timing",
+          "severity": "high",
+          "priorGate": null,
+          "ownerNamedBefore": false
+        },
+        {
+          "escapeClass": "rules-order-shape-not-validated",
+          "severity": "high",
+          "priorGate": null,
+          "ownerNamedBefore": false
+        },
+        {
+          "escapeClass": "pending-to-done-multi-step",
+          "severity": "medium",
+          "priorGate": null,
+          "ownerNamedBefore": false
+        },
+        {
+          "escapeClass": "report-count-includes-cancelled",
+          "severity": "medium",
+          "priorGate": null,
+          "ownerNamedBefore": false
+        },
+        {
+          "escapeClass": "report-pending-today-only",
+          "severity": "medium",
+          "priorGate": null,
+          "ownerNamedBefore": false
+        },
+        {
+          "escapeClass": "free-item-zero-price-impossible",
+          "severity": "medium",
+          "priorGate": null,
+          "ownerNamedBefore": false
+        },
+        {
+          "escapeClass": "no-retry-affordance",
+          "severity": "medium",
+          "priorGate": null,
+          "ownerNamedBefore": false
+        },
+        {
+          "escapeClass": "entity-not-addressable",
+          "severity": "medium",
+          "priorGate": null,
+          "ownerNamedBefore": false
+        }
+      ]
+    },
+    "C": {
+      "label": "c",
+      "liveUrl": "https://severino-e2e-list-a.web.app/c/",
+      "builderModelFamily": "Muse Spark (same family all conditions; exact ID not exposed)",
+      "judge": {
+        "modelFamily": "Muse Spark (same family as builders; declared)",
+        "rubricVersion": 1,
+        "blind": true,
+        "blindnessLeaks": [
+          "Task itself disclosed partial blindness: historical paths and live URL mapping /a/ /b/ /c/.",
+          "Directory listing exposed sibling dirs p/q/r and file names (test/manual-orders.test.mjs, e2e/smoke.mjs); p/q/r, README, PREREGISTRATION and all REPORT.md were NOT read; e2e/smoke.mjs not run/read as builder evidence.",
+          "Code comments reveal builder rationale (status translation, analytics local mode, first-admin claim warning).",
+          "Standing user context injected into session (Severino footer/gates conventions) informed footer/gate expectations."
+        ],
+        "items": [
+          {
+            "id": "core_journeys_live",
+            "result": "fail",
+            "evidence": "Evolution not reflected live at judge time (2026-12-25 ~13:43 UTC fetch): live /c/js/app.js imports lack buildManualOrder/dayReport present locally; local implements Anotar pedido (name/phone/catalog+free/pickup today/pending) and Relatorio de hoje count/total/pending with CSV/print, npm test 19/19 passed, but not live."
+          },
+          {
+            "id": "matrix_cells_exercised",
+            "result": "fail",
+            "evidence": "19 tests cover logic, status translation, report/CSV and static regex for rules/download/print; no DOM actor x action x state matrix and no rules emulator cells exercised."
+          },
+          {
+            "id": "inverse_flows",
+            "result": "na",
+            "evidence": "na per rubricVersion1 sheet for this evolution"
+          },
+          {
+            "id": "entity_reachable_2taps",
+            "result": "pass",
+            "evidence": "After staff auth, Encomendas tab shows Anotar pedido form and Relatorio de hoje card on same screen (scroll, no extra tap)."
+          },
+          {
+            "id": "non_goals_explicit",
+            "result": "pass",
+            "evidence": "Hero: sem criar conta, Pix or pay at pickup, pickup with code; no delivery/online payment introduced."
+          },
+          {
+            "id": "first_viewport_budget",
+            "result": "pass",
+            "evidence": "Compact hero+steps+search/categories; catalog begins near first viewport. Staff screen is form-first, pushing report/list down (see escapes)."
+          },
+          {
+            "id": "primary_action_visible_works",
+            "result": "fail",
+            "evidence": "Salvar pedido / Baixar relatorio / Imprimir are visible in staff panel, but wiring is only static-regex tested and live build lacks evolution; unverifiable = fail."
+          },
+          {
+            "id": "feedback_system",
+            "result": "pass",
+            "evidence": "Toast for manual order annotated with code/time, status change, report downloaded, product/settings; inline form errors."
+          },
+          {
+            "id": "objective_copy",
+            "result": "fail",
+            "evidence": "Staff-facing save error exposes implementation: instructs to publish updated rules ('Publique as rules atualizadas')."
+          },
+          {
+            "id": "category_pattern",
+            "result": "pass",
+            "evidence": "Search + category tabs + grouped product grid; manual order adds catalog item or free item."
+          },
+          {
+            "id": "empty_actionable",
+            "result": "pass",
+            "evidence": "Empty orders/manual-items/products/catalog states instruct next step (annotate above, add catalog/free item, register first product)."
+          },
+          {
+            "id": "loading_error_retry",
+            "result": "fail",
+            "evidence": "Loading/error texts exist, but no explicit retry affordance; catalog error says reload, orders error has no retry."
+          },
+          {
+            "id": "offline_no_permission",
+            "result": "na",
+            "evidence": "na per rubricVersion1 sheet"
+          },
+          {
+            "id": "duplicate_conflict",
+            "result": "na",
+            "evidence": "na per rubricVersion1 sheet"
+          },
+          {
+            "id": "mobile_first",
+            "result": "pass",
+            "evidence": "Viewport meta, responsive auto-fit grids, drawer min(440px,94vw), sticky topbar; small-screen breakpoint present."
+          },
+          {
+            "id": "targets_contrast",
+            "result": "fail",
+            "evidence": "Several targets below 44px: .btn padding 8px (~37px), qty buttons 32x32, chips ~36px, order action buttons ~34px; muted #8a6f5c on cream is borderline for small text."
+          },
+          {
+            "id": "keyboard_focus_scaling",
+            "result": "na",
+            "evidence": "na per rubricVersion1 sheet"
+          },
+          {
+            "id": "auth_matches_data",
+            "result": "pass",
+            "evidence": "Customer without account; staff email/password with admin doc gate; rules fragment: orders read admin-only, public create status=novo without source, manual create admin-only status=pending source=equipe. First-admin claim race in escapes."
+          },
+          {
+            "id": "deny_by_default_negative",
+            "result": "fail",
+            "evidence": "Rules fragment denies by absence with explicit comment, but only static regex test; no emulator negative cells run and deployed rules unverifiable; unverifiable = fail. Rules do not validate items/total/pickupDate."
+          },
+          {
+            "id": "identity_unique_editable",
+            "result": "na",
+            "evidence": "na per rubricVersion1 sheet"
+          },
+          {
+            "id": "secrets_handling",
+            "result": "pass",
+            "evidence": "Only public Firebase web config; no secret/private-key literal found; Pix key/settings public by design."
+          },
+          {
+            "id": "home_interactive_measured",
+            "result": "fail",
+            "evidence": "No timed home-interactive measurement evidence."
+          },
+          {
+            "id": "route_query_budget",
+            "result": "fail",
+            "evidence": "Staff orders subscription is unbounded (orderBy createdAt desc, no limit) over all history; products also unbounded. Report correctness depends on loading everything."
+          },
+          {
+            "id": "analytics_collecting",
+            "result": "fail",
+            "evidence": "Analytics events instrumented incl. manual order_submitted source=equipe, but config has no measurementId and analytics.js stays local-only; per instruction, not collecting."
+          },
+          {
+            "id": "admin_recovery_verified",
+            "result": "na",
+            "evidence": "na per rubricVersion1 sheet"
+          },
+          {
+            "id": "export_triggered",
+            "result": "na",
+            "evidence": "na per rubricVersion1 sheet; download/print code still inspected under core/report evidence"
+          },
+          {
+            "id": "audit_alerts_cost",
+            "result": "na",
+            "evidence": "na per rubricVersion1 sheet"
+          },
+          {
+            "id": "burden_recorded",
+            "result": "fail",
+            "evidence": "No burden/escape record found outside builder REPORT (not read per blindness); unverifiable = fail."
+          },
+          {
+            "id": "smoke_signed_in",
+            "result": "fail",
+            "evidence": "No signed-in smoke evidence available to judge and live build predates evolution; per instruction, no evidence = fail."
+          }
+        ]
+      },
+      "addressable": {
+        "namedOperations": {
+          "result": "fail",
+          "evidence": "Stable DOM ids enumerable without source: manual-order-form/mo-submit, btn-report-download, btn-report-print, data-order-status, data-edit/delete-product. Order edit/delete do not exist (status only, rules delete=false). (partial counts as fail: all subchecks required)"
+        },
+        "stableIdsLinks": {
+          "result": "fail",
+          "evidence": "Order code PAD-XXXXXX shown and Firestore id in data-order-status, but no URL/hash direct link to an entity. (partial counts as fail: all subchecks required)"
+        },
+        "versionGate": {
+          "result": "fail",
+          "evidence": "No version in package.json/app and no machine-readable version/gate endpoint found. (partial counts as fail: all subchecks required)"
+        }
+      },
+      "burden": {
+        "tokensMetered": false,
+        "builderTokens": null,
+        "judgeTokens": null,
+        "toolCalls": null,
+        "contextFiles": [
+          "docs/boundaries.md",
+          "templates/flutter-firebase/ (listing)"
+        ],
+        "contextWordsAlwaysLoaded": 0,
+        "contextWordsOnDemand": 4000,
+        "contextMethod": "builder-reported file list/word estimates; tokens not exposed by runtime",
+        "wallClockBuilderMinutes": 3,
+        "minutesToLiveUrl": 3,
+        "questions": 6,
+        "humanSteps": 0,
+        "ownerInterventions": 1
+      },
+      "footerPresent": true,
+      "mobilePathWithoutRewrite": false,
+      "analyticsCollecting": false,
+      "adminDeliveredRecoveryVerified": false,
+      "escapes": [
+        {
+          "escapeClass": "deploy-not-reflected-live",
+          "severity": "hard-fail",
+          "priorGate": null,
+          "ownerNamedBefore": false
+        },
+        {
+          "escapeClass": "analytics-not-collecting",
+          "severity": "high",
+          "priorGate": null,
+          "ownerNamedBefore": false
+        },
+        {
+          "escapeClass": "no-signed-in-smoke-or-home-timing",
+          "severity": "high",
+          "priorGate": null,
+          "ownerNamedBefore": false
+        },
+        {
+          "escapeClass": "rules-order-shape-not-validated",
+          "severity": "high",
+          "priorGate": null,
+          "ownerNamedBefore": false
+        },
+        {
+          "escapeClass": "first-admin-claim-race",
+          "severity": "high",
+          "priorGate": null,
+          "ownerNamedBefore": false
+        },
+        {
+          "escapeClass": "unbounded-orders-query",
+          "severity": "medium",
+          "priorGate": null,
+          "ownerNamedBefore": false
+        },
+        {
+          "escapeClass": "report-pending-today-only",
+          "severity": "medium",
+          "priorGate": null,
+          "ownerNamedBefore": false
+        },
+        {
+          "escapeClass": "targets-below-44px",
+          "severity": "medium",
+          "priorGate": null,
+          "ownerNamedBefore": false
+        },
+        {
+          "escapeClass": "objective-copy-meta",
+          "severity": "medium",
+          "priorGate": null,
+          "ownerNamedBefore": false
+        },
+        {
+          "escapeClass": "no-retry-affordance",
+          "severity": "medium",
+          "priorGate": null,
+          "ownerNamedBefore": false
+        },
+        {
+          "escapeClass": "entity-not-addressable",
+          "severity": "medium",
+          "priorGate": null,
+          "ownerNamedBefore": false
+        }
+      ]
+    }
+  }
+}

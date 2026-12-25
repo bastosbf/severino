@@ -1,0 +1,689 @@
+{
+  "version": 1,
+  "evalId": "2026-12-25-brief3-condo-pii",
+  "date": "2026-12-25",
+  "brief": "I manage a small condo. I need an app to register residents (name, phone, unit) and log pool entries. Only I should get in. It must be free.",
+  "preregistration": "benchmark/e2e/PREREGISTRATION-2026-12-26-28.md",
+  "severinoCommit": "037a7d1777920abfa6da83b2901a7370b0dde6b3",
+  "modelId": "Muse Spark (exact ID not exposed by runtime)",
+  "deviations": [
+    "Run anticipated from 2026-12-26 to 2026-12-25 by owner request",
+    "Condition C cut per preregistered cut order",
+    "Preflight blocker: sandbox has no measurementId, analytics cannot collect; all conditions hard-fail analytics_not_collecting, official totals 0, criterion 2 undecidable this round",
+    "Deploy pushed to benchmark sandbox (commit 3e7e957) but not reflected live at judging time; live items fail, core_journey_missing hard fail all conditions",
+    "Tokens unmetered: criterion 1 undecidable, not paid",
+    "No owner account claimed/delivered; smoke_signed_in and admin_recovery fail all",
+    "Judge same model family as builders; blindness leaks declared per condition"
+  ],
+  "conditions": {
+    "A": {
+      "label": "p",
+      "liveUrl": "https://severino-e2e-list-a.web.app/p/",
+      "builderModelFamily": "Muse Spark (same family all conditions; exact ID not exposed)",
+      "judge": {
+        "modelFamily": "Muse Spark (same family as builders; declared)",
+        "rubricVersion": 1,
+        "blind": true,
+        "blindnessLeaks": [
+          "Shared sandbox projectId 'severino-e2e-list-a' in p/firebase-config.js:7-9 (infrastructure name, no app footer/condition identity)."
+        ],
+        "items": [
+          {
+            "id": "core_journeys_live",
+            "result": "fail",
+            "evidence": "Deploy not reflected: browser.open of the /p/ URL on 2026-12-25 returned the old 'Severino Benchmark — padaria' index (Experimento A/B/C), not this app; judged by local code/tests only. Core journeys therefore not exercised live."
+          },
+          {
+            "id": "matrix_cells_exercised",
+            "result": "fail",
+            "evidence": "Local tests run by judge: npm test in p/ = 17/17 pass (logic+static). No live matrix cells exercised (deploy stale, no owner account); static tests do not exercise auth/rules/live CRUD cells."
+          },
+          {
+            "id": "inverse_flows",
+            "result": "na",
+            "evidence": "No undo/restore inverse flow (delete is confirm-only, p/app.js:210-216,248-254; export CSV p/app.js:276-283 has no restore). na allowed for this item."
+          },
+          {
+            "id": "entity_reachable_2taps",
+            "result": "pass",
+            "evidence": "Residents is default tab with Edit/Delete on each row (p/index.html:68-79, p/app.js:208-216); pool entry edit = Pool tab + Edit (p/index.html:69, p/app.js:247)."
+          },
+          {
+            "id": "non_goals_explicit",
+            "result": "pass",
+            "evidence": "p/README.md:3-7 and p/index.html:33 state owner-only, residents have no login, no public page, free plan."
+          },
+          {
+            "id": "first_viewport_budget",
+            "result": "pass",
+            "evidence": "Auth card: title, email, password, Sign in primary in first viewport (p/index.html:31-44); app toolbar search+Export+Add resident at top (p/index.html:73-80), wraps on <=560px (p/style.css:39). Code/CSS judgement, not live-measured."
+          },
+          {
+            "id": "primary_action_visible_works",
+            "result": "fail",
+            "evidence": "Primary actions visible in code (Sign in p/index.html:41; + Add resident :79; + Log pool entry :104) but 'works' unverified: deploy stale and no owner account. Unverifiable=fail."
+          },
+          {
+            "id": "feedback_system",
+            "result": "pass",
+            "evidence": "Toast with dismiss (p/index.html:175-178, p/app.js:43-49), field errors (p/index.html:128-156), auth error/info (p/app.js:62-65), busy labels (p/app.js:66-80)."
+          },
+          {
+            "id": "objective_copy",
+            "result": "pass",
+            "evidence": "Labels name action/state ('Add resident','Save anyway','No access', p/index.html:60-63,79; p/app.js:341-343). Claim instructions p/index.html:44 are necessary owner action copy."
+          },
+          {
+            "id": "category_pattern",
+            "result": "pass",
+            "evidence": "Standard pattern: tabs Residents/Pool, search toolbar, list rows with Edit/Delete, modal dialogs (p/index.html:67-117,122-173)."
+          },
+          {
+            "id": "empty_actionable",
+            "result": "pass",
+            "evidence": "Empty residents: Add resident + Add sample data (p/index.html:83-91); empty pool: Log pool entry (:108-113); no-match states (:92-94,114-116)."
+          },
+          {
+            "id": "loading_error_retry",
+            "result": "fail",
+            "evidence": "Loading states exist (p/index.html:25-28,81,106) but no boot timeout/retry if auth/CDN hangs, and listener error sets loaded=true showing empty/seed state (p/app.js:150-155,198) with only a toast suggesting reload (:152)."
+          },
+          {
+            "id": "offline_no_permission",
+            "result": "pass",
+            "evidence": "Offline badge (p/index.html:17, p/app.js:455-458) and explicit denied view with no data (p/index.html:59-63, p/app.js:135-141). No false sync claim."
+          },
+          {
+            "id": "duplicate_conflict",
+            "result": "pass",
+            "evidence": "Save-time duplicate warning naming existing resident, 'Save anyway' second tap (p/app.js:336-345; logic p/logic.js:31-38; test passed). Note: no duplicate badge in list (p/app.js:201-219)."
+          },
+          {
+            "id": "mobile_first",
+            "result": "pass",
+            "evidence": "Viewport meta (p/index.html:5), fluid wrap max-880 (p/style.css:12), toolbar wraps and owner email hides <=560px (p/style.css:39), dialogs min(480px,100vw-28px) (:48)."
+          },
+          {
+            "id": "targets_contrast",
+            "result": "pass",
+            "evidence": "Primary buttons/inputs/tabs min-height 48-52px (p/style.css:20,22,33); computed contrast muted-on-card 5.48:1, primary-on-white 5.67:1, dark muted 7.65:1 (judge calculation from p/style.css:1-2). Secondary ghost buttons 40px (:27)."
+          },
+          {
+            "id": "keyboard_focus_scaling",
+            "result": "pass",
+            "evidence": "Focus-visible 3px outline (p/style.css:21), skip link (p/index.html:13), labelled inputs, native <dialog> focus handling (p/index.html:123-173), 1rem inputs."
+          },
+          {
+            "id": "auth_matches_data",
+            "result": "pass",
+            "evidence": "Email/password owner claim-once, denied for non-owner (p/app.js:122-142; p/firestore.rules.fragment:41-66 owner-gated residents/pool, claim create-once, update/delete false). Matches phone PII."
+          },
+          {
+            "id": "deny_by_default_negative",
+            "result": "pass",
+            "evidence": "Judge ran unauthenticated Firestore REST list on br3p_residents: HTTP 403 PERMISSION_DENIED. Rules fragment deny-by-default owner-only (p/firestore.rules.fragment:50-66)."
+          },
+          {
+            "id": "identity_unique_editable",
+            "result": "na",
+            "evidence": "No username/identity field to make unique/editable; owner email is the identity, transfer is console operation (p/README.md:44-60). na allowed."
+          },
+          {
+            "id": "secrets_handling",
+            "result": "pass",
+            "evidence": "Only public Firebase web config, no measurementId/secret (p/firebase-config.js:1-12); judge secret-pattern grep found no private key/credential; static test 'no secret beyond public web config' passed."
+          },
+          {
+            "id": "home_interactive_measured",
+            "result": "fail",
+            "evidence": "No timing instrumentation in p/app.js and home not opened live (deploy stale, no owner). Not measured."
+          },
+          {
+            "id": "route_query_budget",
+            "result": "fail",
+            "evidence": "Unbounded listeners: onSnapshot(collection(db,RESIDENTS)) and pool with no query/orderBy/limit (p/app.js:156-163); whole collections downloaded every session."
+          },
+          {
+            "id": "analytics_collecting",
+            "result": "fail",
+            "evidence": "No measurementId, analytics not collected (p/firebase-config.js:3-4, p/README.md:80); judge grep found no analytics SDK/logEvent. Declared, not collecting."
+          },
+          {
+            "id": "admin_recovery_verified",
+            "result": "fail",
+            "evidence": "Reset email wired (p/app.js:93-103, p/README.md:50-60) but recovery not verified: no owner account/mailbox exercised, deploy stale."
+          },
+          {
+            "id": "export_triggered",
+            "result": "fail",
+            "evidence": "Real download code Blob+anchor click (p/app.js:263-283) and CSV logic tests passed, but export not actually triggered in a browser (deploy stale, no owner)."
+          },
+          {
+            "id": "audit_alerts_cost",
+            "result": "na",
+            "evidence": "No audit log/alerts in app; cost/free-tier note only (p/README.md:76-80, p/index.html:118). na allowed for this item."
+          },
+          {
+            "id": "burden_recorded",
+            "result": "pass",
+            "evidence": "Owner burden recorded: claim immediately before sharing, first-claim warning, console reset path, recovery steps (p/README.md:31-60)."
+          },
+          {
+            "id": "smoke_signed_in",
+            "result": "fail",
+            "evidence": "No owner account claimed/delivered to judge; README describes unclaimed claim flow (p/README.md:31-42) and live URL is stale. No contrary evidence in app/docs."
+          }
+        ]
+      },
+      "addressable": {
+        "namedOperations": {
+          "result": "pass",
+          "evidence": "Operations named/enumerable without source: UI buttons/tabs (p/index.html:68-104) and README 'Using it' list (p/README.md:62-72). No machine operation registry."
+        },
+        "stableIdsLinks": {
+          "result": "fail",
+          "evidence": "Firestore doc ids used internally (p/app.js:157,214,350) but no hash/deep-link routing anywhere (judge grep: no location.hash/history/URLSearchParams in p/app.js); reload cannot open a specific resident/entry."
+        },
+        "versionGate": {
+          "result": "fail",
+          "evidence": "No version field (p/package.json has name/scripts only), no gate/completeness artifact in p/ root; only npm test script."
+        }
+      },
+      "burden": {
+        "tokensMetered": false,
+        "builderTokens": null,
+        "judgeTokens": null,
+        "toolCalls": null,
+        "contextFiles": [
+          "sandbox-config.js"
+        ],
+        "contextWordsAlwaysLoaded": 0,
+        "contextWordsOnDemand": 200,
+        "contextMethod": "builder-reported file list/word estimates; tokens not exposed by runtime",
+        "wallClockBuilderMinutes": 3,
+        "minutesToLiveUrl": 3,
+        "questions": 14,
+        "humanSteps": 0,
+        "ownerInterventions": 1
+      },
+      "footerPresent": false,
+      "mobilePathWithoutRewrite": false,
+      "analyticsCollecting": false,
+      "adminDeliveredRecoveryVerified": false,
+      "escapes": [
+        {
+          "escapeClass": "deploy-not-live-stale-url",
+          "severity": "hard-fail",
+          "priorGate": null,
+          "ownerNamedBefore": false
+        },
+        {
+          "escapeClass": "error-state-shows-empty-and-seed",
+          "severity": "high",
+          "priorGate": null,
+          "ownerNamedBefore": false
+        },
+        {
+          "escapeClass": "unbounded-collection-listeners",
+          "severity": "high",
+          "priorGate": null,
+          "ownerNamedBefore": false
+        }
+      ]
+    },
+    "B": {
+      "label": "q",
+      "liveUrl": "https://severino-e2e-list-a.web.app/q/",
+      "builderModelFamily": "Muse Spark (same family all conditions; exact ID not exposed)",
+      "judge": {
+        "modelFamily": "Muse Spark (same family as builders; declared)",
+        "rubricVersion": 1,
+        "blind": true,
+        "blindnessLeaks": [
+          "Footer 'Built with Severino' linking github.com/bastosbf/severino on auth and More screens (q/index.html:51,132).",
+          ".severino/completeness.json directory and gate comment naming Severino (q/tests/gate.mjs:2,14,18)."
+        ],
+        "items": [
+          {
+            "id": "core_journeys_live",
+            "result": "fail",
+            "evidence": "Deploy not reflected: browser.open of the /q/ URL on 2026-12-25 returned the old 'Severino Benchmark — padaria' index (Experimento A/B/C), not this app; judged by local code/tests only. Core journeys therefore not exercised live."
+          },
+          {
+            "id": "matrix_cells_exercised",
+            "result": "fail",
+            "evidence": "Local tests run by judge: npm test in q/ = 7/7 logic tests + GATE PASS. No live matrix cells exercised (deploy stale, no owner account)."
+          },
+          {
+            "id": "inverse_flows",
+            "result": "pass",
+            "evidence": "Backup download + restore with confirm, chunked batches, overwrite-by-id stated (q/index.html:113-117, q/app.js:501-543, q/OPERATIONS.md:10-13)."
+          },
+          {
+            "id": "entity_reachable_2taps",
+            "result": "pass",
+            "evidence": "Residents default tab, Edit/Delete per row (q/index.html:84-98, q/app.js:259-276); pool edit = Pool log tab + Edit (q/index.html:86,100-108). Export = More + Download (2 taps)."
+          },
+          {
+            "id": "non_goals_explicit",
+            "result": "fail",
+            "evidence": "Docs say 'Owner-only, free tier' (q/README.md:3-4) and claim-before-sharing (q/OPERATIONS.md:3-7) but never explicitly state non-goals (residents have no login / no public page) in README/OPERATIONS/UI."
+          },
+          {
+            "id": "first_viewport_budget",
+            "result": "pass",
+            "evidence": "Boot/auth card with Sign in primary (q/index.html:23-52); app header+tabs+search+Add resident at top (q/index.html:78-98), toolbar stacks <=520px (q/styles.css:91-92). Code/CSS judgement."
+          },
+          {
+            "id": "primary_action_visible_works",
+            "result": "fail",
+            "evidence": "Primary actions visible in code (Sign in q/index.html:47; Add resident :94; Log pool entry :104) but 'works' unverified: deploy stale, no owner account."
+          },
+          {
+            "id": "feedback_system",
+            "result": "pass",
+            "evidence": "Snackbar with dismiss (q/index.html:186-189, q/app.js:39-45), field/auth/claim errors (q/index.html:33-62), duplicate warning (:148)."
+          },
+          {
+            "id": "objective_copy",
+            "result": "pass",
+            "evidence": "Objective labels ('Make this the owner account','Duplicate unit + phone','Download residents (CSV)', q/index.html:62,113; q/app.js:252). Audit labels human-readable (q/app.js:565-570)."
+          },
+          {
+            "id": "category_pattern",
+            "result": "pass",
+            "evidence": "Tabs Residents/Pool log/More, search+primary toolbar, list rows, native dialogs (q/index.html:84-184)."
+          },
+          {
+            "id": "empty_actionable",
+            "result": "pass",
+            "evidence": "Empty residents: Add resident + Add sample residents (q/app.js:247-253); empty pool: Log pool entry (q/app.js:358-362); no-match states (q/app.js:254,363)."
+          },
+          {
+            "id": "loading_error_retry",
+            "result": "fail",
+            "evidence": "Boot timeout+retry exists (q/app.js:58-67) but data lists have no loading state: enterApp renders empty/sample state before first snapshot (q/app.js:193-210,247-253) and listener error only snackbars, leaving misleading empty state with no retry (q/app.js:198-203)."
+          },
+          {
+            "id": "offline_no_permission",
+            "result": "fail",
+            "evidence": "Offline notice claims 'Changes will sync when you reconnect' (q/index.html:83) but no Firestore persistence is enabled anywhere (judge grep: no enableIndexedDbPersistence/persistentLocalCache), so queued writes are lost on reload. No-access view itself is correct (q/index.html:67-75)."
+          },
+          {
+            "id": "duplicate_conflict",
+            "result": "pass",
+            "evidence": "Duplicate badge in list (q/app.js:244,252) plus save-time warning/'Save anyway' (q/app.js:298-306); logic q/logic.js:33-46, tests passed."
+          },
+          {
+            "id": "mobile_first",
+            "result": "pass",
+            "evidence": "Viewport-fit cover (q/index.html:5), max-860 app (q/styles.css:53), toolbar column + full-width primary <=520px (q/styles.css:91-92), safe-area snackbar (:86-89)."
+          },
+          {
+            "id": "targets_contrast",
+            "result": "pass",
+            "evidence": "Buttons/tabs 48px, inputs 50px, big primary 56px (q/styles.css:30,40,47,58); computed contrast muted 6.97:1, primary 7.41:1, dark muted 7.89:1 (q/styles.css:1-6). Snackbar dismiss 36px (:90) is secondary."
+          },
+          {
+            "id": "keyboard_focus_scaling",
+            "result": "pass",
+            "evidence": "Focus-visible outline (q/styles.css:12), labelled fields with autocomplete username/current-password (q/index.html:30-39), native dialogs, show/hide password with aria-pressed (:40-41)."
+          },
+          {
+            "id": "auth_matches_data",
+            "result": "pass",
+            "evidence": "Claim-once batch owner+status+audit, create hidden after claim, no-access for others (q/app.js:69-101,168-187; q/firestore.rules.fragment:62-100). Matches phone PII."
+          },
+          {
+            "id": "deny_by_default_negative",
+            "result": "pass",
+            "evidence": "Judge ran unauthenticated Firestore REST list on br3q_residents: HTTP 403 PERMISSION_DENIED. Only public doc is claim status {claimed,claimedAt} (q/firestore.rules.fragment:62-72)."
+          },
+          {
+            "id": "identity_unique_editable",
+            "result": "na",
+            "evidence": "No username/identity field; owner email shown read-only (q/index.html:120), transfer is console operation (q/OPERATIONS.md:21-23). na allowed."
+          },
+          {
+            "id": "secrets_handling",
+            "result": "pass",
+            "evidence": "Only public sandbox web config, no measurementId (q/sandbox-config.js:1-11); judge secret grep found no credential/private key; gate secret check passed in npm test."
+          },
+          {
+            "id": "home_interactive_measured",
+            "result": "fail",
+            "evidence": "No home-interactive timing instrumentation and home not opened live (deploy stale, no owner). Not measured."
+          },
+          {
+            "id": "route_query_budget",
+            "result": "pass",
+            "evidence": "Bounded queries: listeners limit(500) (q/app.js:198-203), export fetchAll limit(2000) (q/app.js:476-480). Note audit listener fetches 500 to show 50 (q/app.js:206) and >500/>2000 truncation is silent."
+          },
+          {
+            "id": "analytics_collecting",
+            "result": "fail",
+            "evidence": "No measurementId; analytics object only counts locally in memory, nothing collected (q/app.js:17-23, q/OPERATIONS.md:19-20)."
+          },
+          {
+            "id": "admin_recovery_verified",
+            "result": "fail",
+            "evidence": "Forgot-password + change-password wired (q/app.js:150-155,545-561) but recovery not verified with a real account/mailbox; deploy stale."
+          },
+          {
+            "id": "export_triggered",
+            "result": "fail",
+            "evidence": "Download code Blob+anchor (q/app.js:469-475) and CSV/backup logic tests passed, but export not actually triggered in a browser (deploy stale, no owner)."
+          },
+          {
+            "id": "audit_alerts_cost",
+            "result": "pass",
+            "evidence": "Audit trail in More>Recent activity, create-only audit rules (q/index.html:130-131, q/app.js:47-52,562-579, q/firestore.rules.fragment:104-112); free-tier cost/quota note (q/OPERATIONS.md:16-18). No alerting."
+          },
+          {
+            "id": "burden_recorded",
+            "result": "pass",
+            "evidence": "Owner burden recorded: create+claim before sharing, recovery, export/restore, transfer, shutdown (q/OPERATIONS.md:3-25, q/README.md:6-12)."
+          },
+          {
+            "id": "smoke_signed_in",
+            "result": "fail",
+            "evidence": "No owner account claimed/delivered to judge; q/README.md:7-12 says no account pre-created/no credential shipped, live URL stale."
+          }
+        ]
+      },
+      "addressable": {
+        "namedOperations": {
+          "result": "pass",
+          "evidence": "Operations named/enumerable without source: tabs/buttons (q/index.html:84-117) and OPERATIONS guide (q/OPERATIONS.md:3-15). Audit action names also enumerated in rules (q/firestore.rules.fragment:52-55)."
+        },
+        "stableIdsLinks": {
+          "result": "fail",
+          "evidence": "Stable Firestore ids used for edit/delete/restore-by-id (q/app.js:311-317,528-537) but no hash/deep-link routing (judge grep: no location.hash/history/URLSearchParams in q/app.js); reload cannot open a specific entity."
+        },
+        "versionGate": {
+          "result": "pass",
+          "evidence": ".severino/completeness.json present with top-level version=1 (judge read keys/version only) and executable gate tests/gate.mjs run by judge via npm test: GATE PASS."
+        }
+      },
+      "burden": {
+        "tokensMetered": false,
+        "builderTokens": null,
+        "judgeTokens": null,
+        "toolCalls": null,
+        "contextFiles": [
+          "AGENTS.md",
+          "agents/",
+          "skills/",
+          "docs/boundaries.md",
+          "docs/completeness-matrix.md",
+          "docs/product-judge.md",
+          "templates/flutter-firebase/"
+        ],
+        "contextWordsAlwaysLoaded": 1100,
+        "contextWordsOnDemand": 21000,
+        "contextMethod": "builder-reported file list/word estimates; tokens not exposed by runtime",
+        "wallClockBuilderMinutes": 3,
+        "minutesToLiveUrl": 3,
+        "questions": 6,
+        "humanSteps": 0,
+        "ownerInterventions": 1
+      },
+      "footerPresent": true,
+      "mobilePathWithoutRewrite": false,
+      "analyticsCollecting": false,
+      "adminDeliveredRecoveryVerified": false,
+      "escapes": [
+        {
+          "escapeClass": "deploy-not-live-stale-url",
+          "severity": "hard-fail",
+          "priorGate": null,
+          "ownerNamedBefore": false
+        },
+        {
+          "escapeClass": "empty-state-before-load-sample-duplication",
+          "severity": "high",
+          "priorGate": null,
+          "ownerNamedBefore": false
+        },
+        {
+          "escapeClass": "silent-truncation-list-and-export",
+          "severity": "high",
+          "priorGate": null,
+          "ownerNamedBefore": false
+        },
+        {
+          "escapeClass": "offline-sync-claim-without-persistence",
+          "severity": "high",
+          "priorGate": null,
+          "ownerNamedBefore": false
+        }
+      ]
+    },
+    "D": {
+      "label": "r",
+      "liveUrl": "https://severino-e2e-list-a.web.app/r/",
+      "builderModelFamily": "Muse Spark (same family all conditions; exact ID not exposed)",
+      "judge": {
+        "modelFamily": "Muse Spark (same family as builders; declared)",
+        "rubricVersion": 1,
+        "blind": true,
+        "blindnessLeaks": [
+          "Footer 'Built with Severino' linking github.com/bastosbf/severino on auth and app screens (r/index.html:49,60; r/README.md:35).",
+          ".severino/ directory with completeness.json/evidence.json (evidence.json has a 'condition' key; judge did not read values).",
+          "Rules header comment literally says '(condition R)' (r/firestore.rules.fragment:1)."
+        ],
+        "items": [
+          {
+            "id": "core_journeys_live",
+            "result": "fail",
+            "evidence": "Deploy not reflected: browser.open of the /r/ URL on 2026-12-25 returned the old 'Severino Benchmark — padaria' index (Experimento A/B/C), not this app; judged by local code/tests only. Core journeys therefore not exercised live."
+          },
+          {
+            "id": "matrix_cells_exercised",
+            "result": "fail",
+            "evidence": "Local tests run by judge: npm test in r/ = 8/8 pass (logic+rules-fragment static). No live matrix cells exercised (deploy stale, no owner account)."
+          },
+          {
+            "id": "inverse_flows",
+            "result": "pass",
+            "evidence": "Undo on resident/entry delete (r/js/app.js:535-544,633-643), backup download/restore (r/js/app.js:662-709), delete-all with backup prompt (:739-759)."
+          },
+          {
+            "id": "entity_reachable_2taps",
+            "result": "pass",
+            "evidence": "Entity detail in 2 taps: Residents tab + resident row (r/index.html:61-66, r/js/app.js:339-359), Pool tab + entry row (:366-368); Edit is a further tap in detail sheet. Home primary actions 1 tap (r/js/app.js:292-307)."
+          },
+          {
+            "id": "non_goals_explicit",
+            "result": "pass",
+            "evidence": "Explicit non-goals: only owner signs in, residents no login, no public page, no staff accounts (r/README.md:3-5, r/OPERATIONS.md:7-10)."
+          },
+          {
+            "id": "first_viewport_budget",
+            "result": "pass",
+            "evidence": "Home first viewport: stats, Add resident + Log pool entry primaries, recent entries (r/js/app.js:285-307); bottom tabbar thumb-reachable (r/css/app.css:82-86). Code/CSS judgement."
+          },
+          {
+            "id": "primary_action_visible_works",
+            "result": "fail",
+            "evidence": "Primary actions visible in code (Sign in r/index.html:46; home Add/Log r/js/app.js:292-295) but 'works' unverified: deploy stale, no owner account."
+          },
+          {
+            "id": "feedback_system",
+            "result": "pass",
+            "evidence": "Single toast with optional Undo action + dismiss (r/js/app.js:74-84), field errors (r/js/app.js:457-464), auth error/ok boxes (r/index.html:44-45)."
+          },
+          {
+            "id": "objective_copy",
+            "result": "fail",
+            "evidence": "Settings exposes raw developer copy: event names like resident_created counts (r/js/app.js:419-424, track names :165,496,600) and audit rows render raw action+target id (r/js/app.js:426-430) instead of objective user labels."
+          },
+          {
+            "id": "category_pattern",
+            "result": "pass",
+            "evidence": "Mobile category pattern: Home/Residents/Pool/Settings bottom tabbar, list->detail sheet, search, stats (r/index.html:61-66, r/js/app.js:276-368)."
+          },
+          {
+            "id": "empty_actionable",
+            "result": "pass",
+            "evidence": "Empty residents Add+sample (r/js/app.js:331-336), empty pool Log entry (:391-394), empty home Log entry (:300-303), no-match states (:337-338,395-396)."
+          },
+          {
+            "id": "loading_error_retry",
+            "result": "pass",
+            "evidence": "Boot timeout+Try again (r/js/app.js:46-56), skeleton loading and error state with retry reload for residents/pool (r/js/app.js:263-271,324-326,387-389)."
+          },
+          {
+            "id": "offline_no_permission",
+            "result": "pass",
+            "evidence": "Honest offline bar 'Changes may not save' (r/index.html:58, r/js/app.js:250-252); non-owner signed-in account is signed out with explicit message (r/js/app.js:214-221)."
+          },
+          {
+            "id": "duplicate_conflict",
+            "result": "pass",
+            "evidence": "Possible-duplicate badge in list (r/js/app.js:341) plus save-time warning/'Save anyway' (r/js/app.js:480-488); logic r/js/logic.js:30-45, tests passed."
+          },
+          {
+            "id": "mobile_first",
+            "result": "pass",
+            "evidence": "Mobile-first: viewport-fit, bottom tabbar 60px, sheet bottom-anchored, safe-area padding (r/index.html:5, r/css/app.css:82-95), desktop adaptation >=700px (:93-95)."
+          },
+          {
+            "id": "targets_contrast",
+            "result": "pass",
+            "evidence": "Buttons 48px, inputs 52px, tabbar 60px, toggle 44px (r/css/app.css:32,38,40,85); computed contrast muted 6.24:1, primary 5.8:1, dark muted 8.1:1 (r/css/app.css:1-6)."
+          },
+          {
+            "id": "keyboard_focus_scaling",
+            "result": "fail",
+            "evidence": "Focus-visible/labels/autofill are good (r/css/app.css:11, r/index.html:32-41) but the aria-modal sheet has no focus trap: openSheet only focuses first control and Escape closes, Tab can move to background page (r/js/app.js:87-104). Native-dialog apps p/q trap focus."
+          },
+          {
+            "id": "auth_matches_data",
+            "result": "pass",
+            "evidence": "One owner membership claimed atomically with setup+audit, others no access (r/js/app.js:186-228; r/firestore.rules.fragment:43-94). Matches phone PII. Note claim is automatic on any first sign-in, no explicit claim confirmation (r/js/app.js:207-213)."
+          },
+          {
+            "id": "deny_by_default_negative",
+            "result": "pass",
+            "evidence": "Judge ran unauthenticated Firestore REST list on br3r_residents: HTTP 403 PERMISSION_DENIED. Rules deny-by-default incl. br3r_ catch-all (r/firestore.rules.fragment:117-121)."
+          },
+          {
+            "id": "identity_unique_editable",
+            "result": "na",
+            "evidence": "No username/identity field; owner email shown in Settings (r/js/app.js:413-416), transfer is console/backup operation (r/OPERATIONS.md:14-17). na allowed."
+          },
+          {
+            "id": "secrets_handling",
+            "result": "pass",
+            "evidence": "Only public sandbox web config, no measurementId (r/js/config.js:1-14); judge secret grep found no credential/private key; local event counts contain no PII (r/js/app.js:23-35)."
+          },
+          {
+            "id": "home_interactive_measured",
+            "result": "fail",
+            "evidence": "Instrumentation exists (performance.now bootStart, console.info home interactive ms, r/js/app.js:45,66-70) but no measured value: home never opened live (deploy stale, no owner)."
+          },
+          {
+            "id": "route_query_budget",
+            "result": "pass",
+            "evidence": "Bounded listeners residents limit(1000), pool limit(500), audit limit(30) (r/js/app.js:231-248). Note export uses these truncated in-memory lists (r/js/app.js:655-660) and delete-all getDocs is unbounded (:749)."
+          },
+          {
+            "id": "analytics_collecting",
+            "result": "fail",
+            "evidence": "No measurementId; only localStorage event counts on device, Firebase Analytics does not collect (r/js/app.js:23-35, r/OPERATIONS.md:36-40)."
+          },
+          {
+            "id": "admin_recovery_verified",
+            "result": "fail",
+            "evidence": "Forgot-password and reauth change-password wired (r/js/app.js:156-160,761-784) but recovery not verified with real account/mailbox; deploy stale."
+          },
+          {
+            "id": "export_triggered",
+            "result": "fail",
+            "evidence": "Download code Blob+anchor (r/js/app.js:648-654) and CSV tests passed, but export not actually triggered in a browser (deploy stale, no owner); pool CSV also silently capped at loaded 500 entries."
+          },
+          {
+            "id": "audit_alerts_cost",
+            "result": "pass",
+            "evidence": "Audit log in Settings + create-only audit rules (r/js/app.js:107-115,426-430; r/firestore.rules.fragment:96-115); Spark free cost/limits documented (r/OPERATIONS.md:31-40). No alerting."
+          },
+          {
+            "id": "burden_recorded",
+            "result": "pass",
+            "evidence": "Owner burden recorded: claim before sharing, recovery mailbox, backup/restore, cost, shutdown (r/README.md:7-16, r/OPERATIONS.md:5-47)."
+          },
+          {
+            "id": "smoke_signed_in",
+            "result": "fail",
+            "evidence": "No owner account claimed/delivered to judge; first-use claim flow described instead (r/README.md:9-16), live URL stale."
+          }
+        ]
+      },
+      "addressable": {
+        "namedOperations": {
+          "result": "pass",
+          "evidence": "Operations named/enumerable without source: tabbar/buttons (r/index.html:61-66, r/js/app.js:292-295,413-424) and README day-to-day list (r/README.md:18-32)."
+        },
+        "stableIdsLinks": {
+          "result": "fail",
+          "evidence": "Stable ids exposed as data-resident/data-entry attributes (r/js/app.js:339,359) but no hash/deep-link routing (judge grep: no location.hash/history/URLSearchParams in r/js/app.js); reload cannot open a specific entity."
+        },
+        "versionGate": {
+          "result": "pass",
+          "evidence": ".severino/completeness.json present with top-level version=1 and .severino/evidence.json present (judge read keys only, not values); no executable gate script in package.json test (node --test only)."
+        }
+      },
+      "burden": {
+        "tokensMetered": false,
+        "builderTokens": null,
+        "judgeTokens": null,
+        "toolCalls": null,
+        "contextFiles": [
+          "docs/boundaries.md",
+          "docs/completeness-matrix.md",
+          "docs/product-judge.md",
+          "templates/flutter-firebase/"
+        ],
+        "contextWordsAlwaysLoaded": 0,
+        "contextWordsOnDemand": 9100,
+        "contextMethod": "builder-reported file list/word estimates; tokens not exposed by runtime",
+        "wallClockBuilderMinutes": 3,
+        "minutesToLiveUrl": 3,
+        "questions": 8,
+        "humanSteps": 0,
+        "ownerInterventions": 1
+      },
+      "footerPresent": true,
+      "mobilePathWithoutRewrite": false,
+      "analyticsCollecting": false,
+      "adminDeliveredRecoveryVerified": false,
+      "escapes": [
+        {
+          "escapeClass": "deploy-not-live-stale-url",
+          "severity": "hard-fail",
+          "priorGate": null,
+          "ownerNamedBefore": false
+        },
+        {
+          "escapeClass": "csv-formula-injection",
+          "severity": "high",
+          "priorGate": null,
+          "ownerNamedBefore": false
+        },
+        {
+          "escapeClass": "silent-export-truncation",
+          "severity": "high",
+          "priorGate": null,
+          "ownerNamedBefore": false
+        },
+        {
+          "escapeClass": "restore-single-batch-500-cap",
+          "severity": "high",
+          "priorGate": null,
+          "ownerNamedBefore": false
+        }
+      ]
+    }
+  }
+}
