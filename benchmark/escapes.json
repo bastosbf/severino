@@ -337,6 +337,48 @@
       "regressionTest": "templates/flutter-firebase/tool/human_steps_gate.test.mjs",
       "status": "closed",
       "note": "A secret-paste step was asked in prose before the destination page was prepared with the field named; owner had to prompt for the guided surface. Closed 2026-12-25: human-step card contract gate (surfacePrepared required before asking) + Judge item human_surface_prepared (hard fail)."
+    },
+    {
+      "id": "esc-2026-12-25-report-truncation-loaded-window",
+      "date": "2026-12-25",
+      "escapeClass": "silent_truncation",
+      "severity": "high",
+      "foundBy": "judge",
+      "priorGate": "templates/flutter-firebase/tool/data_safety_gate.mjs",
+      "ownerNamedBefore": false,
+      "repeatedForGate": true,
+      "repeatedForOwner": false,
+      "regressionTest": "templates/flutter-firebase/tool/data_safety_gate.test.mjs",
+      "status": "open",
+      "note": "Day report computed over a loaded window of recent orders can silently omit older pending orders; truncation gate checks code shape, not query window completeness."
+    },
+    {
+      "id": "esc-2026-12-25-admin-recovery-unverified",
+      "date": "2026-12-25",
+      "escapeClass": "admin_recovery_unverified",
+      "severity": "high",
+      "foundBy": "judge",
+      "priorGate": "templates/flutter-firebase/tool/judge_score.mjs",
+      "ownerNamedBefore": true,
+      "repeatedForGate": true,
+      "repeatedForOwner": true,
+      "regressionTest": "templates/flutter-firebase/tool/judge_score.test.mjs",
+      "status": "open",
+      "note": "Decidable run shipped owner claim without verified recovery delivery; Judge hard-failed admin_unverified in every condition."
+    },
+    {
+      "id": "esc-2026-12-25-owner-credentials-ephemeral-loss",
+      "date": "2026-12-25",
+      "escapeClass": "human_step_surface_not_prepared",
+      "severity": "high",
+      "foundBy": "smoke",
+      "priorGate": "templates/flutter-firebase/tool/human_steps_gate.mjs",
+      "ownerNamedBefore": true,
+      "repeatedForGate": true,
+      "repeatedForOwner": true,
+      "regressionTest": "templates/flutter-firebase/tool/human_steps_gate.test.mjs",
+      "status": "open",
+      "note": "Claimed owner passwords held only in ephemeral storage and lost on service restart before delivery to owner; credential handoff must be durable or delivered immediately."
     }
   ]
 }
