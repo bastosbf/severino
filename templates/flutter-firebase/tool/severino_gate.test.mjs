@@ -626,3 +626,13 @@ test('route performance budget: slow touched route fails, declared budgets apply
   assert.equal(badBudget.code, 1);
   assert.match(badBudget.out, /routeBudgetMs must be a positive number/);
 });
+
+test('boot: optional-login home without boot resolve fails, first-frame resolve passes', () => {
+  const bad = run(fixture({ 'lib/app.dart': 'home: const CatalogPage(),' }));
+  assert.equal(bad.code, 1); assert.match(bad.out, /boot_optional_login/);
+  const good = run(fixture({
+    'lib/app.dart': 'home: const CatalogPage(),',
+    'lib/main.dart': "FirebaseAnalytics.instance.logAppOpen(); /* Built with Severino */ WidgetsBinding.instance.addPostFrameCallback((_) => hideDomLogin());",
+  }));
+  assert.equal(good.code, 0, good.out);
+});

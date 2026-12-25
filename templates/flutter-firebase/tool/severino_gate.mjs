@@ -202,6 +202,22 @@ if (/signInWith|createUserWith|AutofillHints\.password/.test(libText)) {
     fail('build: web/index.html missing <base href="$FLUTTER_BASE_HREF"> placeholder — flutter build web --base-href fails and deploy is skipped');
 }
 
+// --- 4b1d. Boot overlay resolves for optional-login home --------------
+// Boot overlay resolves only via DOM login show/hide. An optional-login
+// app whose home is not AuthGate never resolves it: the boot timeout
+// error covers a working home. Such apps must resolve boot on first
+// frame (hideDomLogin in a post-frame callback in main.dart).
+{
+  const appPath = join(root, 'lib/app.dart');
+  const mainPath = join(root, 'lib/main.dart');
+  if (existsSync(appPath) && existsSync(mainPath)) {
+    const app = read(appPath), main = read(mainPath);
+    if (!app.includes('AuthGate') &&
+        !(main.includes('addPostFrameCallback') && main.includes('hideDomLogin')))
+      fail('boot_optional_login: home is not AuthGate and main.dart never resolves the boot overlay on first frame — boot timeout error will cover the signed-out home');
+  }
+}
+
 // --- 4b1c. CI toolchain versions (Firebase CLI / emulator floors) --------
 // firebase-tools current majors require Node >=22 and Java >=25 for the
 // Firestore emulator; older pins fail only inside CI, after local checks
