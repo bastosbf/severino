@@ -19,13 +19,20 @@ Judge gets stricter).
   (`login_flash`, `meta_copy`, `escape_without_regression`); coin a new
   slug only for a genuinely new shape. `causeClass` (why it escaped) is a
   separate, coarser axis and does not define repetition.
-- **Known class:** at the moment the delivery **started**, a landed
-  defense already existed for that class: executable gate check, regression
-  test, completeness-matrix cell, seeded eval case, or Judge hard fail.
-  Prose in an agent/skill/doc is **not** a defense — if only prose existed,
-  the escape is novel and the fix is to make it executable.
-- **Repeated escape:** an escape of a known class. Recorded as
-  `priorGate` naming that defense; `priorGate: null` = novel.
+- **Known class (for the gate):** at the moment the delivery **started**,
+  a landed *executable* defense already existed for that class: gate
+  check, regression test, or seeded eval case that a machine runs. Prose
+  — including a named Judge hard fail with no executable check behind it —
+  is **not** a defense; if only prose existed, the escape is novel for the
+  gate and the fix is to make it executable.
+- **Two rates, always both:**
+  - **Repeated-for-gate:** `priorGate` names that executable defense;
+    `priorGate: null` = novel for the gate. This is the release criterion.
+  - **Repeated-for-owner:** `ownerNamedBefore: true` — the owner had
+    already named this failure class in any form, gate or not. This
+    measures whether the owner is still QA for the same error; a class
+    can be novel-for-gate and repeated-for-owner, and that divergence is
+    the signal, not a contradiction.
 - **Rate:** `repeated escapes / total escapes` over the window, always
   reported with both counts. A rate without its n is not evidence.
 
@@ -44,18 +51,23 @@ this one.
 2. **Per retro:** `docs/retro-specs/` entries state the class and whether
    it was repeated; a repeated class is the strongest admission signal a
    retro can carry.
-3. **Aggregate:** computed over the rolling window of the **last 20
-   escapes** across deliveries/evals (or all escapes since the last
-   release, if more), reported in eval/benchmark reports next to escape
-   count and owner interventions. No separate ledger file until volume
-   justifies one; evidence JSON + retro specs are the source of truth.
+3. **Aggregate — the ledger:** `benchmark/escapes.json` is the versioned
+   record (id, date, class, severity, foundBy, priorGate,
+   ownerNamedBefore, both repeated flags, regressionTest, status), and
+   `tool/escape_ledger.mjs` — wired into `npm run check`, fail-closed on
+   unclassified entries, inconsistent flags, or ghost regression files —
+   computes both rates over the rolling window of the **last 20 escapes**.
+   Classification happens at escape closure by Judge/retro, generically:
+   failure-shape slugs only, never project/client/domain detail. Evidence
+   JSON and retro specs feed the ledger; the ledger is the source the
+   release criterion is computed from.
 
 ## Release criterion
 
 Third release criterion, beside skills paying their context cost and the
 end-to-end eval win (`benchmark/e2e/README.md`):
 
-- **Repeated-escape rate ≤ 20%** over the window, **and zero repeated
+- **Repeated-for-gate rate ≤ 20%** over the window, **and zero repeated
   escapes of a hard-fail class** (a class with a Judge hard fail or gate
   check escaping again means the defense is decorative, whatever the rate).
 - **Minimum n:** fewer than 10 escapes in the window = *insufficient data*,

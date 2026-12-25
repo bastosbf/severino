@@ -18,6 +18,8 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { checkCopyGate } from './copy_gate.mjs';
 import { checkAiAssistant } from './ai_assistant_gate.mjs';
+import { deriveJudgeScore, RUBRIC_VERSION } from './judge_score.mjs';
+import { createHash } from 'node:crypto';
 
 const args = process.argv.slice(2);
 const rootIdx = args.indexOf('--root');
@@ -37,6 +39,7 @@ const SKIP_FILES = new Set([
   'tool/severino_gate.mjs', 'tool/severino_gate.test.mjs', // pattern definitions
   'tool/copy_gate.mjs', 'tool/copy_gate.test.mjs',
   'tool/ai_assistant_gate.mjs', 'tool/ai_assistant_gate.test.mjs',
+  'tool/judge_score.mjs', 'tool/judge_score.test.mjs',
 ]);
 const TEXT_EXT = /\.(dart|ya?ml|json|md|html|js|mjs|ts|txt|rules|gradle|properties)$/i;
 
@@ -267,14 +270,43 @@ if (wantEvidence || (evidenceIfPresent && existsSync(evidencePath))) {
       const judge = ev.judge ?? {};
       if (judge.verdict !== 'pass')
         fail('evidence: judge.verdict !== "pass" — independent product/UX Judge must pass');
-      if (typeof judge.total !== 'number' || judge.total < 80)
-        fail('evidence: judge.total missing or <80');
-      const scores = judge.scores ?? {};
-      if (!(scores.completeness >= 18)) fail('evidence: judge completeness <18/25');
-      if (!(scores.ux >= 14)) fail('evidence: judge ux <14/20');
-      if (!(scores.securityData >= 12)) fail('evidence: judge securityData <12/15');
-      if (!Array.isArray(judge.hardFails) || judge.hardFails.length)
-        fail('evidence: judge.hardFails must be an empty array for pass');
+      // Atomic Judge (docs/product-judge.md): binary items with evidence
+      // pointers; scores/total/hardFails are derived by rule
+      // (tool/judge_score.mjs), never typed by the model. Declared values
+      // that diverge from the derivation fail. Local evidence pointers
+      // must exist; a declared sha256 must match the file.
+      const checkPointer = (ptr, sha, at) => {
+        if (typeof ptr !== 'string' || !ptr.trim()) return;
+        if (/^https:\/\//.test(ptr)) return;
+        const fp = join(root, ptr);
+        if (!existsSync(fp)) { fail(`evidence: ${at} '${ptr}' does not exist in repo (visual_evidence_missing)`); return; }
+        if (sha && createHash('sha256').update(readFileSync(fp)).digest('hex') !== sha)
+          fail(`evidence: ${at} '${ptr}' sha256 mismatch — evidence changed after judging`);
+      };
+      if (judge.rubricVersion !== RUBRIC_VERSION)
+        fail(`evidence: judge.rubricVersion must be ${RUBRIC_VERSION} (atomic items, derived score)`);
+      if (!judge.modelFamily || !judge.builderModelFamily)
+        fail('evidence: judge.modelFamily and judge.builderModelFamily required — Judge calibration needs both families recorded');
+      const derived = deriveJudgeScore(judge.items);
+      for (const f of derived.failures) fail(`evidence: ${f}`);
+      (judge.items ?? []).forEach((it) =>
+        checkPointer(it?.evidence, it?.evidenceSha256, `judge.items '${it?.id}' evidence`));
+      if (judge.total !== derived.total)
+        fail(`evidence: judge.total ${judge.total} != derived ${derived.total} from atomic items — score is derived, not declared`);
+      for (const [cat, v] of Object.entries(derived.scores))
+        if (judge.scores?.[cat] !== v)
+          fail(`evidence: judge.scores.${cat} ${judge.scores?.[cat]} != derived ${v} from atomic items`);
+      const declaredHf = [...(judge.hardFails ?? [])].sort();
+      if (JSON.stringify(declaredHf) !== JSON.stringify(derived.hardFails))
+        fail(`evidence: judge.hardFails ${JSON.stringify(declaredHf)} != derived ${JSON.stringify(derived.hardFails)} from atomic items`);
+      if (derived.total < 80) fail('evidence: judge derived total <80');
+      if (!(derived.scores.completeness >= 18)) fail('evidence: judge completeness <18/25');
+      if (!(derived.scores.ux >= 14)) fail('evidence: judge ux <14/20');
+      if (!(derived.scores.securityData >= 12)) fail('evidence: judge securityData <12/15');
+      if (derived.hardFails.length)
+        fail('evidence: judge hard fails derived from atomic items — no pass');
+      (judge.journeys ?? []).forEach((j, i) =>
+        checkPointer(j?.evidence, j?.evidenceSha256, `judge.journeys[${i}] evidence`));
       if (!Array.isArray(judge.journeys) || !judge.journeys.length ||
           judge.journeys.some((j) => !j?.role || !j?.viewport || !j?.evidence))
         fail('evidence: judge.journeys need role, viewport, and evidence references');
@@ -294,6 +326,8 @@ if (wantEvidence || (evidenceIfPresent && existsSync(evidencePath))) {
         if (!('priorGate' in (d ?? {})) || (d.priorGate !== null &&
             (typeof d.priorGate !== 'string' || !d.priorGate.trim())))
           fail(`evidence: judge.escapedDefects[${i}] needs priorGate: existing gate/regression name, or null for a novel class (repeated-escape measurement)`);
+        if (typeof d?.ownerNamedBefore !== 'boolean')
+          fail(`evidence: judge.escapedDefects[${i}] needs ownerNamedBefore boolean (repeated-for-owner rate)`);
         // Escape -> regression boundary: an escaped defect closes only
         // with an executable regression in the same change. Prose
         // lessons do not close escapes. regressionTest names an
@@ -325,6 +359,7 @@ if (wantEvidence || (evidenceIfPresent && existsSync(evidencePath))) {
           const at = `evidence: visualEvidence[${i}] (${v?.screen ?? '?'} ${v?.viewport ?? '?'})`;
           if (!v?.screen || !v?.role || !v?.viewport || !v?.state || !v?.screenshot)
             fail(`${at}: needs screen, role, viewport, state, screenshot`);
+          checkPointer(v?.screenshot, v?.screenshotSha256, `${at} screenshot`);
           const fv = v?.firstViewport ?? {};
           const mobile = parseInt(v?.viewport) <= 480;
           const cap = mobile

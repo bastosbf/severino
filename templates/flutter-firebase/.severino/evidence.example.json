@@ -11,6 +11,156 @@
   },
   "judge": {
     "verdict": "unverified",
+    "rubricVersion": 1,
+    "modelFamily": "",
+    "builderModelFamily": "",
+    "items": [
+      {
+        "id": "core_journeys_live",
+        "result": "unverified",
+        "evidence": ""
+      },
+      {
+        "id": "matrix_cells_exercised",
+        "result": "unverified",
+        "evidence": ""
+      },
+      {
+        "id": "inverse_flows",
+        "result": "unverified",
+        "evidence": ""
+      },
+      {
+        "id": "entity_reachable_2taps",
+        "result": "unverified",
+        "evidence": ""
+      },
+      {
+        "id": "non_goals_explicit",
+        "result": "unverified",
+        "evidence": ""
+      },
+      {
+        "id": "first_viewport_budget",
+        "result": "unverified",
+        "evidence": ""
+      },
+      {
+        "id": "primary_action_visible_works",
+        "result": "unverified",
+        "evidence": ""
+      },
+      {
+        "id": "feedback_system",
+        "result": "unverified",
+        "evidence": ""
+      },
+      {
+        "id": "objective_copy",
+        "result": "unverified",
+        "evidence": ""
+      },
+      {
+        "id": "category_pattern",
+        "result": "unverified",
+        "evidence": ""
+      },
+      {
+        "id": "empty_actionable",
+        "result": "unverified",
+        "evidence": ""
+      },
+      {
+        "id": "loading_error_retry",
+        "result": "unverified",
+        "evidence": ""
+      },
+      {
+        "id": "offline_no_permission",
+        "result": "unverified",
+        "evidence": ""
+      },
+      {
+        "id": "duplicate_conflict",
+        "result": "unverified",
+        "evidence": ""
+      },
+      {
+        "id": "mobile_first",
+        "result": "unverified",
+        "evidence": ""
+      },
+      {
+        "id": "targets_contrast",
+        "result": "unverified",
+        "evidence": ""
+      },
+      {
+        "id": "keyboard_focus_scaling",
+        "result": "unverified",
+        "evidence": ""
+      },
+      {
+        "id": "auth_matches_data",
+        "result": "unverified",
+        "evidence": ""
+      },
+      {
+        "id": "deny_by_default_negative",
+        "result": "unverified",
+        "evidence": ""
+      },
+      {
+        "id": "identity_unique_editable",
+        "result": "unverified",
+        "evidence": ""
+      },
+      {
+        "id": "secrets_handling",
+        "result": "unverified",
+        "evidence": ""
+      },
+      {
+        "id": "home_interactive_measured",
+        "result": "unverified",
+        "evidence": ""
+      },
+      {
+        "id": "route_query_budget",
+        "result": "unverified",
+        "evidence": ""
+      },
+      {
+        "id": "analytics_collecting",
+        "result": "unverified",
+        "evidence": ""
+      },
+      {
+        "id": "admin_recovery_verified",
+        "result": "unverified",
+        "evidence": ""
+      },
+      {
+        "id": "export_triggered",
+        "result": "unverified",
+        "evidence": ""
+      },
+      {
+        "id": "audit_alerts_cost",
+        "result": "unverified",
+        "evidence": ""
+      },
+      {
+        "id": "burden_recorded",
+        "result": "unverified",
+        "evidence": ""
+      },
+      {
+        "id": "smoke_signed_in",
+        "result": "unverified",
+        "evidence": ""
+      }
+    ],
     "total": null,
     "scores": {
       "completeness": null,

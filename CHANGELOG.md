@@ -5,6 +5,23 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ## [Unreleased]
 
+### Added
+
+- **Escape ledger + two repeated-escape rates; atomic Judge**
+  (2026-12-25, no tag/release): measurement only, no new boundary.
+  `benchmark/escapes.json` is the versioned escape record and
+  `tool/escape_ledger.mjs` (in `npm run check`, fail-closed) computes
+  repeated-for-gate and repeated-for-owner over the last 20 escapes —
+  the release criterion is now computable instead of asserted. The Judge
+  no longer types scores: binary atomic items with evidence pointers
+  (template `tool/judge_score.mjs`, rubricVersion 1), category scores,
+  total, and hard fails derived by rule; the evidence gate recomputes
+  them, verifies local evidence/screenshot existence and declared
+  sha256, and records Judge/builder model families. Re-judging the
+  barbershop and padaria reports atomically preserved rankings, changed
+  one verdict, and is recorded honestly in
+  `benchmark/results/2026-12-25-atomic-rejudge.md`.
+
 ### Fixed
 
 - **Plugin version-bump gate** (2026-12-23, no tag/release): marketplace

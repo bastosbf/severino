@@ -8,6 +8,8 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const gate = join(dirname(fileURLToPath(import.meta.url)), 'severino_gate.mjs');
+import { ITEMS, RUBRIC_VERSION } from './judge_score.mjs';
+const atomicItems = ITEMS.map((d) => ({ id: d.id, result: 'pass', evidence: 'evidence/judge/admin.png' }));
 
 function fixture(overrides = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'severino-gate-'));
@@ -16,6 +18,10 @@ function fixture(overrides = {}) {
     'lib/main.dart': 'FirebaseAnalytics.instance.logAppOpen(); /* Built with Severino */',
     'firestore.rules': 'allow read: if request.auth != null;',
     'test/rules.test.mjs': 'await assertFails(getDoc(ref));',
+    'evidence/judge/admin.png': 'png',
+    'evidence/home-mobile.png': 'png', 'evidence/home-desktop.png': 'png',
+    'evidence/home-empty.png': 'png', 'evidence/home-loading.png': 'png',
+    'evidence/home-error.png': 'png',
     ...overrides,
   };
   for (const [name, content] of Object.entries(files)) {
@@ -59,8 +65,12 @@ const validEvidence = (judgeExtra = {}) => JSON.stringify({
   analyticsCollecting: true,
   smoke: { result: 'pass', url: 'https://app.web.app', commit: 'abc123',
     timestamp: new Date().toISOString(), role: 'admin', homeInteractiveMs: 2400 },
-  judge: { verdict: 'pass', total: 86,
-    scores: { completeness: 21, ux: 16, securityData: 13 },
+  judge: { verdict: 'pass', rubricVersion: RUBRIC_VERSION,
+    modelFamily: 'family-a', builderModelFamily: 'family-b',
+    items: atomicItems, total: 100,
+    scores: { completeness: 25, ux: 20, statesRecovery: 10,
+      accessibilityResponsiveness: 10, securityData: 15, performance: 5,
+      analyticsDay2: 10, autonomyBurden: 5 },
     hardFails: [],
     journeys: [{ role: 'admin', viewport: '390x844', evidence: 'evidence/judge/admin.png' }],
     visualEvidence, escapedDefects: [], ...judgeExtra },
@@ -196,7 +206,7 @@ test('AI-first without fallback/handoff fails as decorative AI', () => {
 
 test('escaped defect without regression fails; with existing regression passes', () => {
   const escape = { severity: 'high', journey: 'sign-in', causeClass: 'ux_miss',
-    escapeClass: 'login_flash', priorGate: null };
+    escapeClass: 'login_flash', priorGate: null, ownerNamedBefore: false };
   const noReg = run(fixture({ '.severino/evidence.json': validEvidence({ escapedDefects: [escape] }) }), ['--evidence']);
   assert.equal(noReg.code, 1);
   assert.match(noReg.out, /escape_without_regression/);
@@ -223,10 +233,10 @@ test('escaped defect without repeated-escape fields fails; priorGate names a rep
   assert.equal(unmeasured.code, 1);
   assert.match(unmeasured.out, /escapeClass slug/);
   assert.match(unmeasured.out, /priorGate/);
-  const novel = run(files({ ...base, escapeClass: 'login_flash', priorGate: null }), ['--evidence']);
+  const novel = run(files({ ...base, escapeClass: 'login_flash', priorGate: null, ownerNamedBefore: true }), ['--evidence']);
   assert.equal(novel.code, 0, novel.out);
   const repeated = run(files({ ...base, escapeClass: 'login_flash',
-    priorGate: 'eval/ux case 02-login-flash' }), ['--evidence']);
+    priorGate: 'eval/ux case 02-login-flash', ownerNamedBefore: true }), ['--evidence']);
   assert.equal(repeated.code, 0, repeated.out);
 });
 
@@ -327,4 +337,36 @@ test('evidence claiming an assistant without a manifest fails', () => {
   }), ['--evidence']);
   assert.equal(r.code, 1);
   assert.match(r.out, /ai_assistant_undeclared/);
+});
+
+test('atomic judge: declared score diverging from derived fails', () => {
+  const ev = JSON.parse(validEvidence());
+  ev.judge.total = 86;
+  const r = run(fixture({ '.severino/evidence.json': JSON.stringify(ev) }), ['--evidence']);
+  assert.equal(r.code, 1);
+  assert.match(r.out, /derived 100/);
+});
+
+test('atomic judge: missing item, ghost evidence, and hard-fail item fail', () => {
+  const missing = JSON.parse(validEvidence());
+  missing.judge.items = missing.judge.items.slice(1);
+  const r1 = run(fixture({ '.severino/evidence.json': JSON.stringify(missing) }), ['--evidence']);
+  assert.equal(r1.code, 1); assert.match(r1.out, /missing atomic item/);
+  const ghost = JSON.parse(validEvidence());
+  ghost.judge.items[0].evidence = 'evidence/judge/ghost.png';
+  const r2 = run(fixture({ '.severino/evidence.json': JSON.stringify(ghost) }), ['--evidence']);
+  assert.equal(r2.code, 1); assert.match(r2.out, /does not exist/);
+  const hf = JSON.parse(validEvidence());
+  hf.judge.items = hf.judge.items.map((it) =>
+    it.id === 'objective_copy' ? { ...it, result: 'fail' } : it);
+  const r3 = run(fixture({ '.severino/evidence.json': JSON.stringify(hf) }), ['--evidence']);
+  assert.equal(r3.code, 1); assert.match(r3.out, /meta_copy/);
+});
+
+test('atomic judge: screenshot hash mismatch fails', () => {
+  const ev = JSON.parse(validEvidence());
+  ev.judge.visualEvidence[0].screenshotSha256 = '0'.repeat(64);
+  const r = run(fixture({ '.severino/evidence.json': JSON.stringify(ev) }), ['--evidence']);
+  assert.equal(r.code, 1);
+  assert.match(r.out, /sha256 mismatch/);
 });

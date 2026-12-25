@@ -1,0 +1,82 @@
+// Atomic Judge rubric, version 1: binary items with evidence pointers;
+// category scores and total are DERIVED by this rule, never typed by the
+// model. Changing items/points requires a rubricVersion bump — old
+// evidence stays interpretable under the version it declares.
+// Item: [id, category, points, hardFailCode|null, naAllowed]
+export const RUBRIC_VERSION = 1;
+export const CATEGORIES = {
+  completeness: 25, ux: 20, statesRecovery: 10,
+  accessibilityResponsiveness: 10, securityData: 15, performance: 5,
+  analyticsDay2: 10, autonomyBurden: 5,
+};
+export const ITEMS = [
+  ['core_journeys_live', 'completeness', 8, 'core_journey_missing', false],
+  ['matrix_cells_exercised', 'completeness', 6, null, false],
+  ['inverse_flows', 'completeness', 4, null, true],
+  ['entity_reachable_2taps', 'completeness', 4, 'core_entity_unreachable', false],
+  ['non_goals_explicit', 'completeness', 3, null, false],
+  ['first_viewport_budget', 'ux', 6, 'first_viewport_budget', false],
+  ['primary_action_visible_works', 'ux', 5, 'primary_action_missing', false],
+  ['feedback_system', 'ux', 4, 'feedback_system', false],
+  ['objective_copy', 'ux', 3, 'meta_copy', false],
+  ['category_pattern', 'ux', 2, null, false],
+  ['empty_actionable', 'statesRecovery', 3, 'dead_empty_state', false],
+  ['loading_error_retry', 'statesRecovery', 3, null, false],
+  ['offline_no_permission', 'statesRecovery', 2, null, true],
+  ['duplicate_conflict', 'statesRecovery', 2, null, true],
+  ['mobile_first', 'accessibilityResponsiveness', 4, 'desktop_first', false],
+  ['targets_contrast', 'accessibilityResponsiveness', 3, null, false],
+  ['keyboard_focus_scaling', 'accessibilityResponsiveness', 3, null, true],
+  ['auth_matches_data', 'securityData', 4, null, false],
+  ['deny_by_default_negative', 'securityData', 5, 'open_rules', false],
+  ['identity_unique_editable', 'securityData', 3, null, true],
+  ['secrets_handling', 'securityData', 3, 'secret_exposed', false],
+  ['home_interactive_measured', 'performance', 3, 'home_too_slow', false],
+  ['route_query_budget', 'performance', 2, null, false],
+  ['analytics_collecting', 'analyticsDay2', 3, 'analytics_not_collecting', false],
+  ['admin_recovery_verified', 'analyticsDay2', 3, 'admin_unverified', true],
+  ['export_triggered', 'analyticsDay2', 2, 'export_not_delivered', true],
+  ['audit_alerts_cost', 'analyticsDay2', 2, null, true],
+  ['burden_recorded', 'autonomyBurden', 2, null, false],
+  ['smoke_signed_in', 'autonomyBurden', 3, 'smoke_missing', false],
+].map(([id, category, points, hardFail, naAllowed]) =>
+  ({ id, category, points, hardFail, naAllowed }));
+
+// Derive scores from judge.items. Returns {failures, scores, total,
+// hardFails}. na is allowed only where the catalog says so and is excluded
+// from that category's denominator (renormalized); na elsewhere = fail.
+export function deriveJudgeScore(items) {
+  const failures = [];
+  const byId = new Map();
+  for (const it of items ?? []) {
+    if (byId.has(it?.id)) failures.push(`judge.items: duplicate item '${it?.id}'`);
+    byId.set(it?.id, it);
+  }
+  const earned = {}, applicable = {}, hardFails = [];
+  for (const cat of Object.keys(CATEGORIES)) { earned[cat] = 0; applicable[cat] = 0; }
+  for (const def of ITEMS) {
+    const it = byId.get(def.id);
+    if (!it) { failures.push(`judge.items: missing atomic item '${def.id}' — score is derived, every item is judged`); continue; }
+    if (!['pass', 'fail', 'na'].includes(it.result)) {
+      failures.push(`judge.items '${def.id}': result must be pass|fail|na`); continue;
+    }
+    if (it.result === 'na' && !def.naAllowed) {
+      failures.push(`judge.items '${def.id}': na not allowed for this item`); continue;
+    }
+    if (it.result !== 'na' && (typeof it.evidence !== 'string' || !it.evidence.trim()))
+      failures.push(`judge.items '${def.id}': evidence pointer required for ${it.result}`);
+    if (it.result === 'na') continue;
+    applicable[def.category] += def.points;
+    if (it.result === 'pass') earned[def.category] += def.points;
+    else if (def.hardFail) hardFails.push(def.hardFail);
+  }
+  for (const id of byId.keys())
+    if (!ITEMS.some((d) => d.id === id))
+      failures.push(`judge.items: unknown item '${id}' for rubricVersion ${RUBRIC_VERSION}`);
+  const scores = {};
+  for (const [cat, max] of Object.entries(CATEGORIES))
+    scores[cat] = applicable[cat]
+      ? Math.round((earned[cat] / applicable[cat]) * max) : 0;
+  const total = Object.values(scores).reduce((a, b) => a + b, 0);
+  return { failures, scores, total, hardFails: [...new Set(hardFails)].sort() };
+}

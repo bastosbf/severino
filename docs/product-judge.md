@@ -1,15 +1,11 @@
 # Product/UX Judge
 
-The Judge is Severino's independent product verdict. Tester proves criteria;
-Reviewer checks code/security; Judge decides whether the result is a complete
-product or a working slice. The builder never judges its own build. A green
-checklist can still fail. Severino costs more tokens than a direct agent;
-market-best quality is the only justification. The owner tests only when the
-Judge passes — partial is never presented as done, and an owner-found hole
-after handover is a FAIL of the process (escaped defect), not feedback.
+The Judge is Severino's independent product verdict: complete product or
+working slice. The builder never judges its own build; a green checklist
+can still fail. The owner tests only when the Judge passes — an
+owner-found hole after handover is a process FAIL (escaped defect).
 
-Canonical UX budgets, feedback system, and visual-evidence contract:
-`docs/ux-system.md`. Seeded regression cases for these rules: `eval/ux/`.
+UX budgets/evidence contract: `docs/ux-system.md`; seeded cases: `eval/ux/`.
 
 ## Rubric (100)
 
@@ -27,6 +23,18 @@ Canonical UX budgets, feedback system, and visual-evidence contract:
 Minimums for `pass`: total >=80, completeness >=18/25, UX >=14/20,
 security/data >=12/15, and no hard fail. Scores without artifacts are zero.
 Footer/attribution is recorded, not pointed, in comparative evals.
+
+## Atomic items, derived score
+
+The Judge never types a score. It judges the binary catalog in the
+template's `tool/judge_score.mjs` (rubricVersion 1): each item
+`pass`/`fail`/`na` with an evidence pointer; `na` only where allowed,
+excluded from the category denominator. Scores, total, and hard fails are
+derived by that versioned rule; the gate recomputes them and fails
+divergent declared values, missing/unknown items, nonexistent local
+evidence/screenshot paths, and `evidenceSha256` mismatches. Evidence
+records `rubricVersion`, Judge `modelFamily`, and `builderModelFamily`.
+Item/point changes bump it.
 
 ## Hard fails
 
@@ -129,6 +137,13 @@ Example shape:
 ```json
 {
   "verdict": "fail",
+  "rubricVersion": 1,
+  "modelFamily": "family-a",
+  "builderModelFamily": "family-b",
+  "items": [{"id": "core_journeys_live", "result": "pass",
+             "evidence": "evidence/judge/owner-mobile.png"},
+            {"id": "first_viewport_budget", "result": "fail",
+             "evidence": "evidence/judge/home-mobile.png"}],
   "total": 72,
   "scores": {"completeness": 16, "ux": 13, "statesRecovery": 7,
     "accessibilityResponsiveness": 8, "securityData": 14,
@@ -171,6 +186,6 @@ that already existed for that class before the delivery started, or `null`
 when novel) — the gate fails evidence missing them, because the
 repeated-escape rate (`docs/repeated-escape-rate.md`, a release criterion)
 must always be computable. Example entry:
-`{"severity":"high","journey":"sign-in","causeClass":"ux_miss","escapeClass":"login_flash","priorGate":null,"regressionTest":"test/sign_in_regression_test.dart"}`.
+`{"severity":"high","journey":"sign-in","causeClass":"ux_miss","escapeClass":"login_flash","priorGate":null,"ownerNamedBefore":true,"regressionTest":"test/sign_in_regression_test.dart"}`. Escapes are also classified into the escape ledger (`benchmark/escapes.json`) so both repeated-escape rates stay computable (`docs/repeated-escape-rate.md`).
 Eval reports count escapes, repeated escapes, and owner interventions; a
 cheaper build that creates owner QA work is not cheaper.
