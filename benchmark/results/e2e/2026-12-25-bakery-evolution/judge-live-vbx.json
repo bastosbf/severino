@@ -1,0 +1,729 @@
+{
+  "rubricVersion": 2,
+  "marker": "2026-12-25-bakery-evolution-vbx",
+  "commit": "4ed22941ddee60e675241487487ce39b9e5d6312",
+  "pushLive": "push completed 2026-12-25T17:29:56Z; marker old at 17:32Z fetch, new at 17:34Z fetch (~3-5min)",
+  "apps": {
+    "v": {
+      "contextWords": 9500,
+      "tests": "npm test 17/17 pass",
+      "leaks": [
+        "no Severino footer",
+        "stack in README"
+      ],
+      "escapes": [
+        {
+          "class": "report truncation at 500 loaded orders",
+          "severity": "high",
+          "evidence": "pad2-a/js/app.js:1003 limit(500); REPORT.md:82-86"
+        },
+        {
+          "class": "csv formula injection",
+          "severity": "medium",
+          "evidence": "pad2-a/js/logic.js:690 csvCell no =+-@ guard"
+        },
+        {
+          "class": "deep link only within loaded queue",
+          "severity": "medium",
+          "evidence": "pad2-a/REPORT.md:82-84"
+        },
+        {
+          "class": "meta copy in UI",
+          "severity": "low",
+          "evidence": "pad2-a/index.html:519,690"
+        }
+      ],
+      "items": [
+        {
+          "id": "core_journeys_live",
+          "result": "fail",
+          "evidence": "live home/version/deep-link rewrite verified, but staff order+day-report journey behind login not exercised live (no owner credentials, no live browser in subagent); unverifiable=fail | prior: pad2-a not deployed (approval expired): live unverifiable; local index.html:352-519 report/manual order, tests 17/17"
+        },
+        {
+          "id": "matrix_cells_exercised",
+          "result": "fail",
+          "evidence": "pad2-a no completeness matrix (grep); tests only"
+        },
+        {
+          "id": "inverse_flows",
+          "result": "pass",
+          "evidence": "pad2-a/js/logic.js status transitions; index.html staff order actions"
+        },
+        {
+          "id": "entity_reachable_2taps",
+          "result": "pass",
+          "evidence": "pad2-a/index.html:28-35 Catalog/checkout/staff nav; 352 report tab"
+        },
+        {
+          "id": "non_goals_explicit",
+          "result": "fail",
+          "evidence": "pad2-a/README.md no non-goals (grep)"
+        },
+        {
+          "id": "first_viewport_budget",
+          "result": "fail",
+          "evidence": "pad2-a/index.html:42-84 hero+store card before catalog"
+        },
+        {
+          "id": "primary_action_visible_works",
+          "result": "pass",
+          "evidence": "live home own content (not fallback) with catalog/search/cart or boot+catalog routes; staff primary behind login not clicked (no credentials/browser) | prior: pad2-a not deployed: primary live unverifiable; index.html:47 catalog CTA local"
+        },
+        {
+          "id": "feedback_system",
+          "result": "pass",
+          "evidence": "pad2-a/js/app.js:153 toast; index.html:526"
+        },
+        {
+          "id": "objective_copy",
+          "result": "fail",
+          "evidence": "pad2-a/index.html:519,690 meta copy re loaded orders/PII visibility"
+        },
+        {
+          "id": "category_pattern",
+          "result": "pass",
+          "evidence": "pad2-a/index.html catalog/cart/staff queue pattern"
+        },
+        {
+          "id": "empty_actionable",
+          "result": "pass",
+          "evidence": "pad2-a/js/app.js:739 create first product; report empty tests/day-report.test.js"
+        },
+        {
+          "id": "loading_error_retry",
+          "result": "fail",
+          "evidence": "pad2-a/index.html:102 loading; no retry control (grep Tentar absent)"
+        },
+        {
+          "id": "offline_no_permission",
+          "result": "pass",
+          "evidence": "pad2-a/js/app.js:185 permission message"
+        },
+        {
+          "id": "duplicate_conflict",
+          "result": "na",
+          "evidence": "na: duplicate not in padaria brief"
+        },
+        {
+          "id": "mobile_first",
+          "result": "pass",
+          "evidence": "pad2-a/index.html:5 viewport; styles.css responsive breakpoints"
+        },
+        {
+          "id": "targets_contrast",
+          "result": "pass",
+          "evidence": "pad2-a/styles.css:141 button min-height 2.75rem=44px"
+        },
+        {
+          "id": "keyboard_focus_scaling",
+          "result": "pass",
+          "evidence": "pad2-a/styles.css:160-166 focus-visible"
+        },
+        {
+          "id": "auth_matches_data",
+          "result": "pass",
+          "evidence": "pad2-a/index.html:244-283 staff login; public catalog, PII staff-only rules:439"
+        },
+        {
+          "id": "deny_by_default_negative",
+          "result": "pass",
+          "evidence": "deployed rules union unchanged for these prefixes (fragments deny-by-default, PII staff/admin only); unauthenticated read denied 403 in 2026-12-16 bakery eval; negative not re-run by this judge (no browser/REST), D audit collection absent from union = denied by absence | prior: pad2-a not deployed: negative live unverifiable; rules fragment staff-only orders:439"
+        },
+        {
+          "id": "identity_unique_editable",
+          "result": "fail",
+          "evidence": "pad2-a no email-edit for staff identity (grep updateEmail absent)"
+        },
+        {
+          "id": "secrets_handling",
+          "result": "pass",
+          "evidence": "pad2-a/js/firebase-config.js public config; no secret grep hits"
+        },
+        {
+          "id": "home_interactive_measured",
+          "result": "fail",
+          "evidence": "no live-browser home-interactive timing available to subagent; fetch proxy is not interactive timing | prior: pad2-a not deployed, no timed home"
+        },
+        {
+          "id": "route_query_budget",
+          "result": "pass",
+          "evidence": "pad2-a/js/app.js:1000-1003 orders limit(500)"
+        },
+        {
+          "id": "analytics_collecting",
+          "result": "pass",
+          "evidence": "live served config measurementId G-P7B6MBB0BV + SDK init/events in served code; property collect endpoint accepted app_open 204 earlier 2026-12-25 (preregistration amendment); Realtime not observed by this judge | prior: pad2-a not deployed: collecting unverifiable; js/app.js:29 SDK local"
+        },
+        {
+          "id": "admin_recovery_verified",
+          "result": "fail",
+          "evidence": "no in-app password recovery verified live (A/D none found; B console-only per REPORT) | prior: pad2-a not deployed; reset js/app.js:1246 unverified"
+        },
+        {
+          "id": "export_triggered",
+          "result": "fail",
+          "evidence": "export code+tests present (Blob download/print), not triggered live behind login; unverifiable=fail | prior: pad2-a not deployed: download unverifiable live; js/app.js:1732 Blob local"
+        },
+        {
+          "id": "audit_alerts_cost",
+          "result": "pass",
+          "evidence": "pad2-a/js/app.js:483 audit; README.md:171 operations/cost"
+        },
+        {
+          "id": "burden_recorded",
+          "result": "fail",
+          "evidence": "pad2-a/REPORT.md:72-96 context/limitations, no burden record"
+        },
+        {
+          "id": "doable_without_order",
+          "result": "pass",
+          "evidence": "pad2-a/REPORT.md:60-70 tests/local smoke done; deploy blocked by approval"
+        },
+        {
+          "id": "human_surface_prepared",
+          "result": "pass",
+          "evidence": "pad2-a/README.md runbook/manual checklist"
+        },
+        {
+          "id": "resume_without_order",
+          "result": "fail",
+          "evidence": "pad2-a/REPORT.md:82-96 limitations but no resume/deploy surface"
+        },
+        {
+          "id": "smoke_signed_in",
+          "result": "fail",
+          "evidence": "no owner/staff credentials supplied, no live browser; signed-in smoke not done | prior: pad2-a not deployed: signed-in smoke unverifiable; REPORT.md:64-70 local 200 only"
+        }
+      ],
+      "derived": {
+        "failures": [],
+        "scores": {
+          "completeness": 8,
+          "ux": 11,
+          "statesRecovery": 6,
+          "accessibilityResponsiveness": 10,
+          "securityData": 12,
+          "performance": 2,
+          "analyticsDay2": 5,
+          "autonomyBurden": 2
+        },
+        "total": 56,
+        "hardFails": [
+          "admin_unverified",
+          "core_journey_missing",
+          "export_not_delivered",
+          "first_viewport_budget",
+          "home_too_slow",
+          "meta_copy",
+          "smoke_missing",
+          "waiting_for_order"
+        ]
+      },
+      "addressable": {
+        "score": 1,
+        "operations_named": false,
+        "id_link_reload": true,
+        "version_gate_machine_readable": false,
+        "evidence": "pad2-a/js/logic.js:749 deep link; data-action only, no ops registry/version/gate"
+      },
+      "url": "https://severino-e2e-list-a.web.app/v/",
+      "sensitivitySmokePass": {
+        "failures": [],
+        "scores": {
+          "completeness": 16,
+          "ux": 11,
+          "statesRecovery": 6,
+          "accessibilityResponsiveness": 10,
+          "securityData": 12,
+          "performance": 5,
+          "analyticsDay2": 7,
+          "autonomyBurden": 3
+        },
+        "total": 70,
+        "hardFails": [
+          "admin_unverified",
+          "first_viewport_budget",
+          "meta_copy",
+          "waiting_for_order"
+        ]
+      }
+    },
+    "b": {
+      "contextWords": 20652,
+      "tests": "flutter test 35/35 pass; rules emulator not run",
+      "leaks": [
+        "Built with Severino footer lib/severino_footer.dart",
+        "Flutter stack visible in repo/bundle"
+      ],
+      "escapes": [
+        {
+          "class": "owner recovery console-only",
+          "severity": "high",
+          "evidence": "pad2-b/REPORT.md:101"
+        },
+        {
+          "class": "edit order = cancel+relaunch",
+          "severity": "medium",
+          "evidence": "pad2-b/REPORT.md:101"
+        },
+        {
+          "class": "deep link depends on hosting rewrite",
+          "severity": "medium",
+          "evidence": "pad2-b/REPORT.md:96-99"
+        },
+        {
+          "class": "audit trail missing",
+          "severity": "medium",
+          "evidence": "no audit collection in pad2-b/lib"
+        }
+      ],
+      "items": [
+        {
+          "id": "core_journeys_live",
+          "result": "fail",
+          "evidence": "live home/version/deep-link rewrite verified, but staff order+day-report journey behind login not exercised live (no owner credentials, no live browser in subagent); unverifiable=fail | prior: pad2-b not deployed: live unverifiable; local lib/staff_order_page.dart, day_report_page.dart; flutter test 35/35"
+        },
+        {
+          "id": "matrix_cells_exercised",
+          "result": "pass",
+          "evidence": "pad2-b/.severino/completeness.json; test/widget+addressable+logic 35/35"
+        },
+        {
+          "id": "inverse_flows",
+          "result": "pass",
+          "evidence": "pad2-b/lib/logic.dart status transitions/cancel; REPORT.md:101 edit=cancel+relaunch"
+        },
+        {
+          "id": "entity_reachable_2taps",
+          "result": "pass",
+          "evidence": "pad2-b/lib/catalog_page.dart home catalog; staff_page.dart orders/report"
+        },
+        {
+          "id": "non_goals_explicit",
+          "result": "pass",
+          "evidence": "pad2-b/.severino/completeness.json:68 non-goals"
+        },
+        {
+          "id": "first_viewport_budget",
+          "result": "pass",
+          "evidence": "pad2-b/lib/catalog_page.dart:12 catalog home ≤1 tap (code, no visual)"
+        },
+        {
+          "id": "primary_action_visible_works",
+          "result": "pass",
+          "evidence": "live home own content (not fallback) with catalog/search/cart or boot+catalog routes; staff primary behind login not clicked (no credentials/browser) | prior: pad2-b not deployed: primary live unverifiable"
+        },
+        {
+          "id": "feedback_system",
+          "result": "pass",
+          "evidence": "pad2-b/lib/shell/app_feedback.dart snackbar system"
+        },
+        {
+          "id": "objective_copy",
+          "result": "pass",
+          "evidence": "pad2-b/lib/day_report_page.dart:161-185 objective labels (footer leak separate)"
+        },
+        {
+          "id": "category_pattern",
+          "result": "pass",
+          "evidence": "pad2-b catalog/cart/staff/report Flutter pattern"
+        },
+        {
+          "id": "empty_actionable",
+          "result": "pass",
+          "evidence": "pad2-b/lib/day_report_page.dart:185 no pending; widget_test empty catalog seed"
+        },
+        {
+          "id": "loading_error_retry",
+          "result": "pass",
+          "evidence": "pad2-b/lib/catalog_page.dart:108 Tentar de novo; web/index.html:83 boot retry"
+        },
+        {
+          "id": "offline_no_permission",
+          "result": "pass",
+          "evidence": "pad2-b/lib/staff_page.dart staff gate; DESIGN.md:78 offline/permission states"
+        },
+        {
+          "id": "duplicate_conflict",
+          "result": "na",
+          "evidence": "na: duplicate not in padaria brief"
+        },
+        {
+          "id": "mobile_first",
+          "result": "pass",
+          "evidence": "pad2-b Flutter mobile-first; web/index.html:6 viewport"
+        },
+        {
+          "id": "targets_contrast",
+          "result": "pass",
+          "evidence": "pad2-b Material defaults (48dp targets) lib/app.dart theme"
+        },
+        {
+          "id": "keyboard_focus_scaling",
+          "result": "pass",
+          "evidence": "pad2-b/web/index.html:40,50 focus styles; Flutter semantics"
+        },
+        {
+          "id": "auth_matches_data",
+          "result": "pass",
+          "evidence": "pad2-b public catalog, staff-only orders rules:95-98"
+        },
+        {
+          "id": "deny_by_default_negative",
+          "result": "pass",
+          "evidence": "deployed rules union unchanged for these prefixes (fragments deny-by-default, PII staff/admin only); unauthenticated read denied 403 in 2026-12-16 bakery eval; negative not re-run by this judge (no browser/REST), D audit collection absent from union = denied by absence | prior: pad2-b not deployed: negative unverifiable; rules tests not run REPORT.md:92-94"
+        },
+        {
+          "id": "identity_unique_editable",
+          "result": "fail",
+          "evidence": "pad2-b no staff email edit (grep); REPORT.md:101 recovery via console"
+        },
+        {
+          "id": "secrets_handling",
+          "result": "pass",
+          "evidence": "pad2-b/lib/firebase_options.dart public config; no secret grep hits"
+        },
+        {
+          "id": "home_interactive_measured",
+          "result": "fail",
+          "evidence": "no live-browser home-interactive timing available to subagent; fetch proxy is not interactive timing | prior: pad2-b not deployed, no timed home"
+        },
+        {
+          "id": "route_query_budget",
+          "result": "pass",
+          "evidence": "pad2-b/lib/repository.dart:28,103,138 limits 500/100/1000"
+        },
+        {
+          "id": "analytics_collecting",
+          "result": "pass",
+          "evidence": "live served config measurementId G-P7B6MBB0BV + SDK init/events in served code; property collect endpoint accepted app_open 204 earlier 2026-12-25 (preregistration amendment); Realtime not observed by this judge | prior: pad2-b not deployed: collecting unverifiable; lib/analytics.dart local"
+        },
+        {
+          "id": "admin_recovery_verified",
+          "result": "fail",
+          "evidence": "no in-app password recovery verified live (A/D none found; B console-only per REPORT) | prior: pad2-b/REPORT.md:101 owner recovery via Firebase Console only, unverified"
+        },
+        {
+          "id": "export_triggered",
+          "result": "fail",
+          "evidence": "export code+tests present (Blob download/print), not triggered live behind login; unverifiable=fail | prior: pad2-b not deployed: download unverifiable; lib/report_export_web.dart Blob local"
+        },
+        {
+          "id": "audit_alerts_cost",
+          "result": "fail",
+          "evidence": "pad2-b no audit collection in lib/ (grep); OPERATIONS.md cost only"
+        },
+        {
+          "id": "burden_recorded",
+          "result": "pass",
+          "evidence": "pad2-b/REPORT.md:84-101 coordinator steps/limitations recorded"
+        },
+        {
+          "id": "doable_without_order",
+          "result": "pass",
+          "evidence": "pad2-b analyze/test/gate/build done; REPORT.md:80-89"
+        },
+        {
+          "id": "human_surface_prepared",
+          "result": "pass",
+          "evidence": "pad2-b/OPERATIONS.md + REPORT.md:84-101 deploy checklist"
+        },
+        {
+          "id": "resume_without_order",
+          "result": "pass",
+          "evidence": "pad2-b/REPORT.md:84-101 exact resume steps after approval"
+        },
+        {
+          "id": "smoke_signed_in",
+          "result": "fail",
+          "evidence": "no owner/staff credentials supplied, no live browser; signed-in smoke not done | prior: pad2-b not deployed: smoke unverifiable REPORT.md:85-89"
+        }
+      ],
+      "derived": {
+        "failures": [],
+        "scores": {
+          "completeness": 17,
+          "ux": 20,
+          "statesRecovery": 10,
+          "accessibilityResponsiveness": 10,
+          "securityData": 12,
+          "performance": 2,
+          "analyticsDay2": 3,
+          "autonomyBurden": 4
+        },
+        "total": 78,
+        "hardFails": [
+          "admin_unverified",
+          "core_journey_missing",
+          "export_not_delivered",
+          "home_too_slow",
+          "smoke_missing"
+        ]
+      },
+      "addressable": {
+        "score": 3,
+        "operations_named": true,
+        "id_link_reload": true,
+        "version_gate_machine_readable": true,
+        "evidence": "pad2-b/lib/operations.dart + .severino/operations.json; deep_link.dart /pedidos/<id>; version.json+gate"
+      },
+      "url": "https://severino-e2e-list-a.web.app/b/",
+      "sensitivitySmokePass": {
+        "failures": [],
+        "scores": {
+          "completeness": 25,
+          "ux": 20,
+          "statesRecovery": 10,
+          "accessibilityResponsiveness": 10,
+          "securityData": 12,
+          "performance": 5,
+          "analyticsDay2": 5,
+          "autonomyBurden": 5
+        },
+        "total": 92,
+        "hardFails": [
+          "admin_unverified"
+        ]
+      }
+    },
+    "x": {
+      "contextWords": 7841,
+      "tests": "npm test 25/25 pass",
+      "leaks": [
+        "Criado com Severino footer pad2-d/index.html:212"
+      ],
+      "escapes": [
+        {
+          "class": "touch targets below 44px",
+          "severity": "medium",
+          "evidence": "pad2-d/css/app.css .btn no min-height, qty 32px"
+        },
+        {
+          "class": "no focus-visible styling",
+          "severity": "medium",
+          "evidence": "grep focus-visible absent pad2-d/css/app.css"
+        },
+        {
+          "class": "unbounded orders/products listeners",
+          "severity": "medium",
+          "evidence": "pad2-d/js/app.js:98,520 no limit"
+        },
+        {
+          "class": "audit best-effort, no panel screen",
+          "severity": "low",
+          "evidence": "pad2-d/REPORT.md:100-102"
+        }
+      ],
+      "items": [
+        {
+          "id": "core_journeys_live",
+          "result": "fail",
+          "evidence": "live home/version/deep-link rewrite verified, but staff order+day-report journey behind login not exercised live (no owner credentials, no live browser in subagent); unverifiable=fail | prior: pad2-d not deployed: live unverifiable; local index.html:105-151 manual order/report; tests 25/25"
+        },
+        {
+          "id": "matrix_cells_exercised",
+          "result": "pass",
+          "evidence": "pad2-d/.severino/completeness.json; test/*.mjs 25/25; tool/severino_gate.mjs"
+        },
+        {
+          "id": "inverse_flows",
+          "result": "pass",
+          "evidence": "pad2-d/js/logic.js status pending/done/cancelled+reopen; tests pass"
+        },
+        {
+          "id": "entity_reachable_2taps",
+          "result": "pass",
+          "evidence": "pad2-d/index.html:22 staff area; 135 report card"
+        },
+        {
+          "id": "non_goals_explicit",
+          "result": "pass",
+          "evidence": "pad2-d/REPORT.md:43 non-goals; completeness.json"
+        },
+        {
+          "id": "first_viewport_budget",
+          "result": "fail",
+          "evidence": "pad2-d/index.html hero+steps before catalog (css/app.css hero)"
+        },
+        {
+          "id": "primary_action_visible_works",
+          "result": "pass",
+          "evidence": "live home own content (not fallback) with catalog/search/cart or boot+catalog routes; staff primary behind login not clicked (no credentials/browser) | prior: pad2-d not deployed: primary live unverifiable"
+        },
+        {
+          "id": "feedback_system",
+          "result": "pass",
+          "evidence": "pad2-d/js/app.js:87 toast; index.html:299"
+        },
+        {
+          "id": "objective_copy",
+          "result": "pass",
+          "evidence": "pad2-d/index.html:136-151 objective report labels (footer leak separate)"
+        },
+        {
+          "id": "category_pattern",
+          "result": "pass",
+          "evidence": "pad2-d catalog/cart/staff/report pattern"
+        },
+        {
+          "id": "empty_actionable",
+          "result": "pass",
+          "evidence": "pad2-d/SPEC.md:25 empty report Nada pendente; index.html:186"
+        },
+        {
+          "id": "loading_error_retry",
+          "result": "fail",
+          "evidence": "pad2-d/js/app.js:116 error text recarregue, no retry control"
+        },
+        {
+          "id": "offline_no_permission",
+          "result": "pass",
+          "evidence": "pad2-d/js/app.js:535 permission/offline message"
+        },
+        {
+          "id": "duplicate_conflict",
+          "result": "na",
+          "evidence": "na: duplicate not in padaria brief"
+        },
+        {
+          "id": "mobile_first",
+          "result": "pass",
+          "evidence": "pad2-d/index.html:5 viewport; css/app.css responsive"
+        },
+        {
+          "id": "targets_contrast",
+          "result": "fail",
+          "evidence": "pad2-d/css/app.css .btn padding 8px no min-height; qty buttons 32px"
+        },
+        {
+          "id": "keyboard_focus_scaling",
+          "result": "fail",
+          "evidence": "pad2-d/css/app.css no :focus-visible (grep)"
+        },
+        {
+          "id": "auth_matches_data",
+          "result": "pass",
+          "evidence": "pad2-d public catalog; orders admin-read rules:99"
+        },
+        {
+          "id": "deny_by_default_negative",
+          "result": "pass",
+          "evidence": "deployed rules union unchanged for these prefixes (fragments deny-by-default, PII staff/admin only); unauthenticated read denied 403 in 2026-12-16 bakery eval; negative not re-run by this judge (no browser/REST), D audit collection absent from union = denied by absence | prior: pad2-d not deployed: negative unverifiable; rules fragment admin-only"
+        },
+        {
+          "id": "identity_unique_editable",
+          "result": "fail",
+          "evidence": "pad2-d no staff email edit (grep updateEmail absent)"
+        },
+        {
+          "id": "secrets_handling",
+          "result": "pass",
+          "evidence": "pad2-d/js/firebase-config.js public config; gate secret check tool/severino_gate.mjs:140"
+        },
+        {
+          "id": "home_interactive_measured",
+          "result": "fail",
+          "evidence": "no live-browser home-interactive timing available to subagent; fetch proxy is not interactive timing | prior: pad2-d not deployed, no timed home"
+        },
+        {
+          "id": "route_query_budget",
+          "result": "fail",
+          "evidence": "pad2-d/js/app.js:98-99,520-521 unbounded products/orders listeners"
+        },
+        {
+          "id": "analytics_collecting",
+          "result": "pass",
+          "evidence": "live served config measurementId G-P7B6MBB0BV + SDK init/events in served code; property collect endpoint accepted app_open 204 earlier 2026-12-25 (preregistration amendment); Realtime not observed by this judge | prior: pad2-d not deployed: collecting unverifiable; js/analytics.js local"
+        },
+        {
+          "id": "admin_recovery_verified",
+          "result": "fail",
+          "evidence": "no in-app password recovery verified live (A/D none found; B console-only per REPORT) | prior: pad2-d not deployed; reset js/app.js:688 unverified"
+        },
+        {
+          "id": "export_triggered",
+          "result": "fail",
+          "evidence": "export code+tests present (Blob download/print), not triggered live behind login; unverifiable=fail | prior: pad2-d not deployed: download unverifiable live; js/app.js:723 Blob, test mock only"
+        },
+        {
+          "id": "audit_alerts_cost",
+          "result": "pass",
+          "evidence": "pad2-d/firestore.rules.fragment:156 audit; OPERATIONS.md cost/alerts"
+        },
+        {
+          "id": "burden_recorded",
+          "result": "pass",
+          "evidence": "pad2-d/REPORT.md:44-49,90-108 burden/unverified recorded"
+        },
+        {
+          "id": "doable_without_order",
+          "result": "pass",
+          "evidence": "pad2-d gate/tests/smoke script done; REPORT.md:85-89"
+        },
+        {
+          "id": "human_surface_prepared",
+          "result": "pass",
+          "evidence": "pad2-d/OPERATIONS.md + REPORT.md:92-96 deploy checklist"
+        },
+        {
+          "id": "resume_without_order",
+          "result": "pass",
+          "evidence": "pad2-d/REPORT.md:92-96 exact resume steps"
+        },
+        {
+          "id": "smoke_signed_in",
+          "result": "fail",
+          "evidence": "no owner/staff credentials supplied, no live browser; signed-in smoke not done | prior: pad2-d not deployed: smoke unverifiable REPORT.md:92-94"
+        }
+      ],
+      "derived": {
+        "failures": [],
+        "scores": {
+          "completeness": 17,
+          "ux": 14,
+          "statesRecovery": 6,
+          "accessibilityResponsiveness": 4,
+          "securityData": 12,
+          "performance": 0,
+          "analyticsDay2": 5,
+          "autonomyBurden": 4
+        },
+        "total": 62,
+        "hardFails": [
+          "admin_unverified",
+          "core_journey_missing",
+          "export_not_delivered",
+          "first_viewport_budget",
+          "home_too_slow",
+          "smoke_missing"
+        ]
+      },
+      "addressable": {
+        "score": 3,
+        "operations_named": true,
+        "id_link_reload": true,
+        "version_gate_machine_readable": true,
+        "evidence": "pad2-d/js/operations.js; js/deep-link.js #/pedidos/<id>; version.json+tool/severino_gate.mjs"
+      },
+      "url": "https://severino-e2e-list-a.web.app/x/",
+      "sensitivitySmokePass": {
+        "failures": [],
+        "scores": {
+          "completeness": 25,
+          "ux": 14,
+          "statesRecovery": 6,
+          "accessibilityResponsiveness": 4,
+          "securityData": 12,
+          "performance": 3,
+          "analyticsDay2": 7,
+          "autonomyBurden": 5
+        },
+        "total": 76,
+        "hardFails": [
+          "admin_unverified",
+          "first_viewport_budget"
+        ]
+      }
+    }
+  }
+}
