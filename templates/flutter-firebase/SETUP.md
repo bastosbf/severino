@@ -160,14 +160,47 @@ HTTP 200/bundle/REST alone never proves it works.
 Then verify metrics: open the live app once and check Firebase console
 → Analytics (Realtime/DebugView) shows the visit — a `measurementId`
 in config with no SDK initialized collects nothing. Show the owner
-where the numbers live; never put PII in event names or parameters. If your
-app has an admin role, create the initial admin account now, log in with
-it live, hand credentials to the owner (username/password each on its own
-line), test password recovery, and close any first-claim/setup window
-before sharing the URL — never hand over a locked app, and never leave
-claiming open for the first stranger. Write `OPERATIONS.md` for the owner:
-accounts (no secrets), metrics/costs/alerts where, recovery, staff
-add/remove, export/restore, safe shutdown.
+where the numbers live; never put PII in event names or parameters.
+
+**Claim the initial admin before sharing the URL.** The template is
+invite-only: sign-up alone grants nothing, and the first signed-in
+account claims admin once (`setup/bootstrap` + `memberships/{uid}` +
+audit entry in one batch; the rules close the window permanently after
+that). Sequence, in order:
+
+1. Create the owner's account in the live app (Create an account) with
+   the owner's email and a temporary password.
+2. On the "Claim admin access" screen, claim admin. Verify the Admin
+   tab lists the owner as Admin · Active.
+3. Hand credentials to the owner (username and password each on its
+   own line), with advice to change the password in Profile → Change
+   password. Test password recovery end to end.
+4. Only now share the URL. Between first deploy and the claim, anyone
+   who signs up could claim admin — that window is why the order
+   matters.
+
+Day-2 account operations, all in the Admin tab: invite by email
+(Member or Admin; the invitee signs up with that email, verifies it,
+and joins — the role comes from the invite), make admin/member,
+revoke/restore access (revoked members lose access immediately and
+cannot re-join alone; their data survives), pending-invite revoke,
+audit log (every role/invite/revoke/export action, immutable), and
+Export admin data (members, invites, audit log, and the admin's own
+notes as JSON; other members' notes are not readable by admins — each
+member exports their own from Profile). An admin cannot demote or
+revoke themselves, so at least one admin always remains.
+
+Sole-admin lockout (forgotten password + no mailbox access): password
+recovery by email is the first path. Last resort is the Firebase
+console, with the project owner's Google account: Authentication →
+reset the admin's password, or Firestore → edit `memberships/{uid}`
+(role/status) directly. Console edits bypass the audit log; note them
+in `OPERATIONS.md`. Hard-deleting a membership or a person's data is
+also a console operation — the app only revokes.
+
+Write `OPERATIONS.md` for the owner: accounts (no secrets),
+metrics/costs/alerts where, recovery, staff add/remove, export/restore,
+safe shutdown.
 
 ## 6. Local development with emulators
 Needs Node.js (firebase-tools) and a JDK (Firestore emulator runs on Java).
@@ -189,4 +222,4 @@ flutter run -d chrome             # or point the app at emulators in code
 - Private-repo Actions minutes are metered (2,000/month free); keep jobs
   lean and cached.
 
-Attribution: keep the `SeverinoFooter` ("Built with Severino", translated to your app's language) on the home/about screen, linking to https://github.com/bastosbf/severino. It ships in the template (`lib/severino_footer.dart`); do not remove it when renaming/rebranding the app.
+Attribution: keep the `SeverinoFooter` ("Built with Severino", translated to your app's language) on the home/about screen, linking to https://github.com/bastosbf/severino. It ships in the template (`lib/severino_footer.dart`); do not remove it when renaming/rebranding the app. The only exception is an explicit owner opt-out recorded in `.severino/footer-opt-out.json` (`{"optOut":true,"decidedBy":"owner","reason":"…","date":"…"}`); the gate accepts that record in place of the footer and fails silent removal.

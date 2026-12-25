@@ -3,15 +3,16 @@
 // template apps do not ship them, so this is not template tooling).
 // Checks the machine-checkable authoring boundaries so prose does not have
 // to: word caps for agents/docs, duplicated paragraphs across files,
-// trigger test cases for every agent/skill, frontmatter contract, and
-// catalog drift. Skill/AGENTS.md caps stay in tool/context_budget.mjs.
+// trigger test cases for every agent/skill, frontmatter contract,
+// catalog drift, and broken repo-internal references cited in AGENTS.md/docs
+// (a cited workflow/doc/tool path that does not exist is canon drift). Skill/AGENTS.md caps stay in tool/context_budget.mjs.
 // Caps are ratchets: exceptions name a ceiling just above today's size and
 // may only shrink; a stale exception (file now under the default cap)
 // fails so the exception gets deleted, not forgotten. Raising any cap is
 // an owner decision recorded in the same change.
 // Usage: node tool/agent_lint.mjs [--root <dir>]
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 const args = process.argv.slice(2);
 const rootIdx = args.indexOf('--root');
@@ -128,6 +129,30 @@ for (const [norm, files] of seen) {
 DUP_ALLOWLIST.forEach((a, i) => {
   if (!allowUsed.has(i)) fail(`stale duplicate allowlist entry '${a.prefix}' — no longer duplicated, delete it`);
 });
+
+// --- broken repo-internal references -------------------------------------
+// Backticked paths with a repo prefix cited in AGENTS.md or docs must exist
+// (root-relative, relative to the citing file, or under the template, where
+// docs cite template tooling as `tool/...`). App-repo artifacts
+// (.severino/..., SPEC.md, OPERATIONS.md) carry no repo prefix and are out
+// of scope; globs/placeholders are skipped. This catches the class that
+// shipped once: AGENTS.md citing a CI workflow file that never existed.
+{
+  const REF = /`((?:agents|skills|docs|tool|templates|eval|benchmark|plugin|\.github)\/[^`\s]+)`/g;
+  const citing = [...(existsSync(join(root, 'AGENTS.md')) ? ['AGENTS.md'] : []), ...docFiles];
+  for (const rel of citing) {
+    const reported = new Set();
+    for (const m of read(rel).matchAll(REF)) {
+      const cited = m[1].replace(/[.,;:)]+$/, '');
+      if (/[<>{}*]/.test(cited) || reported.has(cited)) continue;
+      reported.add(cited);
+      const candidates = [cited, join(dirname(rel), cited),
+        join('templates/flutter-firebase', cited)];
+      if (!candidates.some((c) => existsSync(join(root, c))))
+        fail(`${rel}: cites '${cited}' which does not exist — broken reference (canon drift)`);
+    }
+  }
+}
 
 // --- catalog drift -------------------------------------------------------
 function catalog(rel, needle, label) {

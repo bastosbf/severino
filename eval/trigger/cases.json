@@ -1,0 +1,1030 @@
+{
+  "version": 1,
+  "_about": "Trigger eval cases for the 17 skills: prompts that must fire the skill (should) and nearest-neighbor prompts that must not (near-miss), each near-miss naming the skill that must win instead (expect, or null when no skill should fire). Prompts are generic request shapes; none names a skill slug. This is the measured set for eval/trigger/run_trigger_eval.mjs; eval/trigger-cases.json stays the smaller lint gate (tool/agent_lint.mjs). When a description changes, re-check its cases in the same change. Pruning criteria: eval/trigger/README.md.",
+  "minPerSkill": {
+    "should": 4,
+    "nearMiss": 4
+  },
+  "cases": [
+    {
+      "id": "api-design/should-1",
+      "skill": "api-design",
+      "kind": "should",
+      "prompt": "Design the API contract between the app and the new billing module",
+      "expect": "api-design"
+    },
+    {
+      "id": "api-design/should-2",
+      "skill": "api-design",
+      "kind": "should",
+      "prompt": "Define the data contract and error model for this integration",
+      "expect": "api-design"
+    },
+    {
+      "id": "api-design/should-3",
+      "skill": "api-design",
+      "kind": "should",
+      "prompt": "Two services need to talk to each other — decide the request/response shapes and what errors look like before anyone codes",
+      "expect": "api-design"
+    },
+    {
+      "id": "api-design/should-4",
+      "skill": "api-design",
+      "kind": "should",
+      "prompt": "What is the smallest public interface for this library so callers never depend on its internals?",
+      "expect": "api-design"
+    },
+    {
+      "id": "api-design/near-miss-1",
+      "skill": "api-design",
+      "kind": "near-miss",
+      "prompt": "Implement the endpoint we already designed",
+      "expect": "implement-feature",
+      "why": "contract exists; this is coding"
+    },
+    {
+      "id": "api-design/near-miss-2",
+      "skill": "api-design",
+      "kind": "near-miss",
+      "prompt": "Write the product spec for the billing feature",
+      "expect": "write-spec",
+      "why": "scope/criteria, not interface shape"
+    },
+    {
+      "id": "api-design/near-miss-3",
+      "skill": "api-design",
+      "kind": "near-miss",
+      "prompt": "Review the diff that adds the new endpoint",
+      "expect": "review-code",
+      "why": "diff review, not contract design"
+    },
+    {
+      "id": "api-design/near-miss-4",
+      "skill": "api-design",
+      "kind": "near-miss",
+      "prompt": "Plan the tasks to build the API we designed",
+      "expect": "plan-tasks",
+      "why": "sequencing approved design"
+    },
+    {
+      "id": "author-agent-skill/should-1",
+      "skill": "author-agent-skill",
+      "kind": "should",
+      "prompt": "Create a new skill for reviewing database migrations",
+      "expect": "author-agent-skill"
+    },
+    {
+      "id": "author-agent-skill/should-2",
+      "skill": "author-agent-skill",
+      "kind": "should",
+      "prompt": "This skill never triggers when it should — fix its description",
+      "expect": "author-agent-skill"
+    },
+    {
+      "id": "author-agent-skill/should-3",
+      "skill": "author-agent-skill",
+      "kind": "should",
+      "prompt": "Edit the tester agent definition to add a handoff rule",
+      "expect": "author-agent-skill"
+    },
+    {
+      "id": "author-agent-skill/should-4",
+      "skill": "author-agent-skill",
+      "kind": "should",
+      "prompt": "This agent definition is bloated and duplicates another one — trim it and sharpen when it fires",
+      "expect": "author-agent-skill"
+    },
+    {
+      "id": "author-agent-skill/near-miss-1",
+      "skill": "author-agent-skill",
+      "kind": "near-miss",
+      "prompt": "Run the tester agent on this build",
+      "expect": null,
+      "why": "using an agent, not authoring one"
+    },
+    {
+      "id": "author-agent-skill/near-miss-2",
+      "skill": "author-agent-skill",
+      "kind": "near-miss",
+      "prompt": "Write a spec for a new app feature",
+      "expect": "write-spec",
+      "why": "product spec, not prompt prose"
+    },
+    {
+      "id": "author-agent-skill/near-miss-3",
+      "skill": "author-agent-skill",
+      "kind": "near-miss",
+      "prompt": "Use the review skill on this diff",
+      "expect": "review-code",
+      "why": "invoking a skill, not editing it"
+    },
+    {
+      "id": "author-agent-skill/near-miss-4",
+      "skill": "author-agent-skill",
+      "kind": "near-miss",
+      "prompt": "Implement the feature this skill describes",
+      "expect": "implement-feature",
+      "why": "coding the product, not the skill"
+    },
+    {
+      "id": "debug-failure/should-1",
+      "skill": "debug-failure",
+      "kind": "should",
+      "prompt": "The build started failing after the last commit, find out why",
+      "expect": "debug-failure"
+    },
+    {
+      "id": "debug-failure/should-2",
+      "skill": "debug-failure",
+      "kind": "should",
+      "prompt": "This test passes locally and fails in CI — investigate",
+      "expect": "debug-failure"
+    },
+    {
+      "id": "debug-failure/should-3",
+      "skill": "debug-failure",
+      "kind": "should",
+      "prompt": "The app crashes on startup since yesterday; find the cause",
+      "expect": "debug-failure"
+    },
+    {
+      "id": "debug-failure/should-4",
+      "skill": "debug-failure",
+      "kind": "should",
+      "prompt": "Users report checkout intermittently returns 500 — reproduce it and fix the root cause",
+      "expect": "debug-failure"
+    },
+    {
+      "id": "debug-failure/near-miss-1",
+      "skill": "debug-failure",
+      "kind": "near-miss",
+      "prompt": "Write tests for the new checkout flow",
+      "expect": "write-tests",
+      "why": "no failure yet; proving criteria"
+    },
+    {
+      "id": "debug-failure/near-miss-2",
+      "skill": "debug-failure",
+      "kind": "near-miss",
+      "prompt": "Review this diff before merge",
+      "expect": "review-code",
+      "why": "review, not diagnosis"
+    },
+    {
+      "id": "debug-failure/near-miss-3",
+      "skill": "debug-failure",
+      "kind": "near-miss",
+      "prompt": "The deploy workflow config is wrong and the pipeline is red — fix the pipeline",
+      "expect": "deploy-flutter-firebase",
+      "why": "pipeline mechanics, per deploy skill scope"
+    },
+    {
+      "id": "debug-failure/near-miss-4",
+      "skill": "debug-failure",
+      "kind": "near-miss",
+      "prompt": "Plan next sprint's tasks for paying down tech debt",
+      "expect": "plan-tasks",
+      "why": "planning, no live failure"
+    },
+    {
+      "id": "demo-video/should-1",
+      "skill": "demo-video",
+      "kind": "should",
+      "prompt": "Make a short video announcing the new feature to users",
+      "expect": "demo-video"
+    },
+    {
+      "id": "demo-video/should-2",
+      "skill": "demo-video",
+      "kind": "should",
+      "prompt": "Produce a demo clip showing the app conversation end to end",
+      "expect": "demo-video"
+    },
+    {
+      "id": "demo-video/should-3",
+      "skill": "demo-video",
+      "kind": "should",
+      "prompt": "Make a 60-second clip that sells this app to stakeholders",
+      "expect": "demo-video"
+    },
+    {
+      "id": "demo-video/should-4",
+      "skill": "demo-video",
+      "kind": "should",
+      "prompt": "Record a walkthrough of the new flow for the team launch",
+      "expect": "demo-video"
+    },
+    {
+      "id": "demo-video/near-miss-1",
+      "skill": "demo-video",
+      "kind": "near-miss",
+      "prompt": "Write the release notes for this version",
+      "expect": null,
+      "why": "text announcement, no video"
+    },
+    {
+      "id": "demo-video/near-miss-2",
+      "skill": "demo-video",
+      "kind": "near-miss",
+      "prompt": "Write the spec for an in-app video feature",
+      "expect": "write-spec",
+      "why": "specifying a feature, not producing a video"
+    },
+    {
+      "id": "demo-video/near-miss-3",
+      "skill": "demo-video",
+      "kind": "near-miss",
+      "prompt": "Take screenshots of the app for the store listing",
+      "expect": null,
+      "why": "static assets, no demo narrative"
+    },
+    {
+      "id": "demo-video/near-miss-4",
+      "skill": "demo-video",
+      "kind": "near-miss",
+      "prompt": "Announce the feature in a changelog post",
+      "expect": null,
+      "why": "written post, not a demo video"
+    },
+    {
+      "id": "deploy-flutter-firebase/should-1",
+      "skill": "deploy-flutter-firebase",
+      "kind": "should",
+      "prompt": "Put the app online with preview deploys per PR",
+      "expect": "deploy-flutter-firebase"
+    },
+    {
+      "id": "deploy-flutter-firebase/should-2",
+      "skill": "deploy-flutter-firebase",
+      "kind": "should",
+      "prompt": "The deploy pipeline is red, fix the workflow",
+      "expect": "deploy-flutter-firebase"
+    },
+    {
+      "id": "deploy-flutter-firebase/should-3",
+      "skill": "deploy-flutter-firebase",
+      "kind": "should",
+      "prompt": "The merge went through but the site did not update — check the hosting deploy",
+      "expect": "deploy-flutter-firebase"
+    },
+    {
+      "id": "deploy-flutter-firebase/should-4",
+      "skill": "deploy-flutter-firebase",
+      "kind": "should",
+      "prompt": "Set up GitHub Actions so every PR gets a preview URL for this Flutter app",
+      "expect": "deploy-flutter-firebase"
+    },
+    {
+      "id": "deploy-flutter-firebase/near-miss-1",
+      "skill": "deploy-flutter-firebase",
+      "kind": "near-miss",
+      "prompt": "Set up the Firebase project for a new app",
+      "expect": "flutter-firebase-setup",
+      "why": "initial setup, not deployment"
+    },
+    {
+      "id": "deploy-flutter-firebase/near-miss-2",
+      "skill": "deploy-flutter-firebase",
+      "kind": "near-miss",
+      "prompt": "Write Firestore security rules for user data",
+      "expect": "firebase-security-rules",
+      "why": "authorization, not hosting"
+    },
+    {
+      "id": "deploy-flutter-firebase/near-miss-3",
+      "skill": "deploy-flutter-firebase",
+      "kind": "near-miss",
+      "prompt": "Prepare this change as a clean PR for review",
+      "expect": "ship-pr",
+      "why": "landing the change, not deploying it"
+    },
+    {
+      "id": "deploy-flutter-firebase/near-miss-4",
+      "skill": "deploy-flutter-firebase",
+      "kind": "near-miss",
+      "prompt": "Judge whether the product is complete enough to ship",
+      "expect": null,
+      "why": "completeness verdict is an agent role, no skill"
+    },
+    {
+      "id": "explore-repo/should-1",
+      "skill": "explore-repo",
+      "kind": "should",
+      "prompt": "Map this unfamiliar codebase before we change anything",
+      "expect": "explore-repo"
+    },
+    {
+      "id": "explore-repo/should-2",
+      "skill": "explore-repo",
+      "kind": "should",
+      "prompt": "Find the entry points and build commands in this repo",
+      "expect": "explore-repo"
+    },
+    {
+      "id": "explore-repo/should-3",
+      "skill": "explore-repo",
+      "kind": "should",
+      "prompt": "I just cloned this — where does execution start and how do I run the tests?",
+      "expect": "explore-repo"
+    },
+    {
+      "id": "explore-repo/should-4",
+      "skill": "explore-repo",
+      "kind": "should",
+      "prompt": "Before we touch payments, show me how this codebase is organized and what conventions it follows",
+      "expect": "explore-repo"
+    },
+    {
+      "id": "explore-repo/near-miss-1",
+      "skill": "explore-repo",
+      "kind": "near-miss",
+      "prompt": "Implement the feature in the repo we already mapped",
+      "expect": "implement-feature",
+      "why": "map exists; now coding"
+    },
+    {
+      "id": "explore-repo/near-miss-2",
+      "skill": "explore-repo",
+      "kind": "near-miss",
+      "prompt": "Review the diff that touches the entry point",
+      "expect": "review-code",
+      "why": "diff review"
+    },
+    {
+      "id": "explore-repo/near-miss-3",
+      "skill": "explore-repo",
+      "kind": "near-miss",
+      "prompt": "Take over this existing app and bring it up to Severino standards, gates included",
+      "expect": "severinify-project",
+      "why": "audit-and-fix program, not just mapping"
+    },
+    {
+      "id": "explore-repo/near-miss-4",
+      "skill": "explore-repo",
+      "kind": "near-miss",
+      "prompt": "Write the spec for a feature in this repo",
+      "expect": "write-spec",
+      "why": "requirements, not orientation"
+    },
+    {
+      "id": "firebase-security-rules/should-1",
+      "skill": "firebase-security-rules",
+      "kind": "should",
+      "prompt": "Write Firestore rules so users only read their own documents",
+      "expect": "firebase-security-rules"
+    },
+    {
+      "id": "firebase-security-rules/should-2",
+      "skill": "firebase-security-rules",
+      "kind": "should",
+      "prompt": "Review whether these security rules leak other users' data",
+      "expect": "firebase-security-rules"
+    },
+    {
+      "id": "firebase-security-rules/should-3",
+      "skill": "firebase-security-rules",
+      "kind": "should",
+      "prompt": "Can user A read user B's notes in Firestore? Lock it down",
+      "expect": "firebase-security-rules"
+    },
+    {
+      "id": "firebase-security-rules/should-4",
+      "skill": "firebase-security-rules",
+      "kind": "should",
+      "prompt": "New shared-lists collection — who may read and write it in the rules?",
+      "expect": "firebase-security-rules"
+    },
+    {
+      "id": "firebase-security-rules/near-miss-1",
+      "skill": "firebase-security-rules",
+      "kind": "near-miss",
+      "prompt": "Deploy the app to Firebase Hosting",
+      "expect": "deploy-flutter-firebase",
+      "why": "hosting, not authorization"
+    },
+    {
+      "id": "firebase-security-rules/near-miss-2",
+      "skill": "firebase-security-rules",
+      "kind": "near-miss",
+      "prompt": "Add a login screen with email and password",
+      "expect": "implement-feature",
+      "why": "UI coding; rules unchanged"
+    },
+    {
+      "id": "firebase-security-rules/near-miss-3",
+      "skill": "firebase-security-rules",
+      "kind": "near-miss",
+      "prompt": "Threat-review the password reset flow for abuse cases",
+      "expect": "security-review",
+      "why": "threat model, not rules authoring"
+    },
+    {
+      "id": "firebase-security-rules/near-miss-4",
+      "skill": "firebase-security-rules",
+      "kind": "near-miss",
+      "prompt": "Start a new app on the free Firebase plan",
+      "expect": "flutter-firebase-setup",
+      "why": "project setup"
+    },
+    {
+      "id": "flutter-firebase-setup/should-1",
+      "skill": "flutter-firebase-setup",
+      "kind": "should",
+      "prompt": "Start a new Flutter app on the free Firebase plan",
+      "expect": "flutter-firebase-setup"
+    },
+    {
+      "id": "flutter-firebase-setup/should-2",
+      "skill": "flutter-firebase-setup",
+      "kind": "should",
+      "prompt": "Wire Auth, Firestore, and Hosting into this fresh project",
+      "expect": "flutter-firebase-setup"
+    },
+    {
+      "id": "flutter-firebase-setup/should-3",
+      "skill": "flutter-firebase-setup",
+      "kind": "should",
+      "prompt": "Scaffold a new app with login and a database on the free tier",
+      "expect": "flutter-firebase-setup"
+    },
+    {
+      "id": "flutter-firebase-setup/should-4",
+      "skill": "flutter-firebase-setup",
+      "kind": "should",
+      "prompt": "Create the Firebase project and connect this brand-new Flutter app to it",
+      "expect": "flutter-firebase-setup"
+    },
+    {
+      "id": "flutter-firebase-setup/near-miss-1",
+      "skill": "flutter-firebase-setup",
+      "kind": "near-miss",
+      "prompt": "Our existing app needs to meet Severino standards — audit and upgrade it",
+      "expect": "severinify-project",
+      "why": "existing app, not a fresh scaffold"
+    },
+    {
+      "id": "flutter-firebase-setup/near-miss-2",
+      "skill": "flutter-firebase-setup",
+      "kind": "near-miss",
+      "prompt": "Fix the failing deploy workflow",
+      "expect": "deploy-flutter-firebase",
+      "why": "pipeline repair"
+    },
+    {
+      "id": "flutter-firebase-setup/near-miss-3",
+      "skill": "flutter-firebase-setup",
+      "kind": "near-miss",
+      "prompt": "Write the rules for per-user data isolation",
+      "expect": "firebase-security-rules",
+      "why": "rules authoring"
+    },
+    {
+      "id": "flutter-firebase-setup/near-miss-4",
+      "skill": "flutter-firebase-setup",
+      "kind": "near-miss",
+      "prompt": "Add a new feature to our existing Severino app",
+      "expect": "severinify-project",
+      "why": "feature-addition flow for existing apps"
+    },
+    {
+      "id": "implement-feature/should-1",
+      "skill": "implement-feature",
+      "kind": "should",
+      "prompt": "Implement the next task from the approved plan",
+      "expect": "implement-feature"
+    },
+    {
+      "id": "implement-feature/should-2",
+      "skill": "implement-feature",
+      "kind": "should",
+      "prompt": "Build the export button described in the spec",
+      "expect": "implement-feature"
+    },
+    {
+      "id": "implement-feature/should-3",
+      "skill": "implement-feature",
+      "kind": "should",
+      "prompt": "Code the settings screen from the plan and commit it",
+      "expect": "implement-feature"
+    },
+    {
+      "id": "implement-feature/should-4",
+      "skill": "implement-feature",
+      "kind": "should",
+      "prompt": "Add the search filter described in task 3",
+      "expect": "implement-feature"
+    },
+    {
+      "id": "implement-feature/near-miss-1",
+      "skill": "implement-feature",
+      "kind": "near-miss",
+      "prompt": "Decide whether export belongs in the spec at all",
+      "expect": "write-spec",
+      "why": "scope decision before coding"
+    },
+    {
+      "id": "implement-feature/near-miss-2",
+      "skill": "implement-feature",
+      "kind": "near-miss",
+      "prompt": "Verify the finished export flow in the live app",
+      "expect": null,
+      "why": "live verification is a tester role, no skill"
+    },
+    {
+      "id": "implement-feature/near-miss-3",
+      "skill": "implement-feature",
+      "kind": "near-miss",
+      "prompt": "Break the approved spec into tasks",
+      "expect": "plan-tasks",
+      "why": "decomposition, not coding"
+    },
+    {
+      "id": "implement-feature/near-miss-4",
+      "skill": "implement-feature",
+      "kind": "near-miss",
+      "prompt": "Independently review the code that was just written",
+      "expect": "review-code",
+      "why": "author must not self-review"
+    },
+    {
+      "id": "plan-tasks/should-1",
+      "skill": "plan-tasks",
+      "kind": "should",
+      "prompt": "Break the approved spec into ordered, verifiable tasks",
+      "expect": "plan-tasks"
+    },
+    {
+      "id": "plan-tasks/should-2",
+      "skill": "plan-tasks",
+      "kind": "should",
+      "prompt": "Re-plan the remaining work after this blocker",
+      "expect": "plan-tasks"
+    },
+    {
+      "id": "plan-tasks/should-3",
+      "skill": "plan-tasks",
+      "kind": "should",
+      "prompt": "Order these pieces so each one can be verified on its own",
+      "expect": "plan-tasks"
+    },
+    {
+      "id": "plan-tasks/should-4",
+      "skill": "plan-tasks",
+      "kind": "should",
+      "prompt": "The spec is approved — what do we build first, second, and third?",
+      "expect": "plan-tasks"
+    },
+    {
+      "id": "plan-tasks/near-miss-1",
+      "skill": "plan-tasks",
+      "kind": "near-miss",
+      "prompt": "Write the spec the plan would be based on",
+      "expect": "write-spec",
+      "why": "no approved spec yet"
+    },
+    {
+      "id": "plan-tasks/near-miss-2",
+      "skill": "plan-tasks",
+      "kind": "near-miss",
+      "prompt": "Implement the first task in the plan",
+      "expect": "implement-feature",
+      "why": "plan exists; now coding"
+    },
+    {
+      "id": "plan-tasks/near-miss-3",
+      "skill": "plan-tasks",
+      "kind": "near-miss",
+      "prompt": "Design the API contract before we plan the work",
+      "expect": "api-design",
+      "why": "interface design precedes sequencing"
+    },
+    {
+      "id": "plan-tasks/near-miss-4",
+      "skill": "plan-tasks",
+      "kind": "near-miss",
+      "prompt": "Decide whether this feature belongs in v1 at all",
+      "expect": "write-spec",
+      "why": "scope call, not sequencing"
+    },
+    {
+      "id": "retro-spec-pr/should-1",
+      "skill": "retro-spec-pr",
+      "kind": "should",
+      "prompt": "The owner found a hole after handover — turn it into a Severino improvement spec",
+      "expect": "retro-spec-pr"
+    },
+    {
+      "id": "retro-spec-pr/should-2",
+      "skill": "retro-spec-pr",
+      "kind": "should",
+      "prompt": "Retroactively audit this old project for lessons Severino should learn",
+      "expect": "retro-spec-pr"
+    },
+    {
+      "id": "retro-spec-pr/should-3",
+      "skill": "retro-spec-pr",
+      "kind": "should",
+      "prompt": "The tester caught a completeness hole we keep missing — write it up as a generic spec, do not implement it",
+      "expect": "retro-spec-pr"
+    },
+    {
+      "id": "retro-spec-pr/should-4",
+      "skill": "retro-spec-pr",
+      "kind": "should",
+      "prompt": "Post-delivery: what should Severino have caught here? Spec only, no code",
+      "expect": "retro-spec-pr"
+    },
+    {
+      "id": "retro-spec-pr/near-miss-1",
+      "skill": "retro-spec-pr",
+      "kind": "near-miss",
+      "prompt": "Fix the bug the owner just reported in the app",
+      "expect": "debug-failure",
+      "why": "fixing the product, not the process lesson"
+    },
+    {
+      "id": "retro-spec-pr/near-miss-2",
+      "skill": "retro-spec-pr",
+      "kind": "near-miss",
+      "prompt": "Implement the improvement the retro spec proposed",
+      "expect": "implement-feature",
+      "why": "retro change is spec-only; implementation is separate"
+    },
+    {
+      "id": "retro-spec-pr/near-miss-3",
+      "skill": "retro-spec-pr",
+      "kind": "near-miss",
+      "prompt": "Bring this old project up to standards and fix its gaps",
+      "expect": "severinify-project",
+      "why": "fixing the project, not extracting a lesson"
+    },
+    {
+      "id": "retro-spec-pr/near-miss-4",
+      "skill": "retro-spec-pr",
+      "kind": "near-miss",
+      "prompt": "Review the diff of this retro spec PR",
+      "expect": "review-code",
+      "why": "diff review"
+    },
+    {
+      "id": "review-code/should-1",
+      "skill": "review-code",
+      "kind": "should",
+      "prompt": "Review this diff for correctness and spec drift before merge",
+      "expect": "review-code"
+    },
+    {
+      "id": "review-code/should-2",
+      "skill": "review-code",
+      "kind": "should",
+      "prompt": "Look over this change and rank your findings by severity",
+      "expect": "review-code"
+    },
+    {
+      "id": "review-code/should-3",
+      "skill": "review-code",
+      "kind": "should",
+      "prompt": "The author cannot approve their own PR — give this diff an independent check",
+      "expect": "review-code"
+    },
+    {
+      "id": "review-code/should-4",
+      "skill": "review-code",
+      "kind": "should",
+      "prompt": "Does this diff actually match the spec, or has it drifted?",
+      "expect": "review-code"
+    },
+    {
+      "id": "review-code/near-miss-1",
+      "skill": "review-code",
+      "kind": "near-miss",
+      "prompt": "Threat-model the new login flow",
+      "expect": "security-review",
+      "why": "threat-focused, not general review"
+    },
+    {
+      "id": "review-code/near-miss-2",
+      "skill": "review-code",
+      "kind": "near-miss",
+      "prompt": "Judge whether the finished product is complete for its owner",
+      "expect": null,
+      "why": "product verdict is an agent role, no skill"
+    },
+    {
+      "id": "review-code/near-miss-3",
+      "skill": "review-code",
+      "kind": "near-miss",
+      "prompt": "Fix the findings from the review",
+      "expect": "implement-feature",
+      "why": "applying fixes is coding"
+    },
+    {
+      "id": "review-code/near-miss-4",
+      "skill": "review-code",
+      "kind": "near-miss",
+      "prompt": "Prepare and land this reviewed change as a PR",
+      "expect": "ship-pr",
+      "why": "review done; now landing"
+    },
+    {
+      "id": "security-review/should-1",
+      "skill": "security-review",
+      "kind": "should",
+      "prompt": "Threat-review the new password reset flow",
+      "expect": "security-review"
+    },
+    {
+      "id": "security-review/should-2",
+      "skill": "security-review",
+      "kind": "should",
+      "prompt": "Check how we handle secrets and user data in this change",
+      "expect": "security-review"
+    },
+    {
+      "id": "security-review/should-3",
+      "skill": "security-review",
+      "kind": "should",
+      "prompt": "New file-upload endpoint — what could an attacker do with it?",
+      "expect": "security-review"
+    },
+    {
+      "id": "security-review/should-4",
+      "skill": "security-review",
+      "kind": "should",
+      "prompt": "Check the auth flow for account-takeover risks before launch",
+      "expect": "security-review"
+    },
+    {
+      "id": "security-review/near-miss-1",
+      "skill": "security-review",
+      "kind": "near-miss",
+      "prompt": "General code review of this refactor diff",
+      "expect": "review-code",
+      "why": "correctness/simplicity, no threat focus"
+    },
+    {
+      "id": "security-review/near-miss-2",
+      "skill": "security-review",
+      "kind": "near-miss",
+      "prompt": "Write the Firestore rules for per-user isolation",
+      "expect": "firebase-security-rules",
+      "why": "rules authoring, not threat review"
+    },
+    {
+      "id": "security-review/near-miss-3",
+      "skill": "security-review",
+      "kind": "near-miss",
+      "prompt": "Add the login screen UI",
+      "expect": "implement-feature",
+      "why": "coding a screen"
+    },
+    {
+      "id": "security-review/near-miss-4",
+      "skill": "security-review",
+      "kind": "near-miss",
+      "prompt": "Deploy the app with the new auth configuration",
+      "expect": "deploy-flutter-firebase",
+      "why": "deployment mechanics"
+    },
+    {
+      "id": "severinify-project/should-1",
+      "skill": "severinify-project",
+      "kind": "should",
+      "prompt": "Bring my existing app up to Severino standards",
+      "expect": "severinify-project"
+    },
+    {
+      "id": "severinify-project/should-2",
+      "skill": "severinify-project",
+      "kind": "should",
+      "prompt": "Add a new feature to this Severino app with the same gates",
+      "expect": "severinify-project"
+    },
+    {
+      "id": "severinify-project/should-3",
+      "skill": "severinify-project",
+      "kind": "should",
+      "prompt": "Audit this existing repo, rank the gaps, and fix them in safe slices",
+      "expect": "severinify-project"
+    },
+    {
+      "id": "severinify-project/should-4",
+      "skill": "severinify-project",
+      "kind": "should",
+      "prompt": "We built this app elsewhere — bring it onto the free path without losing users or data",
+      "expect": "severinify-project"
+    },
+    {
+      "id": "severinify-project/near-miss-1",
+      "skill": "severinify-project",
+      "kind": "near-miss",
+      "prompt": "Start a brand-new app from a one-sentence brief",
+      "expect": "write-spec",
+      "why": "new product starts at spec, not intake"
+    },
+    {
+      "id": "severinify-project/near-miss-2",
+      "skill": "severinify-project",
+      "kind": "near-miss",
+      "prompt": "Turn this escaped defect into a retro spec",
+      "expect": "retro-spec-pr",
+      "why": "process lesson, not project upgrade"
+    },
+    {
+      "id": "severinify-project/near-miss-3",
+      "skill": "severinify-project",
+      "kind": "near-miss",
+      "prompt": "Scaffold a fresh Flutter and Firebase project",
+      "expect": "flutter-firebase-setup",
+      "why": "greenfield setup"
+    },
+    {
+      "id": "severinify-project/near-miss-4",
+      "skill": "severinify-project",
+      "kind": "near-miss",
+      "prompt": "Fix the one failing test in this existing app",
+      "expect": "debug-failure",
+      "why": "single failure, not a standards program"
+    },
+    {
+      "id": "ship-pr/should-1",
+      "skill": "ship-pr",
+      "kind": "should",
+      "prompt": "Prepare and land this reviewed change as a clean PR",
+      "expect": "ship-pr"
+    },
+    {
+      "id": "ship-pr/should-2",
+      "skill": "ship-pr",
+      "kind": "should",
+      "prompt": "Write the PR summary with verification evidence",
+      "expect": "ship-pr"
+    },
+    {
+      "id": "ship-pr/should-3",
+      "skill": "ship-pr",
+      "kind": "should",
+      "prompt": "The change is reviewed and green — open the PR with a preview link and get it merged",
+      "expect": "ship-pr"
+    },
+    {
+      "id": "ship-pr/should-4",
+      "skill": "ship-pr",
+      "kind": "should",
+      "prompt": "Scope this diff, write the summary, and land it",
+      "expect": "ship-pr"
+    },
+    {
+      "id": "ship-pr/near-miss-1",
+      "skill": "ship-pr",
+      "kind": "near-miss",
+      "prompt": "Review the diff before it is ready to ship",
+      "expect": "review-code",
+      "why": "not yet reviewed"
+    },
+    {
+      "id": "ship-pr/near-miss-2",
+      "skill": "ship-pr",
+      "kind": "near-miss",
+      "prompt": "Deploy the merged change to production",
+      "expect": "deploy-flutter-firebase",
+      "why": "post-merge deployment"
+    },
+    {
+      "id": "ship-pr/near-miss-3",
+      "skill": "ship-pr",
+      "kind": "near-miss",
+      "prompt": "Implement the remaining task before opening the PR",
+      "expect": "implement-feature",
+      "why": "work unfinished"
+    },
+    {
+      "id": "ship-pr/near-miss-4",
+      "skill": "ship-pr",
+      "kind": "near-miss",
+      "prompt": "Write the spec this PR will implement",
+      "expect": "write-spec",
+      "why": "requirements first"
+    },
+    {
+      "id": "write-spec/should-1",
+      "skill": "write-spec",
+      "kind": "should",
+      "prompt": "Turn this app idea into a spec with acceptance criteria",
+      "expect": "write-spec"
+    },
+    {
+      "id": "write-spec/should-2",
+      "skill": "write-spec",
+      "kind": "should",
+      "prompt": "Critique this feature brief and write the completeness matrix",
+      "expect": "write-spec"
+    },
+    {
+      "id": "write-spec/should-3",
+      "skill": "write-spec",
+      "kind": "should",
+      "prompt": "Before building: what are the journeys, edge cases, and non-goals for v1?",
+      "expect": "write-spec"
+    },
+    {
+      "id": "write-spec/should-4",
+      "skill": "write-spec",
+      "kind": "should",
+      "prompt": "Turn 'an app for tracking habits' into testable requirements",
+      "expect": "write-spec"
+    },
+    {
+      "id": "write-spec/near-miss-1",
+      "skill": "write-spec",
+      "kind": "near-miss",
+      "prompt": "The spec is approved; split it into ordered, verifiable tasks",
+      "expect": "plan-tasks",
+      "why": "spec approved; now sequencing"
+    },
+    {
+      "id": "write-spec/near-miss-2",
+      "skill": "write-spec",
+      "kind": "near-miss",
+      "prompt": "Implement the feature the spec describes",
+      "expect": "implement-feature",
+      "why": "spec exists; now coding"
+    },
+    {
+      "id": "write-spec/near-miss-3",
+      "skill": "write-spec",
+      "kind": "near-miss",
+      "prompt": "Design the data contract for the approved spec",
+      "expect": "api-design",
+      "why": "interface design after spec"
+    },
+    {
+      "id": "write-spec/near-miss-4",
+      "skill": "write-spec",
+      "kind": "near-miss",
+      "prompt": "Judge whether the finished product is complete",
+      "expect": null,
+      "why": "product verdict is an agent role, no skill"
+    },
+    {
+      "id": "write-tests/should-1",
+      "skill": "write-tests",
+      "kind": "should",
+      "prompt": "Write tests proving these acceptance criteria",
+      "expect": "write-tests"
+    },
+    {
+      "id": "write-tests/should-2",
+      "skill": "write-tests",
+      "kind": "should",
+      "prompt": "Add a regression test for the bug we just fixed",
+      "expect": "write-tests"
+    },
+    {
+      "id": "write-tests/should-3",
+      "skill": "write-tests",
+      "kind": "should",
+      "prompt": "Prove the export works with unit and end-to-end tests",
+      "expect": "write-tests"
+    },
+    {
+      "id": "write-tests/should-4",
+      "skill": "write-tests",
+      "kind": "should",
+      "prompt": "Add rules tests proving users cannot read each other's documents",
+      "expect": "write-tests"
+    },
+    {
+      "id": "write-tests/near-miss-1",
+      "skill": "write-tests",
+      "kind": "near-miss",
+      "prompt": "Debug why this existing test is failing",
+      "expect": "debug-failure",
+      "why": "diagnosing a failure, not authoring tests"
+    },
+    {
+      "id": "write-tests/near-miss-2",
+      "skill": "write-tests",
+      "kind": "near-miss",
+      "prompt": "Verify the live app end to end as a user",
+      "expect": null,
+      "why": "live verification is a tester role, no skill"
+    },
+    {
+      "id": "write-tests/near-miss-3",
+      "skill": "write-tests",
+      "kind": "near-miss",
+      "prompt": "Implement the feature so the tests pass",
+      "expect": "implement-feature",
+      "why": "coding to green"
+    },
+    {
+      "id": "write-tests/near-miss-4",
+      "skill": "write-tests",
+      "kind": "near-miss",
+      "prompt": "Review the diff that adds these tests",
+      "expect": "review-code",
+      "why": "diff review"
+    }
+  ]
+}

@@ -9,11 +9,13 @@
   "scripts": {
     "budget": "node tool/context_budget.mjs",
     "lint": "node tool/agent_lint.mjs",
-    "test": "node --test tool/*.test.mjs templates/flutter-firebase/tool/*.test.mjs",
+    "test": "node --test tool/*.test.mjs templates/flutter-firebase/tool/*.test.mjs eval/trigger/*.test.mjs",
     "eval:ux": "node eval/ux/run_ux_eval.mjs",
-    "check": "npm run budget && npm run lint && npm run ledger && npm run plugin:check && npm test && npm run eval:ux",
+    "check": "npm run budget && npm run lint && npm run ledger && npm run plugin:check && npm test && npm run eval:ux && npm run eval:trigger",
     "plugin:build": "node tool/build_plugin.mjs",
     "plugin:check": "node tool/build_plugin.mjs --check",
-    "ledger": "node tool/escape_ledger.mjs"
+    "ledger": "node tool/escape_ledger.mjs",
+    "eval:trigger": "node eval/trigger/run_trigger_eval.mjs",
+    "eval:trigger:model": "node eval/trigger/run_trigger_eval.mjs --model"
   }
 }

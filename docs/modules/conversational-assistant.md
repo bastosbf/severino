@@ -76,9 +76,12 @@ the adversarial eval below.
 ## Timeout: slow answer beats fast error
 
 - Budgets are named in the spec and in `.severino/ai-assistant.json`
-  (gate-checked): interactive chat waits up to 60s by default with a
-  visible progress state; the internal deadline sits below the client
-  wait with margin; provider calls time out and retry idempotently.
+  (gate-checked): interactive chat waits generously — 120s by default,
+  never under 60s — with an honest visible progress state ("still
+  working", never a promised duration the system cannot keep); the
+  internal deadline sits below the client wait with margin; provider
+  calls time out and retry idempotently. Waiting for a correct answer
+  is a designed state, not an error path.
 - On timeout the draft and context survive: the user sees an honest
   pending state with resume or handoff, never a generic dead-end error,
   and retrying never executes twice (idempotency key per
@@ -86,18 +89,26 @@ the adversarial eval below.
 - Async channels acknowledge, then deliver the answer when ready;
   accepted is not delivered.
 
-## Sessions and degradation
+## Sessions and the no-AI state
 
 - Each opening is a new session with clean context; within a session,
   follow-ups keep the topic, and a topic switch clears unconfirmed draft
   fields. Session state is server-side and scoped to tenant + user.
-- Without AI (disabled, no operator token, provider down, budget spent)
-  the core still works in a declared limited mode: manual paths, exact
-  commands, knowledge topics answered verbatim-or-handoff, honest notice
-  that the assistant is limited. It never pretends to understand.
+- Without an AI provider (disabled, no operator token, provider down,
+  budget spent) there is no assistant: the entry point is hidden or
+  shows an honest unavailable notice, and understanding-dependent
+  actions do not run. Never substitute a "limited mode" that pretends
+  to understand with keyword/regex matching, exact commands, or
+  verbatim knowledge-base replies presented as the assistant. A
+  separately specced non-AI feature (fixed menu, search) is not the
+  assistant and must not be presented as one.
+- The manual core paths keep working without the assistant — assistant
+  absence must never break the product, and product completeness must
+  never depend on the assistant being up.
 - The operator who pays controls enablement and token in the panel;
-  enabling without a token asks for one. Cost caps fail closed to the
-  limited mode, not to surprise bills.
+  enabling without a token asks for one. Cost caps fail closed to
+  assistant-unavailable, not to surprise bills. The manifest declares
+  this as `noProviderBehavior: "assistant-unavailable"` (gate-checked).
 
 ## Adversarial eval (gate-enforced)
 
@@ -124,6 +135,7 @@ probes live with misspelled and paraphrased requests, not only clean
 ones. Hard fails: deterministic-only understanding with AI enabled;
 "don't know" while an enabled topic answers; unvalidated grounding sent;
 model executing or authorizing; duplicate record from retry; timeout
-losing the draft or dead-ending; cross-session contamination; limited
-mode pretending to be full AI; adversarial eval missing, stale, or
-mock-only.
+losing the draft or dead-ending; cross-session contamination; assistant
+presented as available without a model provider (regex/verbatim fallback
+pretending to understand); manual core broken by assistant absence;
+adversarial eval missing, stale, or mock-only.

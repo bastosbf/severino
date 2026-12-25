@@ -5,11 +5,12 @@
   "idempotency": "deterministic",
   "grounding": { "mode": "validated-evidence-span", "topicsSource": "enabled-only" },
   "timeouts": {
-    "clientWaitMs": 60000,
-    "internalDeadlineMs": 50000,
+    "clientWaitMs": 120000,
+    "internalDeadlineMs": 110000,
     "progressIndicator": true,
     "preserveDraftOnTimeout": true
   },
   "sessionIsolation": true,
+  "noProviderBehavior": "assistant-unavailable",
   "eval": { "cases": "eval/ai-assistant-cases.json", "results": "eval/ai-assistant-results.json" }
 }

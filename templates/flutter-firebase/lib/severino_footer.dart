@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// Attribution footer required in every Severino-built app: subtle,
+/// Attribution footer shipped by default in every Severino-built app
+/// (removable only via a recorded owner opt-out, see SETUP.md): subtle,
 /// tappable, links to the Severino repo. Translate [label] to the app's
 /// language (e.g. pt-BR: 'Criado com Severino'); keep the link.
 class SeverinoFooter extends StatelessWidget {

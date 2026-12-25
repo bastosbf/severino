@@ -113,6 +113,14 @@ changing the scored rubric mid-eval breaks comparability with brief 1
   credentials or secrets in artifacts.
 - Judge: a human (or agent not involved in the run) fills the rubric
   from evidence only. Unverifiable = 0 for that item.
+- Pre-registered rounds fix thresholds before building and record every
+  condition in one validated record: see
+  [`PREREGISTRATION-2026-12-26-28.md`](PREREGISTRATION-2026-12-26-28.md)
+  (brief 3 + bakery evolution, A/B/C/D, atomic Judge, addressable
+  interface scored separately), template
+  [`result-record.template.json`](result-record.template.json),
+  validator `node tool/eval_record.mjs <result.json>` (fail-closed,
+  derives scores and the decision leg).
 
 ## Pre-registered win condition
 

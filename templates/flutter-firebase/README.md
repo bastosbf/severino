@@ -10,13 +10,23 @@ private GitHub repo (2,000 free Actions minutes/month) + Firebase Spark plan
 
 - `lib/` — product-shell first slice: responsive shell, light/dark theme,
   standard empty/loading/error states, auth gate, sign-in/sign-up/recovery,
-  profile with export/sign-out, and a completed reference-entity journey
-  (notes: search/sort/create/detail/edit/delete-confirm/undo).
+  profile with change-password/export/sign-out, and a completed
+  reference-entity journey (notes: search/sort/create/detail/edit/
+  delete-confirm/undo).
+- Accounts/admin (`lib/membership.dart`, `lib/admin_page.dart`): invite-only
+  membership with `admin`/`member` roles, one-time first-admin claim,
+  invite by email with verified-email join, role changes, revoke/restore
+  access, immutable audit log, and admin JSON export. Admin destination
+  renders only for admins; rules enforce it server-side.
   `lib/firebase_options.dart` is a web-only placeholder replaced by
   `flutterfire configure --platforms=web`, or hand-written from the console
   web config when no Flutter SDK is available (SETUP.md step 3).
-- `firestore.rules` — deny-by-default, per-user isolation, write validation.
-- `test/rules.test.mjs` — security rules tests (owner/stranger/anonymous/malformed).
+- `firestore.rules` — deny-by-default; membership/role model, last-admin
+  guard (no self-demote/self-revoke), audited admin actions, per-user
+  isolation, write validation.
+- `test/rules.test.mjs` — security rules tests (claim window, invite join,
+  member escalation, revoked access, last-admin guard, audit immutability,
+  owner/stranger/anonymous/malformed notes).
 - `test/widget_test.dart` — widget smoke test.
 - `firebase.json` — Hosting (SPA rewrite, cache headers) + emulator config.
 - `.github/workflows/` — preview channel per PR, live deploy on merge to `main`,
@@ -31,8 +41,13 @@ private GitHub repo (2,000 free Actions minutes/month) + Firebase Spark plan
 - **Completeness/Judge evidence**: copy `.severino/completeness.example.json`
   to `.severino/completeness.json` for the real spec; gate validates matrix
   cells and, in `--evidence` mode, independent Judge verdict/scores/hard
-  fails/journey evidence/escaped defects. Admin/audit/data modules are
-  phased plan, not claimed complete (Severino `docs/product-shell-plan.md`).
+  fails/journey evidence/escaped defects.
+- **Honest limits**: no backend on Spark, so there are no custom claims —
+  roles are Firestore docs the rules check on every request. Admin export
+  excludes other members' notes (admins cannot read them; each member
+  exports their own). Restore-from-backup and hard deletion are console
+  operations, not in-app features. The first-admin claim window must be
+  closed before the URL is shared (SETUP.md step 5).
 - **Secrets only in Actions secrets**; nothing sensitive in the repo.
 
 Start with [SETUP.md](SETUP.md). Background: `docs/deploy-flutter-firebase.md`

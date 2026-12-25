@@ -119,10 +119,12 @@ export function checkAiAssistant(root) {
     fail('ai-assistant: grounding.topicsSource must be "enabled-only" — disabled/other-tenant topics are absent');
   if (m.sessionIsolation !== true)
     fail('ai-assistant: sessionIsolation must be true — new session, clean context, server-side');
+  if (m.noProviderBehavior !== 'assistant-unavailable')
+    fail('ai-assistant: noProviderBehavior must be "assistant-unavailable" — without a model provider there is no assistant; a regex/verbatim limited mode pretending to understand is a hard fail (manual core paths keep working)');
 
   const t = m.timeouts ?? {};
-  if (!(typeof t.clientWaitMs === 'number' && t.clientWaitMs >= 30_000))
-    fail('ai-assistant: timeouts.clientWaitMs must be >= 30000 (default 60000) — a slow correct answer beats a fast error');
+  if (!(typeof t.clientWaitMs === 'number' && t.clientWaitMs >= 60_000))
+    fail('ai-assistant: timeouts.clientWaitMs must be >= 60000 (default 120000) — a slow correct answer beats a fast error; waiting is a designed state with honest progress');
   if (!(typeof t.internalDeadlineMs === 'number' && t.internalDeadlineMs > 0 &&
         t.internalDeadlineMs <= (t.clientWaitMs ?? 0) - 2_000))
     fail('ai-assistant: timeouts.internalDeadlineMs must sit at least 2000ms below clientWaitMs');

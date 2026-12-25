@@ -13,8 +13,11 @@
      "states": ["expired-session", "invalid"], "status": "included",
      "evidence": "recovery email triggered and completed live"},
     {"entity": "account", "actor": "admin", "action": "staff-management-audit",
-     "states": ["no-permission", "removed-user"], "status": "later",
-     "reason": "admin module is a later product-shell phase",
-     "risk": "owner cannot manage staff in app until phase lands"}
+     "states": ["no-permission", "removed-user", "last-admin"],
+     "status": "included",
+     "evidence": "rules tests: claim, invite, revoke, last-admin, audit; live Admin journey"},
+    {"entity": "account", "actor": "admin", "action": "export",
+     "states": ["empty", "full"], "status": "included",
+     "evidence": "admin JSON export opened; export audited"}
   ]
 }

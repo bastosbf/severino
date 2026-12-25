@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:severino_app/shell/app_states.dart';
 import 'package:severino_app/shell/app_theme.dart';
+import 'package:severino_app/membership.dart';
 import 'package:severino_app/sign_in_page.dart';
 
 void main() {
   testWidgets('sign-in page shows recovery and account actions', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: SignInPage()));
-    expect(find.text('Email'), findsOneWidget);
-    expect(find.text('Password'), findsOneWidget);
+    // Label + hint render each name twice; assert both fields exist.
+    expect(find.byType(TextField), findsNWidgets(2));
+    expect(find.text('Email'), findsWidgets);
+    expect(find.text('Password'), findsWidgets);
     expect(find.text('Sign in'), findsOneWidget);
     expect(find.text('Forgot password?'), findsOneWidget);
     expect(find.text('Create an account'), findsOneWidget);
@@ -34,6 +37,30 @@ void main() {
     ));
     expect(find.text('Try again'), findsOneWidget);
     expect(find.textContaining('Exception'), findsNothing);
+  });
+
+  test('roles parse fail-closed and label objectively', () {
+    expect(MemberRole.parse('admin'), MemberRole.admin);
+    expect(MemberRole.parse('member'), MemberRole.member);
+    expect(MemberRole.parse('superuser'), MemberRole.member);
+    expect(MemberRole.parse(null), MemberRole.member);
+    expect(MemberRole.admin.label, 'Admin');
+  });
+
+  test('last-admin guard: admin never manages their own access', () {
+    expect(canManageMember(actorUid: 'a', targetUid: 'a'), isFalse);
+    expect(canManageMember(actorUid: 'a', targetUid: 'b'), isTrue);
+  });
+
+  test('audit actions have objective labels', () {
+    const entry = AuditEntry(
+      id: '1',
+      actorUid: 'a',
+      action: 'member_revoked',
+      target: 'b',
+      createdAt: null,
+    );
+    expect(entry.label, 'Access revoked');
   });
 
   test('shell theme provides light and dark variants', () {

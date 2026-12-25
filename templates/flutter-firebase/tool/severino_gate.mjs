@@ -107,9 +107,34 @@ if (!/FirebaseAnalytics\.instance/.test(libText))
 if (!/logEvent|logAppOpen|FirebaseAnalyticsObserver/.test(libText))
   fail('analytics: no event/observer call in lib/ — instrument 3-5 critical points');
 
-// --- 4. Severino footer ------------------------------------------------------
-if (!/(Built with Severino|Criado com Severino|SeverinoFooter)/.test(libText))
-  fail('footer: Severino attribution not found in lib/');
+// --- 4. Severino footer (default; recorded owner opt-out is the only exit) --
+// One rule everywhere (AGENTS.md, docs/boundaries.md, docs/change-tiering.md):
+// template-scaffolded apps ship the tappable footer by default. An explicit
+// owner decision recorded in .severino/footer-opt-out.json
+// ({"optOut":true,"decidedBy":"owner","reason":"...","date":"..."}) is
+// accepted in place of the footer; silent removal fails. A present but
+// invalid record fails even with the footer — stale/ambiguous state is drift.
+{
+  const optOutPath = join(root, '.severino/footer-opt-out.json');
+  let optOutValid = false;
+  if (existsSync(optOutPath)) {
+    let rec;
+    try { rec = JSON.parse(read(optOutPath)); }
+    catch { fail('footer: .severino/footer-opt-out.json is not valid JSON'); }
+    if (rec) {
+      const problems = [];
+      if (rec.optOut !== true) problems.push('optOut must be true');
+      if (rec.decidedBy !== 'owner') problems.push('decidedBy must be "owner"');
+      if (typeof rec.reason !== 'string' || !rec.reason.trim()) problems.push('reason must be a non-empty string');
+      if (!rec.date || Number.isNaN(Date.parse(rec.date))) problems.push('date must be a parseable date');
+      if (problems.length)
+        fail(`footer: .severino/footer-opt-out.json invalid (${problems.join('; ')}) — record the explicit owner decision or restore the footer`);
+      else optOutValid = true;
+    }
+  }
+  if (!/(Built with Severino|Criado com Severino|SeverinoFooter)/.test(libText) && !optOutValid)
+    fail('footer: Severino attribution not found in lib/ and no valid recorded owner opt-out (.severino/footer-opt-out.json) — restore the footer or record the explicit owner decision');
+}
 
 // --- 4a. Feedback system (docs/ux-system.md) ------------------------------
 // One component per job. Direct SnackBar construction outside the shell
@@ -204,6 +229,39 @@ if (existsSync(join(root, 'firestore.rules'))) {
     fail('rules: firestore.rules is open (allow read, write: if true) — test mode must never ship');
 }
 
+
+// --- 5a. Accounts/admin boundary -------------------------------------------
+// Initial admin, roles, revocation, and audit are boundaries, not a later
+// phase: an app whose rules have no membership model hands over a locked
+// or unmanageable product. Machine-checkable part: the account model is
+// present in rules + lib, and the rules tests name the negative cases
+// (member escalation, revoked access, last-admin guard). The emulator
+// run in CI proves the behavior; this gate proves it was not deleted.
+if (existsSync(join(root, 'firestore.rules'))) {
+  const rules = read(join(root, 'firestore.rules'));
+  for (const [re, msg] of [
+    [/match \/memberships\//, 'accounts: firestore.rules has no memberships/{uid} role model'],
+    [/match \/setup\/bootstrap/, 'accounts: firestore.rules has no one-time setup/bootstrap admin claim'],
+    [/match \/invites\//, 'accounts: firestore.rules has no invites — sign-up alone must grant nothing'],
+    [/match \/auditLogs\//, 'accounts: firestore.rules has no auditLogs collection'],
+    [/auditLogs[\s\S]{0,4000}allow update, delete: if false/,
+      'accounts: auditLogs must be immutable (allow update, delete: if false)'],
+  ]) if (!re.test(rules)) fail(msg);
+  for (const [re, msg] of [
+    [/'memberships'/, "accounts: lib/ never reads 'memberships' — roles exist only on paper"],
+    [/claimAdmin|admin_claimed/, 'accounts: lib/ has no first-admin claim flow'],
+    [/'auditLogs'|watchAudit/, 'accounts: lib/ never reads the audit log — admins cannot see it'],
+  ]) if (!re.test(libText)) fail(msg);
+  const rulesTestPath = join(root, 'test/rules.test.mjs');
+  if (existsSync(rulesTestPath)) {
+    const rulesTest = read(rulesTestPath);
+    for (const [re, msg] of [
+      [/member cannot become admin/i, 'accounts: rules tests lack the member-escalation negative case'],
+      [/revoked member cannot/i, 'accounts: rules tests lack the revoked-access negative case'],
+      [/last admin/i, 'accounts: rules tests lack the last-admin guard case'],
+    ]) if (!re.test(rulesTest)) fail(msg);
+  }
+}
 
 // --- 5b. Completeness matrix (entity x actor x action x state x evidence) ---
 const completenessPath = join(root, '.severino/completeness.json');

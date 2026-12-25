@@ -65,9 +65,10 @@ function fixture(manifestOverrides = {}, evalOverrides = {}) {
       permissions: 'deterministic',
       idempotency: 'deterministic',
       grounding: { mode: 'validated-evidence-span', topicsSource: 'enabled-only' },
-      timeouts: { clientWaitMs: 60_000, internalDeadlineMs: 50_000,
+      timeouts: { clientWaitMs: 120_000, internalDeadlineMs: 110_000,
         progressIndicator: true, preserveDraftOnTimeout: true },
       sessionIsolation: true,
+      noProviderBehavior: 'assistant-unavailable',
       eval: { cases: 'eval/cases.json', results: 'eval/results.json' },
       ...manifestOverrides,
     }),
@@ -106,7 +107,11 @@ test('fast-error timeout budgets fail', () => {
     progressIndicator: true, preserveDraftOnTimeout: true } }))
     .some((x) => x.includes('clientWaitMs')));
   assert.ok(checkAiAssistant(fixture({ timeouts: {
-    clientWaitMs: 60_000, internalDeadlineMs: 59_500,
+    clientWaitMs: 30_000, internalDeadlineMs: 20_000,
+    progressIndicator: true, preserveDraftOnTimeout: true } }))
+    .some((x) => x.includes('clientWaitMs')));
+  assert.ok(checkAiAssistant(fixture({ timeouts: {
+    clientWaitMs: 120_000, internalDeadlineMs: 119_500,
     progressIndicator: false, preserveDraftOnTimeout: false } }))
     .length >= 3);
 });
@@ -127,4 +132,11 @@ test('uncovered eval class, failing case, stale and mock-only results fail', () 
     results: { runAt: '2020-01-01T00:00:00Z', mockOnly: true,
       results: all.map((c) => ({ id: c.id, result: 'pass' })) } }))
     .length >= 2);
+});
+
+test('limited-mode fallback without provider fails', () => {
+  assert.ok(checkAiAssistant(fixture({ noProviderBehavior: 'limited-mode' }))
+    .some((x) => x.includes('assistant-unavailable')));
+  assert.ok(checkAiAssistant(fixture({ noProviderBehavior: undefined }))
+    .some((x) => x.includes('noProviderBehavior')));
 });

@@ -1,15 +1,251 @@
-
 rules_version = '2';
 
-// Severino template rules: deny by default, per-user data isolation.
-// Data model: users/{uid}/notes/{noteId} — a note is { text, createdAt }.
+// Severino template rules: deny by default, accounts with roles.
+// Spark has no backend, so roles live in Firestore and these rules are
+// the authorization layer — client checks are UX only.
+//
+// Data model:
+//   setup/bootstrap          { claimedBy, claimedAt } — created once, in
+//                            the same batch as the first admin membership.
+//   memberships/{uid}        { role: admin|member, status: active|revoked,
+//                              email, createdAt, updatedAt, updatedBy,
+//                              lastAuditId }
+//   invites/{email}          { email, role, status: pending|accepted|revoked,
+//                              createdAt, updatedAt, invitedBy, lastAuditId }
+//   auditLogs/{id}           { actorUid, action, target, createdAt }
+//                            create-only; only admins read.
+//   users/{uid}/notes/{id}   { text, createdAt } — own notes, active
+//                            members only. Admins cannot read others' notes.
+//
+// Invariants enforced here, not in the client:
+// - Sign-up alone grants nothing: a membership is created only by the
+//   one-time bootstrap claim or by accepting an admin's invite with a
+//   verified email. A revoked member cannot re-join on their own.
+// - Last-admin guard: an admin can never demote or revoke themselves,
+//   and only admins change roles, so at least one admin always remains.
+// - Every role/status/invite change carries an audit entry in the same
+//   batch (lastAuditId must resolve to a matching auditLogs doc), so an
+//   unaudited admin action cannot commit.
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function signedInAs(uid) {
-      return request.auth != null && request.auth.uid == uid;
+    function signedIn() {
+      return request.auth != null;
     }
 
+    function membershipPath(uid) {
+      return /databases/$(database)/documents/memberships/$(uid);
+    }
+
+    function isActiveMember() {
+      return signedIn()
+        && exists(membershipPath(request.auth.uid))
+        && get(membershipPath(request.auth.uid)).data.status == 'active';
+    }
+
+    function isAdmin() {
+      return isActiveMember()
+        && get(membershipPath(request.auth.uid)).data.role == 'admin';
+    }
+
+    // The audit entry written in the same batch must name this actor,
+    // action, and target. A missing entry makes getAfter() error, which
+    // denies the write — unaudited changes do not commit.
+    function auditAfter(auditId, action, target) {
+      let entry = getAfter(
+        /databases/$(database)/documents/auditLogs/$(auditId)).data;
+      return entry.actorUid == request.auth.uid
+        && entry.action == action
+        && entry.target == target;
+    }
+
+    function validMembership(data) {
+      return data.keys().hasOnly(['role', 'status', 'email', 'createdAt',
+            'updatedAt', 'updatedBy', 'lastAuditId'])
+        && data.size() == 7
+        && data.role in ['admin', 'member']
+        && data.status in ['active', 'revoked']
+        && data.email is string && data.email.size() > 0
+        && data.email.size() <= 254
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && data.updatedBy is string
+        && data.lastAuditId is string;
+    }
+
+    function validInvite(data) {
+      return data.keys().hasOnly(['email', 'role', 'status', 'createdAt',
+            'updatedAt', 'invitedBy', 'lastAuditId'])
+        && data.size() == 7
+        && data.email is string && data.email.size() > 0
+        && data.email.size() <= 254
+        && data.role in ['admin', 'member']
+        && data.status in ['pending', 'accepted', 'revoked']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && data.invitedBy is string
+        && data.lastAuditId is string;
+    }
+
+    // --- One-time bootstrap -------------------------------------------------
+    // Readable by any signed-in user so the app can show claim vs.
+    // no-access; it holds only the claiming uid and time. The claim
+    // window is closed by claiming before the URL is shared (SETUP.md).
+    match /setup/bootstrap {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['claimedBy', 'claimedAt'])
+        && request.resource.data.size() == 2
+        && request.resource.data.claimedBy == request.auth.uid
+        && request.resource.data.claimedAt == request.time
+        && getAfter(membershipPath(request.auth.uid)).data.role == 'admin'
+        && getAfter(membershipPath(request.auth.uid)).data.status == 'active';
+      allow update, delete: if false;
+    }
+
+    // --- Memberships ----------------------------------------------------------
+    match /memberships/{uid} {
+      allow read: if signedIn() && (uid == request.auth.uid || isAdmin());
+
+      allow create: if signedIn() && uid == request.auth.uid
+        && validMembership(request.resource.data)
+        && request.resource.data.status == 'active'
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.updatedBy == request.auth.uid
+        && (
+          // Bootstrap: first admin, atomically with setup/bootstrap.
+          (request.resource.data.role == 'admin'
+            && !exists(/databases/$(database)/documents/setup/bootstrap)
+            && getAfter(/databases/$(database)/documents/setup/bootstrap)
+                 .data.claimedBy == request.auth.uid
+            && auditAfter(request.resource.data.lastAuditId,
+                 'admin_claimed', uid))
+          ||
+          // Invite: verified email, pending invite for that email, role
+          // taken from the invite, invite accepted in the same batch.
+          (request.auth.token.email_verified == true
+            && get(/databases/$(database)/documents/invites/$(request.auth.token.email))
+                 .data.status == 'pending'
+            && get(/databases/$(database)/documents/invites/$(request.auth.token.email))
+                 .data.role == request.resource.data.role
+            && getAfter(/databases/$(database)/documents/invites/$(request.auth.token.email))
+                 .data.status == 'accepted'
+            && auditAfter(request.resource.data.lastAuditId,
+                 'member_joined', uid))
+        );
+
+      // Admins change other people's role/status, one change at a time,
+      // audited in the same batch. Self-demotion/self-revocation is
+      // denied: that is the last-admin guard.
+      allow update: if isAdmin() && uid != request.auth.uid
+        && validMembership(request.resource.data)
+        && request.resource.data.email == resource.data.email
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.updatedBy == request.auth.uid
+        && (
+          (request.resource.data.role != resource.data.role
+            && request.resource.data.status == resource.data.status
+            && auditAfter(request.resource.data.lastAuditId,
+                 'role_changed', uid))
+          || (resource.data.status == 'active'
+            && request.resource.data.status == 'revoked'
+            && request.resource.data.role == resource.data.role
+            && auditAfter(request.resource.data.lastAuditId,
+                 'member_revoked', uid))
+          || (resource.data.status == 'revoked'
+            && request.resource.data.status == 'active'
+            && request.resource.data.role == resource.data.role
+            && auditAfter(request.resource.data.lastAuditId,
+                 'member_reactivated', uid))
+        );
+
+      // Revocation is a status change, never a delete: the record (and
+      // the person's data) survives, access does not. Hard deletion is
+      // a console operation by the project owner.
+      allow delete: if false;
+    }
+
+    // --- Invites --------------------------------------------------------------
+    match /invites/{email} {
+      allow read: if signedIn()
+        && (isAdmin() || request.auth.token.email == email);
+
+      allow create: if isAdmin()
+        && validInvite(request.resource.data)
+        && request.resource.data.email == email
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.invitedBy == request.auth.uid
+        && auditAfter(request.resource.data.lastAuditId,
+             'invite_created', email);
+
+      allow update: if validInvite(request.resource.data)
+        && request.resource.data.email == email
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && (
+          // Admin re-invites (revoked -> pending), changes a pending
+          // invite's role, or revokes it. Accepted invites are final.
+          (isAdmin()
+            && resource.data.status != 'accepted'
+            && request.resource.data.status in ['pending', 'revoked']
+            && request.resource.data.invitedBy == request.auth.uid
+            && (request.resource.data.status != resource.data.status
+              || request.resource.data.role != resource.data.role)
+            && auditAfter(request.resource.data.lastAuditId,
+                 request.resource.data.status == 'revoked'
+                   ? 'invite_revoked' : 'invite_created', email))
+          ||
+          // Invitee accepts: verified email, pending -> accepted, role
+          // unchanged, membership created in the same batch.
+          (signedIn()
+            && request.auth.token.email == email
+            && request.auth.token.email_verified == true
+            && resource.data.status == 'pending'
+            && request.resource.data.status == 'accepted'
+            && request.resource.data.role == resource.data.role
+            && request.resource.data.invitedBy == resource.data.invitedBy
+            && getAfter(membershipPath(request.auth.uid)).data.status == 'active'
+            && getAfter(membershipPath(request.auth.uid)).data.role
+                 == resource.data.role
+            && auditAfter(request.resource.data.lastAuditId,
+                 'member_joined', request.auth.uid))
+        );
+
+      allow delete: if false;
+    }
+
+    // --- Audit log --------------------------------------------------------------
+    match /auditLogs/{id} {
+      allow read: if isAdmin();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(
+             ['actorUid', 'action', 'target', 'createdAt'])
+        && request.resource.data.size() == 4
+        && request.resource.data.actorUid == request.auth.uid
+        && request.resource.data.target is string
+        && request.resource.data.target.size() > 0
+        && request.resource.data.target.size() <= 254
+        && request.resource.data.createdAt == request.time
+        && (
+          (isAdmin() && request.resource.data.action in [
+            'invite_created', 'invite_revoked', 'role_changed',
+            'member_revoked', 'member_reactivated', 'data_exported'])
+          || (request.resource.data.action == 'admin_claimed'
+            && getAfter(/databases/$(database)/documents/setup/bootstrap)
+                 .data.claimedBy == request.auth.uid)
+          || (request.resource.data.action == 'member_joined'
+            && getAfter(membershipPath(request.auth.uid)).data.status
+                 == 'active')
+        );
+      allow update, delete: if false;
+    }
+
+    // --- Reference entity: own notes, active members only ---------------------
     function validNote(data) {
       return data.keys().hasOnly(['text', 'createdAt'])
         && data.text is string
@@ -19,8 +255,10 @@ service cloud.firestore {
     }
 
     match /users/{uid}/notes/{noteId} {
-      allow read, delete: if signedInAs(uid);
-      allow create, update: if signedInAs(uid) && validNote(request.resource.data);
+      allow read, delete: if signedIn() && request.auth.uid == uid
+        && isActiveMember();
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && isActiveMember() && validNote(request.resource.data);
     }
 
     // Everything else is denied.

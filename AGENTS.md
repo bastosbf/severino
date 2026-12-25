@@ -5,7 +5,7 @@ Severino helps people build their own software with AI: specialized agents plus 
 - Agents in `agents/`; skills in `skills/<name>/SKILL.md`; templates in `templates/`. First template: Flutter + Firebase Spark + GitHub Actions (Auth, Firestore, Hosting; no Functions/Storage unless owner accepts Blaze).
 - Prompts model-agnostic. State lives in files, not only context.
 - Skills are hypotheses: anti-patterns first; new/changed skill earns its context in A/B or is deleted.
-- **Context budget is a boundary, gate-enforced:** this file <1,200 words, each `SKILL.md` <600 words (`tool/context_budget.mjs`, CI via `.github/workflows/ci.yml` + `npm run check`, fail-closed). Agent/doc caps, duplicated paragraphs, trigger test cases, catalog drift: `tool/agent_lint.mjs` (CI, fail-closed); creating/editing agents/skills loads `skills/author-agent-skill/SKILL.md` on demand. Detail moves to `docs/` loaded on demand; the index line here plus the doc is the rule. Adding always-loaded words requires removing others.
+- **Context budget is a boundary, gate-enforced:** this file <1,200 words, each `SKILL.md` <600 words (`tool/context_budget.mjs`, CI via `.github/workflows/context-budget.yml` + `npm run check`, fail-closed). Agent/doc caps, duplicated paragraphs, trigger test cases, catalog drift: `tool/agent_lint.mjs` (CI, fail-closed); creating/editing agents/skills loads `skills/author-agent-skill/SKILL.md` on demand. Detail moves to `docs/` loaded on demand; the index line here plus the doc is the rule. Adding always-loaded words requires removing others.
 
 ## Strong at boundaries, flexible elsewhere
 
@@ -27,9 +27,9 @@ Detail for every boundary: `docs/boundaries.md`. Flexible where AI is competent 
 - **System admin:** one per tenant, identity scoped to tenant domain, legacy address never an accepted identifier once killed, recovery codes only to separate verified real e-mail, profile exposes only recovery contact + password change.
 - **Home critical path:** first screen loads only what it renders; parallel lookups, lazy secondary lists, server-filtered alerts, skeleton in final layout; diagnose query shape/bundle before indexes.
 - **Metrics are done (`product-web-mobile`):** Analytics initialized and collecting (verified live), success metric named, 3–5 critical events max, snake_case, no PII. Config without SDK collects nothing.
-- **Footer:** apps scaffolded from a Severino template default to a tappable "Built with Severino" (app's language) linking the repo; explicit owner opt-out is allowed, and it never blocks non-template, existing, internal, client, or headless projects.
+- **Footer:** apps scaffolded from a Severino template default to a tappable "Built with Severino" (app's language) linking the repo; explicit owner opt-out recorded in `.severino/footer-opt-out.json` is allowed (gate-enforced; silent removal fails), and it never blocks non-template, existing, internal, client, or headless projects.
 - **Learning loop:** retro (`skills/retro-spec-pr/SKILL.md`) is consent-gated, anonymized, generic-about-system/opinionated-about-tools; admission scored, one tier (core / conditional module / template / example / reject). Conditional modules in `docs/modules/` load on capability trigger only.
-- **Conversational assistant (conditional module):** when the app has one, the model understands every turn (typos, paraphrase, follow-ups, KB synthesis); deterministic code owns permission, validation, idempotent execution, validated grounding, and timeout budgets — slow correct answer beats fast error; adversarial eval gate-enforced (`docs/modules/conversational-assistant.md`).
+- **Conversational assistant (conditional module):** when the app has one, the model understands every turn (typos, paraphrase, follow-ups, KB synthesis); deterministic code owns permission, validation, idempotent execution, validated grounding, and timeout budgets — slow correct answer beats fast error; no AI provider = assistant absent/unavailable, never a regex fallback pretending to understand; adversarial eval gate-enforced (`docs/modules/conversational-assistant.md`).
 
 ## Execution contract
 

@@ -3,7 +3,10 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
-import { buildPackage, checkPackage, compareVersions, contentHash, readReleaseRecord, versionGateFailures, writePackage } from './build_plugin.mjs';
+import { buildPackage, checkPackage, compareVersions, contentHash, PLUGIN_VERSION, readReleaseRecord, versionGateFailures, writePackage } from './build_plugin.mjs';
+// Next patch above the real version — never hardcode a bump target, it
+// collides with the real PLUGIN_VERSION as soon as that bump ships.
+const BUMPED = PLUGIN_VERSION.replace(/\d+$/, (n) => String(Number(n) + 1));
 
 function fixture(skills = { alpha: 'Do alpha things. Use when alpha is needed.' }) {
   const root = mkdtempSync(join(tmpdir(), 'severino-plugin-'));
@@ -27,6 +30,15 @@ test('builds marketplace, manifest, README and one copy per skill', () => {
   assert.equal(marketplace.plugins[0].source, './plugin/claude');
   const manifest = JSON.parse(files.get('plugin/claude/.claude-plugin/plugin.json'));
   assert.equal(manifest.name, 'severino');
+  // Honest label: Lite/skills-only everywhere it presents itself, never
+  // promising agents/gates/template.
+  for (const desc of [manifest.description, marketplace.metadata.description,
+      marketplace.plugins[0].description]) {
+    assert.match(desc, /Severino Lite \(skills-only\)/);
+    assert.match(desc, /No agents, gates, or template/);
+  }
+  assert.match(files.get('plugin/claude/README.md'), /# Severino Lite/);
+  assert.match(files.get('plugin/claude/README.md'), /does\nnot deliver the full Severino system/);
   assert.ok(files.get('plugin/claude/skills/alpha/SKILL.md').includes('# alpha'));
   assert.ok(files.get('plugin/claude/README.md').includes('/severino:beta'));
   // Skills-only: no agents/hooks/MCP components in the package.
@@ -63,9 +75,9 @@ test('skill edited at source makes the package drift until regenerated', () => {
   assert.match(checkPackage(root).join('\n'), /drifted/);
   // Regenerating changed content under the same version is refused by
   // the bump gate (see dedicated test); a bump regenerates cleanly.
-  writePackage(root, '0.1.2');
+  writePackage(root, BUMPED);
   assert.ok(readFileSync(join(root, 'plugin/claude/skills/alpha/SKILL.md'), 'utf8').includes('alpha v2'));
-  assert.deepEqual(checkPackage(root, '0.1.2'), []);
+  assert.deepEqual(checkPackage(root, BUMPED), []);
   rmSync(root, { recursive: true, force: true });
 });
 

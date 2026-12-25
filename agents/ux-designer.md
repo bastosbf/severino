@@ -88,7 +88,7 @@ own. Judge fails against them; the gate enforces the machine-checkable part.
   hurry, cheap phone, busy hands, low digital skill — when the snapshot
   says so. Every surface the user sees before/instead of a screen: favicon
   (transparent, legible at 16px, light/dark), tab title, splash/boot, login,
-  PDFs/exports, Severino footer (subtle, tappable, verified) — per
+  PDFs/exports, Severino footer (subtle, tappable, verified; or recorded owner opt-out) — per
   hostname/tenant variant when branding varies.
 - **Accessibility floor:** contrast >=4.5:1 body (3:1 large), targets
   >=48dp, visible logical focus, full keyboard path on desktop, 200% text

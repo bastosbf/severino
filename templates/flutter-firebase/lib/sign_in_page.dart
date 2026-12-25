@@ -34,7 +34,7 @@ class _SignInPageState extends State<SignInPage> {
     installDomLoginBridge(onLogin: (identifier, password) async {
       try {
         await FirebaseAuth.instance.signInWithEmailAndPassword(
-            email: identifier.trim(), password: password);
+            email: identifier.trim().toLowerCase(), password: password);
         return null;
       } on FirebaseAuthException catch (e) {
         return switch (e.code) {
@@ -69,13 +69,19 @@ class _SignInPageState extends State<SignInPage> {
     try {
       final auth = FirebaseAuth.instance;
       if (_isSignUp) {
-        await auth.createUserWithEmailAndPassword(
-          email: _email.text.trim(),
+        final credential = await auth.createUserWithEmailAndPassword(
+          email: _email.text.trim().toLowerCase(),
           password: _password.text,
         );
+        // Invite acceptance requires a verified email (firestore.rules).
+        try {
+          await credential.user?.sendEmailVerification();
+        } catch (_) {
+          // The access gate offers resend; sign-up itself succeeded.
+        }
       } else {
         await auth.signInWithEmailAndPassword(
-          email: _email.text.trim(),
+          email: _email.text.trim().toLowerCase(),
           password: _password.text,
         );
       }
@@ -95,7 +101,7 @@ class _SignInPageState extends State<SignInPage> {
   }
 
   Future<void> _recover() async {
-    final email = _email.text.trim();
+    final email = _email.text.trim().toLowerCase();
     if (email.isEmpty) {
       setState(() => _error = 'Enter your email first, then request recovery.');
       return;

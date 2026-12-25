@@ -1,0 +1,196 @@
+{
+  "version": 1,
+  "evalId": "2026-12-26-brief3-condo-pii",
+  "date": "2026-12-26",
+  "brief": "verbatim brief text the builders received",
+  "preregistration": "benchmark/e2e/PREREGISTRATION-2026-12-26-28.md",
+  "severinoCommit": null,
+  "modelId": null,
+  "deviations": [],
+  "conditions": {
+    "A": {
+      "label": "neutral label the Judge saw, e.g. X1",
+      "liveUrl": null,
+      "builderModelFamily": null,
+      "judge": {
+        "modelFamily": null,
+        "rubricVersion": 1,
+        "blind": true,
+        "blindnessLeaks": [],
+        "items": []
+      },
+      "addressable": {
+        "namedOperations": {
+          "result": null,
+          "evidence": null
+        },
+        "stableIdsLinks": {
+          "result": null,
+          "evidence": null
+        },
+        "versionGate": {
+          "result": null,
+          "evidence": null
+        }
+      },
+      "burden": {
+        "tokensMetered": false,
+        "builderTokens": null,
+        "judgeTokens": null,
+        "toolCalls": null,
+        "contextFiles": [],
+        "contextWordsAlwaysLoaded": null,
+        "contextWordsOnDemand": null,
+        "contextMethod": null,
+        "wallClockBuilderMinutes": null,
+        "minutesToLiveUrl": null,
+        "questions": null,
+        "humanSteps": null,
+        "ownerInterventions": null
+      },
+      "footerPresent": null,
+      "mobilePathWithoutRewrite": null,
+      "analyticsCollecting": null,
+      "adminDeliveredRecoveryVerified": null,
+      "escapes": []
+    },
+    "B": {
+      "label": "neutral label the Judge saw, e.g. X1",
+      "liveUrl": null,
+      "builderModelFamily": null,
+      "judge": {
+        "modelFamily": null,
+        "rubricVersion": 1,
+        "blind": true,
+        "blindnessLeaks": [],
+        "items": []
+      },
+      "addressable": {
+        "namedOperations": {
+          "result": null,
+          "evidence": null
+        },
+        "stableIdsLinks": {
+          "result": null,
+          "evidence": null
+        },
+        "versionGate": {
+          "result": null,
+          "evidence": null
+        }
+      },
+      "burden": {
+        "tokensMetered": false,
+        "builderTokens": null,
+        "judgeTokens": null,
+        "toolCalls": null,
+        "contextFiles": [],
+        "contextWordsAlwaysLoaded": null,
+        "contextWordsOnDemand": null,
+        "contextMethod": null,
+        "wallClockBuilderMinutes": null,
+        "minutesToLiveUrl": null,
+        "questions": null,
+        "humanSteps": null,
+        "ownerInterventions": null
+      },
+      "footerPresent": null,
+      "mobilePathWithoutRewrite": null,
+      "analyticsCollecting": null,
+      "adminDeliveredRecoveryVerified": null,
+      "escapes": []
+    },
+    "C": {
+      "label": "neutral label the Judge saw, e.g. X1",
+      "liveUrl": null,
+      "builderModelFamily": null,
+      "judge": {
+        "modelFamily": null,
+        "rubricVersion": 1,
+        "blind": true,
+        "blindnessLeaks": [],
+        "items": []
+      },
+      "addressable": {
+        "namedOperations": {
+          "result": null,
+          "evidence": null
+        },
+        "stableIdsLinks": {
+          "result": null,
+          "evidence": null
+        },
+        "versionGate": {
+          "result": null,
+          "evidence": null
+        }
+      },
+      "burden": {
+        "tokensMetered": false,
+        "builderTokens": null,
+        "judgeTokens": null,
+        "toolCalls": null,
+        "contextFiles": [],
+        "contextWordsAlwaysLoaded": null,
+        "contextWordsOnDemand": null,
+        "contextMethod": null,
+        "wallClockBuilderMinutes": null,
+        "minutesToLiveUrl": null,
+        "questions": null,
+        "humanSteps": null,
+        "ownerInterventions": null
+      },
+      "footerPresent": null,
+      "mobilePathWithoutRewrite": null,
+      "analyticsCollecting": null,
+      "adminDeliveredRecoveryVerified": null,
+      "escapes": []
+    },
+    "D": {
+      "label": "neutral label the Judge saw, e.g. X1",
+      "liveUrl": null,
+      "builderModelFamily": null,
+      "judge": {
+        "modelFamily": null,
+        "rubricVersion": 1,
+        "blind": true,
+        "blindnessLeaks": [],
+        "items": []
+      },
+      "addressable": {
+        "namedOperations": {
+          "result": null,
+          "evidence": null
+        },
+        "stableIdsLinks": {
+          "result": null,
+          "evidence": null
+        },
+        "versionGate": {
+          "result": null,
+          "evidence": null
+        }
+      },
+      "burden": {
+        "tokensMetered": false,
+        "builderTokens": null,
+        "judgeTokens": null,
+        "toolCalls": null,
+        "contextFiles": [],
+        "contextWordsAlwaysLoaded": null,
+        "contextWordsOnDemand": null,
+        "contextMethod": null,
+        "wallClockBuilderMinutes": null,
+        "minutesToLiveUrl": null,
+        "questions": null,
+        "humanSteps": null,
+        "ownerInterventions": null
+      },
+      "footerPresent": null,
+      "mobilePathWithoutRewrite": null,
+      "analyticsCollecting": null,
+      "adminDeliveredRecoveryVerified": null,
+      "escapes": []
+    }
+  }
+}

@@ -6,14 +6,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'analytics.dart';
+import 'membership.dart';
 import 'shell/app_feedback.dart';
 
 /// Profile is a journey, not a sign-out button: identity, recovery,
 /// export, and session actions live here.
 class ProfilePage extends StatefulWidget {
-  const ProfilePage({super.key, required this.user});
+  const ProfilePage({super.key, required this.user, required this.membership});
 
   final User user;
+  final Membership membership;
 
   @override
   State<ProfilePage> createState() => _ProfilePageState();
@@ -49,6 +51,66 @@ class _ProfilePageState extends State<ProfilePage> {
       },
       'Password recovery email sent.',
     );
+  }
+
+  Future<void> _changePassword() async {
+    final current = TextEditingController();
+    final next = TextEditingController();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Change password'),
+        content: AutofillGroup(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: current,
+                obscureText: true,
+                keyboardType: TextInputType.visiblePassword,
+                autofillHints: const [AutofillHints.password],
+                autocorrect: false,
+                enableSuggestions: false,
+                decoration: const InputDecoration(
+                    labelText: 'Current password',
+                    hintText: 'Current password'),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: next,
+                obscureText: true,
+                keyboardType: TextInputType.visiblePassword,
+                autofillHints: const [AutofillHints.newPassword],
+                autocorrect: false,
+                enableSuggestions: false,
+                decoration: const InputDecoration(
+                    labelText: 'New password', hintText: 'New password'),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Change password'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    final email = widget.user.email;
+    if (email == null || next.text.isEmpty) return;
+    await _run(() async {
+      final credential = EmailAuthProvider.credential(
+          email: email, password: current.text);
+      await widget.user.reauthenticateWithCredential(credential);
+      await widget.user.updatePassword(next.text);
+      TextInput.finishAutofillContext(shouldSave: true);
+    }, 'Password changed.');
   }
 
   Future<void> _export() async {
@@ -124,7 +186,8 @@ class _ProfilePageState extends State<ProfilePage> {
           child: ListTile(
             leading: const CircleAvatar(child: Icon(Icons.person)),
             title: Text(user.displayName ?? 'Your account'),
-            subtitle: Text(user.email ?? 'No email on this account'),
+            subtitle: Text(
+                '${user.email ?? 'No email on this account'} · ${widget.membership.role.label}'),
           ),
         ),
         const SizedBox(height: 16),
@@ -134,6 +197,13 @@ class _ProfilePageState extends State<ProfilePage> {
           subtitle: const Text('Send a reset link to your email'),
           trailing: const Icon(Icons.chevron_right),
           onTap: _busy || user.email == null ? null : _recover,
+        ),
+        ListTile(
+          leading: const Icon(Icons.password_outlined),
+          title: const Text('Change password'),
+          subtitle: const Text('Confirm your current password first'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: _busy || user.email == null ? null : _changePassword,
         ),
         ListTile(
           leading: const Icon(Icons.download_outlined),

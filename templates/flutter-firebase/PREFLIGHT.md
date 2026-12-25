@@ -127,10 +127,15 @@ grep -rn -e YOUR_FIREBASE_PROJECT_ID -e REPLACE_ME -e severino_app -e "Severino 
 
 ## Handover readiness
 
-- [ ] Initial admin delivered (gate): created, granted admin, login
-      verified live, credentials delivered in chat (own lines) with
-      change-password advice, password recovery tested, first-claim
-      window closed before sharing URL. No app handed over locked.
+- [ ] Initial admin delivered (gate): owner account created, admin
+      claimed on the claim screen, Admin tab shows Admin · Active,
+      login verified live, credentials delivered in chat (own lines)
+      with change-password advice, password recovery tested,
+      first-claim window closed before sharing URL. No app handed
+      over locked.
+- [ ] Accounts live check: invite a second account, join with verified
+      email, revoke it and confirm access is gone, restore it; audit
+      log shows claim/invite/revoke entries; admin export JSON opens.
 - [ ] Day-2 operability: staff remove/demote actually revokes, last-admin
       guard, export opened + restore path, audit for sensitive actions,
       test alert received, usage/cost walls shown, safe shutdown noted,

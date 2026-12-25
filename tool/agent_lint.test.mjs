@@ -107,3 +107,14 @@ test('missing trigger-cases file fails closed', () => {
   execFileSync('rm', [join(dir, 'eval/trigger-cases.json')]);
   assert.equal(run(dir).code, 1);
 });
+
+test('broken repo-internal reference in AGENTS.md/docs fails; existing passes', () => {
+  const broken = run(fixture((w) =>
+    w('AGENTS.md', 'CI via `.github/workflows/ci.yml` and `docs/nope.md`.\n')));
+  assert.equal(broken.code, 1);
+  assert.match(broken.out, /cites '\.github\/workflows\/ci\.yml' which does not exist/);
+  assert.match(broken.out, /cites 'docs\/nope\.md' which does not exist/);
+  const ok = run(fixture((w) =>
+    w('AGENTS.md', 'See `docs/agents-and-skills.md`; app artifacts `.severino/evidence.json` and `SPEC.md` are not repo paths.\n')));
+  assert.equal(ok.code, 0, ok.out);
+});

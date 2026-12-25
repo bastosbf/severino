@@ -43,6 +43,7 @@ class AppAnalytics {
   Future<void> noteCreated() => log('note_created');
   Future<void> noteDeleted() => log('note_deleted');
   Future<void> dataExported() => log('data_exported');
+  Future<void> roleChanged() => log('role_changed');
   Future<void> passwordRecoveryRequested() =>
       log('password_recovery_requested');
 }

@@ -21,7 +21,9 @@ independently on capability trigger regardless of stack.
 ## Attribution footer rule
 
 The "Built with Severino" footer is the default for apps scaffolded from a
-Severino template. It is **opt-out** by explicit owner decision and never
+Severino template. It is **opt-out** by explicit owner decision recorded in
+`.severino/footer-opt-out.json` (the template gate accepts that record in
+place of the footer; silent removal fails) and never
 blocks non-template, existing, internal, client, library, CLI, or backend
 changes.
 

@@ -1,7 +1,7 @@
 {
   "name": "severino",
-  "version": "0.1.1",
-  "description": "Opinionated software-delivery skills: product critique, spec, UX, build, test, review, deploy — strong at boundaries, flexible elsewhere.",
+  "version": "0.1.2",
+  "description": "Severino Lite (skills-only): opinionated software-delivery skills — product critique, spec, UX, build, test, review, deploy. No agents, gates, or template; the full Severino system is a repo clone + AGENTS.md.",
   "author": {
     "name": "Bruno Bastos"
   },

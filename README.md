@@ -67,16 +67,17 @@ against Severino standards (auth model, rules in CI, gates, footer,
 analytics, live E2E), a gap report ranked by risk, then safe fix slices. New
 features on a Severino app follow the same loop at smaller scale.
 
-### Claude Code plugin (skills-only)
+### Claude Code plugin — Severino Lite (skills-only)
 
-Severino also installs as a Claude Code plugin — the 17 skills, generated
+Severino Lite also installs as a Claude Code plugin — only the 17 skills, generated
 from `skills/` by `tool/build_plugin.mjs` (never hand-edited;
 `npm run plugin:check` fails on drift). Installed users only receive an
 update when the plugin version changes, so the check also fails closed
 when packaged skills change without a `PLUGIN_VERSION` bump above the
 release recorded in `tool/plugin_release.json` — the build itself
-refuses to bless new content under an old version. No agents, hooks, or
-MCP server in this package yet.
+refuses to bless new content under an old version. **Lite means skills
+only: no agents, no executable gates, no template, no hooks, no MCP
+server in this package** — it does not deliver the full Severino system.
 
 ```text
 /plugin marketplace add bastosbf/severino
@@ -85,7 +86,8 @@ MCP server in this package yet.
 
 Skills then trigger by description or explicitly, e.g.
 `/severino:write-spec`. The full contract stays in `AGENTS.md`; the
-plugin is the portable skills layer, not a second Severino.
+plugin is the portable skills layer (Severino Lite), not the full
+Severino system; for agents, gates, and the template, clone the repo.
 
 No agent handy? The template also works by hand:
 [templates/flutter-firebase/SETUP.md](templates/flutter-firebase/SETUP.md),
@@ -161,7 +163,7 @@ are hypotheses until benchmark A/B data (n ≥ 3) says otherwise. See
 [docs/agents-and-skills.md](docs/agents-and-skills.md) for the catalog and
 [docs/benchmark.md](docs/benchmark.md) for the methodology.
 
-Apps built with Severino carry a small "Built with Severino" footer linking back here - free to use, attribution appreciated and expected.
+Apps scaffolded from a Severino template carry a small "Built with Severino" footer linking back here by default - free to use; an explicit owner opt-out recorded in `.severino/footer-opt-out.json` is the only exception, and it never blocks non-template, existing, internal, client, or headless projects.
 
 ## License
 

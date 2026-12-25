@@ -16,8 +16,21 @@ function fixture(overrides = {}) {
   const files = {
     'lib/firebase_options.dart': "measurementId: 'G-ABC123XYZ', projectId: 'real-app'",
     'lib/main.dart': 'FirebaseAnalytics.instance.logAppOpen(); /* Built with Severino */',
-    'firestore.rules': 'allow read: if request.auth != null;',
-    'test/rules.test.mjs': 'await assertFails(getDoc(ref));',
+    'lib/membership.dart':
+      "collection('memberships'); claimAdmin(); watchAudit();",
+    'firestore.rules': [
+      'match /setup/bootstrap { allow read: if request.auth != null; }',
+      'match /memberships/{uid} { allow read: if request.auth.uid == uid; }',
+      'match /invites/{email} { allow read: if false; }',
+      'match /auditLogs/{id} { allow read: if false;',
+      '  allow update, delete: if false; }',
+    ].join('\n'),
+    'test/rules.test.mjs': [
+      'await assertFails(getDoc(ref));',
+      "test('member cannot become admin', () => {});",
+      "test('revoked member cannot read', () => {});",
+      "test('last admin is protected', () => {});",
+    ].join('\n'),
     'evidence/judge/admin.png': 'png',
     'evidence/home-mobile.png': 'png', 'evidence/home-desktop.png': 'png',
     'evidence/home-empty.png': 'png', 'evidence/home-loading.png': 'png',
@@ -369,4 +382,60 @@ test('atomic judge: screenshot hash mismatch fails', () => {
   const r = run(fixture({ '.severino/evidence.json': JSON.stringify(ev) }), ['--evidence']);
   assert.equal(r.code, 1);
   assert.match(r.out, /sha256 mismatch/);
+});
+
+test('accounts boundary: missing role model, claim, or audit fails the gate', () => {
+  const noModel = run(fixture({
+    'firestore.rules': 'allow read: if request.auth != null;',
+  }));
+  assert.equal(noModel.code, 1);
+  assert.match(noModel.out, /accounts: firestore\.rules has no memberships/);
+  assert.match(noModel.out, /accounts: firestore\.rules has no auditLogs/);
+
+  const mutableAudit = run(fixture({
+    'firestore.rules': [
+      'match /setup/bootstrap { allow read: if true; }',
+      'match /memberships/{uid} { allow read: if true; }',
+      'match /invites/{email} { allow read: if true; }',
+      'match /auditLogs/{id} { allow read, update, delete: if true; }',
+    ].join('\n'),
+  }));
+  assert.equal(mutableAudit.code, 1);
+  assert.match(mutableAudit.out, /auditLogs must be immutable/);
+
+  const noClaimUi = run(fixture({
+    'lib/membership.dart': "collection('memberships'); watchAudit();",
+  }));
+  assert.equal(noClaimUi.code, 1);
+  assert.match(noClaimUi.out, /no first-admin claim flow/);
+
+  const noNegatives = run(fixture({
+    'test/rules.test.mjs': 'await assertFails(getDoc(ref));',
+  }));
+  assert.equal(noNegatives.code, 1);
+  assert.match(noNegatives.out, /member-escalation negative case/);
+  assert.match(noNegatives.out, /last-admin guard case/);
+});
+
+test('footer: silent removal fails, recorded owner opt-out passes, invalid record fails', () => {
+  const noFooter = { 'lib/main.dart': 'FirebaseAnalytics.instance.logAppOpen();' };
+  const silent = run(fixture(noFooter));
+  assert.equal(silent.code, 1); assert.match(silent.out, /no valid recorded owner opt-out/);
+  const optOut = JSON.stringify({ optOut: true, decidedBy: 'owner',
+    reason: 'client branding contract', date: '2026-12-25' });
+  assert.equal(run(fixture({ ...noFooter,
+    '.severino/footer-opt-out.json': optOut })).code, 0);
+  for (const bad of [
+    { optOut: true, decidedBy: 'agent', reason: 'x', date: '2026-12-25' },
+    { optOut: true, decidedBy: 'owner', reason: '', date: '2026-12-25' },
+    { optOut: false, decidedBy: 'owner', reason: 'x', date: '2026-12-25' },
+    { optOut: true, decidedBy: 'owner', reason: 'x', date: 'not-a-date' },
+  ]) {
+    const r = run(fixture({ ...noFooter,
+      '.severino/footer-opt-out.json': JSON.stringify(bad) }));
+    assert.equal(r.code, 1); assert.match(r.out, /footer-opt-out\.json invalid/);
+  }
+  // Stale invalid record fails even when the footer is present (drift).
+  const stale = run(fixture({ '.severino/footer-opt-out.json': '{"optOut":true}' }));
+  assert.equal(stale.code, 1); assert.match(stale.out, /footer-opt-out\.json invalid/);
 });

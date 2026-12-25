@@ -7,6 +7,19 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ### Added
 
+- **Pre-registration for brief 3 + bakery evolution evals**
+  (2026-12-25, no tag/release): `benchmark/e2e/PREREGISTRATION-2026-12-26-28.md`
+  fixes conditions A/B/C/D (D = boundaries+gate/Judge without procedural
+  skills, mandatory for the skills-pay criterion; cut C first), derived
+  atomic scoring, addressable-interface items scored separately against
+  direct, numeric thresholds per release criterion, and kill criteria
+  for procedural skills and the addressable lesson — before results
+  exist. Result records use `benchmark/e2e/result-record.template.json`
+  and must pass `tool/eval_record.mjs` (fail-closed; unmetered tokens
+  read undecidable, never invented; tie costing more does not pay).
+
+### Added
+
 - **Escape ledger + two repeated-escape rates; atomic Judge**
   (2026-12-25, no tag/release): measurement only, no new boundary.
   `benchmark/escapes.json` is the versioned escape record and
