@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert';
 import { validateRecord, decideRun } from './eval_record.mjs';
-import { ITEMS } from '../templates/flutter-firebase/tool/judge_score.mjs';
+import { ITEMS, ITEMS_V1, RUBRIC_VERSION } from '../templates/flutter-firebase/tool/judge_score.mjs';
 
 const items = (failIds = []) => ITEMS.map((d) => ({
   id: d.id, result: failIds.includes(d.id) ? 'fail' : 'pass',
@@ -10,7 +10,7 @@ const items = (failIds = []) => ITEMS.map((d) => ({
 }));
 const cond = (over = {}) => ({
   label: 'X1', liveUrl: 'https://sandbox.example/p/', builderModelFamily: 'fam-b',
-  judge: { modelFamily: 'fam-j', rubricVersion: 1, blind: true,
+  judge: { modelFamily: 'fam-j', rubricVersion: RUBRIC_VERSION, blind: true,
     blindnessLeaks: [], items: items() },
   addressable: Object.fromEntries(['namedOperations', 'stableIdsLinks', 'versionGate']
     .map((k) => [k, { result: 'pass', evidence: 'evidence/addr.md' }])),
@@ -111,6 +111,9 @@ test('legacy v1 record dated 2026-12-25 stays valid; v1 after cutoff reproves', 
     c.burden.toolCalls = null;
     c.burden.judgeTokens = null;
     c.burden.contextFiles = ['skills/'];
+    c.judge.rubricVersion = 1;
+    c.judge.items = ITEMS_V1.map((d) => ({ id: d.id, result: 'pass',
+      evidence: `evidence/${d.id}.png` }));
     return c;
   };
   const legacy = record(

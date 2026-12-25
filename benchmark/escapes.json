@@ -309,6 +309,34 @@
       "regressionTest": "templates/flutter-firebase/tool/data_safety_gate.test.mjs",
       "status": "closed",
       "note": "Restore in one batch fails entirely above the batch cap. Closed 2026-12-25: executable gate with seeded bad/good cases (see regressionTest)."
+    },
+    {
+      "id": "esc-2026-12-25-owner-ordered-doable-steps",
+      "date": "2026-12-25",
+      "escapeClass": "owner_ordered_doable_steps",
+      "severity": "high",
+      "foundBy": "owner",
+      "priorGate": null,
+      "ownerNamedBefore": true,
+      "repeatedForGate": false,
+      "repeatedForOwner": true,
+      "regressionTest": "templates/flutter-firebase/tool/human_steps_gate.test.mjs",
+      "status": "closed",
+      "note": "Owner had to order execution of doable browser-assisted setup steps (reading a CI log, enabling analytics) that needed no owner act; autonomy waited for an order. Closed 2026-12-25: burden class in ledger + Judge item doable_without_order (hard fail)."
+    },
+    {
+      "id": "esc-2026-12-25-human-step-surface-not-prepared",
+      "date": "2026-12-25",
+      "escapeClass": "human_step_surface_not_prepared",
+      "severity": "high",
+      "foundBy": "owner",
+      "priorGate": null,
+      "ownerNamedBefore": true,
+      "repeatedForGate": false,
+      "repeatedForOwner": true,
+      "regressionTest": "templates/flutter-firebase/tool/human_steps_gate.test.mjs",
+      "status": "closed",
+      "note": "A secret-paste step was asked in prose before the destination page was prepared with the field named; owner had to prompt for the guided surface. Closed 2026-12-25: human-step card contract gate (surfacePrepared required before asking) + Judge item human_surface_prepared (hard fail)."
     }
   ]
 }

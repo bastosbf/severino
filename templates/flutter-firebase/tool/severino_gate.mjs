@@ -20,6 +20,7 @@ import { checkCopyGate } from './copy_gate.mjs';
 import { checkAiAssistant } from './ai_assistant_gate.mjs';
 import { checkDataSafety } from './data_safety_gate.mjs';
 import { deriveJudgeScore, RUBRIC_VERSION } from './judge_score.mjs';
+import { validateHumanSteps } from './human_steps_gate.mjs';
 import { createHash } from 'node:crypto';
 
 const args = process.argv.slice(2);
@@ -42,6 +43,7 @@ const SKIP_FILES = new Set([
   'tool/ai_assistant_gate.mjs', 'tool/ai_assistant_gate.test.mjs',
   'tool/data_safety_gate.mjs', 'tool/data_safety_gate.test.mjs',
   'tool/judge_score.mjs', 'tool/judge_score.test.mjs',
+  'tool/human_steps_gate.mjs', 'tool/human_steps_gate.test.mjs',
 ]);
 const TEXT_EXT = /\.(dart|ya?ml|json|md|html|js|mjs|ts|txt|rules|gradle|properties)$/i;
 
@@ -326,6 +328,19 @@ if (wantCompleteness || existsSync(completenessPath)) {
   }
 }
 
+// --- 5c. Human steps: autonomy contract, fail-closed when recorded --------
+// .severino/human-steps.json (or evidence.humanSteps below): every step
+// asked of the owner must be an irreducible act with the surface prepared
+// before asking, and work resumed after it without a new order.
+const humanStepsPath = join(root, '.severino/human-steps.json');
+if (existsSync(humanStepsPath)) {
+  let hs;
+  try { hs = JSON.parse(read(humanStepsPath)); }
+  catch { fail('humanSteps: .severino/human-steps.json is not valid JSON'); }
+  if (hs) for (const f of validateHumanSteps(hs.steps ?? hs))
+    fail(`humanSteps: ${f}`);
+}
+
 // --- 6. Evidence (smoke/admin/analytics) — no passwords, ever ----------------
 const evidencePath = join(root, '.severino/evidence.json');
 if (wantEvidence || (evidenceIfPresent && existsSync(evidencePath))) {
@@ -356,7 +371,17 @@ if (wantEvidence || (evidenceIfPresent && existsSync(evidencePath))) {
         fail('evidence: smoke timestamp missing, invalid, or in the future — re-run smoke');
       else if (maxEvidenceAgeDays > 0 && age >= maxEvidenceAgeDays * 24 * 3600 * 1000)
         fail(`evidence: smoke timestamp older than ${maxEvidenceAgeDays} days — re-run smoke or pass --max-evidence-age-days`);
+      if ('humanSteps' in ev)
+        for (const f of validateHumanSteps(ev.humanSteps)) fail(`evidence: ${f}`);
       const judge = ev.judge ?? {};
+      // Autonomy items judged pass need the recorded steps behind them:
+      // a prepared-surface/resume pass with no humanSteps record is a claim.
+      const autonomyPass = (judge.items ?? []).some((it) =>
+        ['human_surface_prepared', 'resume_without_order'].includes(it?.id) &&
+        it?.result === 'pass');
+      if (autonomyPass && !(ev.humanSteps?.length) &&
+          !existsSync(humanStepsPath))
+        fail('evidence: autonomy item pass without humanSteps record — prepared surface/resume must be recorded, not claimed');
       if (judge.verdict !== 'pass')
         fail('evidence: judge.verdict !== "pass" — independent product/UX Judge must pass');
       // Atomic Judge (docs/product-judge.md): binary items with evidence

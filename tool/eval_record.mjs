@@ -97,11 +97,14 @@ export function validateRecord(rec) {
     if (!c?.builderModelFamily) fail(`${at}: builderModelFamily required`);
     const j = c?.judge ?? {};
     if (!j.modelFamily) fail(`${at}.judge: modelFamily required`);
-    if (j.rubricVersion !== RUBRIC_VERSION)
-      fail(`${at}.judge: rubricVersion must be ${RUBRIC_VERSION}`);
+    // Rubric v2 (autonomy items) from the 2026-12-25 amendment; legacy
+    // records dated <= 2026-12-25 keep rubricVersion 1 and its verdicts.
+    const wantRubric = (rec?.date ?? '') >= PROXY_CUTOFF ? RUBRIC_VERSION : 1;
+    if (j.rubricVersion !== wantRubric)
+      fail(`${at}.judge: rubricVersion must be ${wantRubric}`);
     if (typeof j.blind !== 'boolean' || !Array.isArray(j.blindnessLeaks))
       fail(`${at}.judge: blind boolean + blindnessLeaks array required (declare leaks)`);
-    const d = deriveJudgeScore(j.items ?? []);
+    const d = deriveJudgeScore(j.items ?? [], j.rubricVersion);
     for (const f of d.failures) fail(`${at}.judge: ${f}`);
     let addressable = 0;
     for (const k of ADDRESSABLE) {

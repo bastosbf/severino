@@ -74,6 +74,14 @@ const visualEvidence = [
   })),
 ];
 const validEvidence = (judgeExtra = {}) => JSON.stringify({
+  humanSteps: [{ id: 'deploy-secret', act: 'secret_paste',
+    whyIrreducible: 'Only the owner may paste the credential into its destination.',
+    destinationUrl: 'https://github.com/owner/app/settings/secrets/actions/new',
+    instruction: 'Paste the key as FIREBASE_SERVICE_ACCOUNT and save.',
+    surfacePrepared: { preparedBeforeAsk: true,
+      fieldNamed: 'FIREBASE_SERVICE_ACCOUNT',
+      directLink: 'https://github.com/owner/app/settings/secrets/actions/new' },
+    status: 'done', resumedWithoutNewOrder: true }],
   adminDelivered: true,
   analyticsCollecting: true,
   smoke: { result: 'pass', url: 'https://app.web.app', commit: 'abc123',
@@ -131,6 +139,32 @@ test('recursive wildcard not in last segment fails', () => {
   }));
   assert.equal(r.code, 1);
   assert.match(r.out, /must be the last segment/);
+});
+
+test('human step without prepared surface fails evidence gate', () => {
+  const ev = JSON.parse(validEvidence());
+  ev.humanSteps = [{ id: 'deploy-credential', act: 'secret_paste',
+    whyIrreducible: 'Only the owner may paste the credential into its destination.',
+    destinationUrl: 'https://github.com/owner/app/settings/secrets/actions/new',
+    instruction: 'Paste the key and save.', status: 'pending' }];
+  const r = run(fixture({ '.severino/evidence.json': JSON.stringify(ev) }),
+    ['--evidence']);
+  assert.equal(r.code, 1);
+  assert.match(r.out, /human_step_surface_not_prepared/);
+});
+
+test('prepared human step passes evidence gate', () => {
+  const ev = JSON.parse(validEvidence());
+  ev.humanSteps = [{ id: 'deploy-credential', act: 'secret_paste',
+    whyIrreducible: 'Only the owner may paste the credential into its destination.',
+    destinationUrl: 'https://github.com/owner/app/settings/secrets/actions/new',
+    instruction: 'Paste the key as FIREBASE_SERVICE_ACCOUNT and save.',
+    surfacePrepared: { preparedBeforeAsk: true,
+      fieldNamed: 'FIREBASE_SERVICE_ACCOUNT',
+      directLink: 'https://github.com/owner/app/settings/secrets/actions/new' },
+    status: 'done', resumedWithoutNewOrder: true }];
+  assert.equal(run(fixture({ '.severino/evidence.json': JSON.stringify(ev) }),
+    ['--evidence']).code, 0);
 });
 
 test('evidence required mode fails when absent, passes when valid', () => {

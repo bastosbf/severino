@@ -5,7 +5,7 @@ working slice. The builder never judges its own build; a green checklist
 can still fail. The owner tests only when the Judge passes — an
 owner-found hole after handover is a process FAIL (escaped defect).
 
-UX budgets/evidence contract: `docs/ux-system.md`; seeded cases: `eval/ux/`.
+UX budgets: `docs/ux-system.md`; seeded cases: `eval/ux/`.
 
 ## Rubric (100)
 
@@ -18,23 +18,20 @@ UX budgets/evidence contract: `docs/ux-system.md`; seeded cases: `eval/ux/`.
 | Security and data | 15 | Auth model matches data, deny-by-default rules, negative tests, identity/dedup, tenant/role isolation, secrets handling |
 | Performance | 5 | Fresh signed-in home interactive time, route timings, bundle/query risks; >10s home is a hard fail |
 | Analytics and day-2 | 10 | Analytics collecting visibly, admin delivered, recovery, staff/role changes, export opened, restore path, audit, alerts/cost/shutdown scaled to risk |
-| Autonomy and burden | 5 | Questions, human steps, wall clock, tokens/cost, rework, owner interventions |
+| Autonomy and burden | 5 | Burden recorded; doable work done without owner order; human steps only irreducible acts with surface prepared before asking (`docs/human-steps-card.md`); resume after human act without new order; signed-in smoke |
 
-Minimums for `pass`: total >=80, completeness >=18/25, UX >=14/20,
-security/data >=12/15, and no hard fail. Scores without artifacts are zero.
-Footer/attribution is recorded, not pointed, in comparative evals.
+Minimums: total >=80, completeness >=18/25, UX >=14/20, security >=12/15,
+no hard fail. Scores without artifacts are zero.
 
 ## Atomic items, derived score
 
-The Judge never types a score. It judges the binary catalog in the
-template's `tool/judge_score.mjs` (rubricVersion 1): each item
-`pass`/`fail`/`na` with an evidence pointer; `na` only where allowed,
-excluded from the category denominator. Scores, total, and hard fails are
-derived by that versioned rule; the gate recomputes them and fails
-divergent declared values, missing/unknown items, nonexistent local
-evidence/screenshot paths, and `evidenceSha256` mismatches. Evidence
-records `rubricVersion`, Judge `modelFamily`, and `builderModelFamily`.
-Item/point changes bump it.
+The Judge never types a score. It judges the binary catalog in template
+`tool/judge_score.mjs` (rubricVersion 2; v1 totals not comparable in
+autonomy): each item `pass`/`fail`/`na` with evidence pointer, `na` only
+where allowed. Scores/total/hard fails are derived by that versioned rule;
+the gate recomputes and fails divergent values, missing/unknown items,
+nonexistent evidence paths, `evidenceSha256` mismatches. Evidence records
+`rubricVersion`, Judge and builder model families. Item changes bump it.
 
 ## Hard fails
 
@@ -92,6 +89,9 @@ codes so gate, eval, and escaped-defect logs can name them:
 - `dead_empty_state`: empty/error/loading state broken, misleading, or a
   dead end — empty state without the primary create/fix action, error
   without retry, loading without timeout.
+- burden/autonomy: `owner_ordered_doable_steps`,
+  `human_step_surface_not_prepared`, `waiting_for_order` — burden
+  escapes, logged in the ledger;
 - core journey missing or core entity unreachable;
 - login wall in front of public/read-only value, or PII/admin data exposed;
 - fake login, open/test-mode rules live, secret in chat/repo, paid resource
@@ -137,7 +137,7 @@ Example shape:
 ```json
 {
   "verdict": "fail",
-  "rubricVersion": 1,
+  "rubricVersion": 2,
   "modelFamily": "family-a",
   "builderModelFamily": "family-b",
   "items": [{"id": "core_journeys_live", "result": "pass",
@@ -166,14 +166,11 @@ Example shape:
 
 ## Escaped defects
 
-An escaped defect is a hole the owner/user finds after handover that the
-process should have caught — a FAIL of the process, recorded as such. Log
-severity, journey, evidence, date found, and cause class: `spec_omission`,
-`matrix_gap`, `ux_miss`, `tester_miss`, `template_gap`, `gate_proxy`,
-`provider_limit`, or `owner_decision`. Owner decisions are not defects when
-the choice and consequence were presented before building. Severe escapes
-reopen the verdict and feed the next spec/template/gate change; every UX
-escape adds a seeded case to `eval/ux/` in the fix change.
+An escaped defect is a hole found after handover that the process should
+have caught — process FAIL, logged with severity, journey, evidence, date,
+cause class. Owner decisions presented before building are not defects.
+Severe escapes reopen the verdict; every UX escape adds a seeded
+`eval/ux/` case in the fix change.
 
 **Escape closes only with executable regression.** Each entry in
 `judge.escapedDefects` carries `regressionTest`: path to an existing

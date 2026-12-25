@@ -36,5 +36,5 @@ Detail for every boundary: `docs/boundaries.md`. Flexible where AI is competent 
 - Deliver the artifact in the task's format; execute, don't narrate procedure. Final = artifact + brief evidence.
 - Deliverable is a working app at a live URL in its own private repo, not code in a folder. Verify live before reporting done, link first.
 - Credentials user-generated, never user-pasted: exact console, public config vs secret, exact secret name/destination, verify by use without seeing value. Offer guided self-service or browser-assisted (user authenticates; secrets straight to destination). Secret in chat: don't read, delete, revoke/rotate.
-- Anticipate integration limits (repo creation, workflow pushes) up front; batch human steps with direct links, one clear ask at a time.
+- Anticipate integration limits up front. **Autonomy is measured:** do everything doable without being ordered; ask only the irreducible act with surface prepared (`docs/human-steps-card.md` contract, gate-enforced), resume without a new order; owner ordering the doable is a burden escape in the ledger.
 - Service account needs Hosting/Rules/Index/Service-Usage roles before first deploy (detail in `docs/boundaries.md`).

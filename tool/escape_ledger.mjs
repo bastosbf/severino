@@ -19,6 +19,16 @@ const opt = (name, dflt) => {
 const root = opt('--root', process.cwd());
 const ledgerPath = opt('--ledger', join(root, 'benchmark/escapes.json'));
 
+// Burden escapes: the owner paid with orders/attention for work the
+// agent could do, or was asked without a prepared surface, or work
+// stopped waiting for an order with no declared blocker. Same ledger,
+// same rates — autonomy failure is an escape, not a preference.
+export const BURDEN_CLASSES = [
+  'owner_ordered_doable_steps',
+  'human_step_surface_not_prepared',
+  'waiting_for_order',
+];
+
 export function computeRates(entries, window = 20) {
   const sorted = [...entries].sort((a, b) =>
     a.date === b.date ? a.id.localeCompare(b.id) : a.date.localeCompare(b.date));
@@ -70,6 +80,9 @@ export function validateLedger(ledger, rootDir) {
     if (!e?.regressionTest || !existsSync(join(rootDir, e.regressionTest)))
       fail(`${at}: regressionTest '${e?.regressionTest}' missing or not in repo (escape_without_regression)`);
     if (!['open', 'closed'].includes(e?.status)) fail(`${at}: status must be open|closed`);
+    if (/^(owner_ordered|human_step|waiting_for|burden)/.test(e?.escapeClass ?? '') &&
+        !BURDEN_CLASSES.includes(e.escapeClass))
+      fail(`${at}: unknown burden class '${e.escapeClass}' — use ${BURDEN_CLASSES.join('|')}`);
   });
   return failures;
 }

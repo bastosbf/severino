@@ -76,3 +76,14 @@ test('valid ledger passes and prints both rates', () => {
   assert.match(r.out, /repeated-for-gate/);
   assert.match(r.out, /repeated-for-owner/);
 });
+
+test('burden classes are known slugs; invented burden slug fails', () => {
+  const ok = fixture([entry(1, { escapeClass: 'owner_ordered_doable_steps' }),
+    entry(2, { escapeClass: 'human_step_surface_not_prepared' }),
+    entry(3, { escapeClass: 'waiting_for_order' })]);
+  assert.equal(run(ok).code, 0);
+  const bad = fixture([entry(1, { escapeClass: 'burden_annoying' })]);
+  const r = run(bad);
+  assert.equal(r.code, 1);
+  assert.match(r.out, /unknown burden class/);
+});

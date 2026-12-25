@@ -56,3 +56,21 @@ test('pass/fail without evidence pointer fails', () => {
   assert.ok(deriveJudgeScore(items).failures
     .some((f) => /evidence pointer required/.test(f)));
 });
+
+test('autonomy failures derive burden hard fails (rubric v2)', () => {
+  for (const [id, code] of [
+    ['doable_without_order', 'owner_ordered_doable_steps'],
+    ['human_surface_prepared', 'human_step_surface_not_prepared'],
+    ['resume_without_order', 'waiting_for_order'],
+  ]) {
+    const r = deriveJudgeScore(allPass().map((it) =>
+      it.id === id ? { ...it, result: 'fail' } : it));
+    assert.deepEqual(r.hardFails, [code], id);
+    assert.equal(r.scores.autonomyBurden, 4, id);
+  }
+  const na = deriveJudgeScore(allPass().map((it) =>
+    ['human_surface_prepared', 'resume_without_order'].includes(it.id)
+      ? { id: it.id, result: 'na' } : it));
+  assert.deepEqual(na.failures, []);
+  assert.equal(na.scores.autonomyBurden, 5);
+});

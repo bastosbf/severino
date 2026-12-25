@@ -36,6 +36,14 @@ Judge gets stricter).
 - **Rate:** `repeated escapes / total escapes` over the window, always
   reported with both counts. A rate without its n is not evidence.
 
+**Burden escapes** count in the same ledger/rates:
+`owner_ordered_doable_steps` (owner had to order doable work),
+`human_step_surface_not_prepared` (human step asked without the guided
+surface prepared), `waiting_for_order` (stopped after a human act or
+before doable work, no declared blocker). Autonomy failure is an
+escape, not a preference; the human-step contract and Judge autonomy
+items are its executable defense (`docs/human-steps-card.md`).
+
 Classification is made at escape closure by the Judge/retro, not by the
 builder, and `priorGate` must name a defense that predates the delivery —
 a regression added in the fix change makes the *next* one repeated, not

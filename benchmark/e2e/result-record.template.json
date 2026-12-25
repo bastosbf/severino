@@ -14,7 +14,7 @@
       "builderModelFamily": null,
       "judge": {
         "modelFamily": null,
-        "rubricVersion": 1,
+        "rubricVersion": 2,
         "blind": true,
         "blindnessLeaks": [],
         "items": []
@@ -65,7 +65,7 @@
       "builderModelFamily": null,
       "judge": {
         "modelFamily": null,
-        "rubricVersion": 1,
+        "rubricVersion": 2,
         "blind": true,
         "blindnessLeaks": [],
         "items": []
@@ -116,7 +116,7 @@
       "builderModelFamily": null,
       "judge": {
         "modelFamily": null,
-        "rubricVersion": 1,
+        "rubricVersion": 2,
         "blind": true,
         "blindnessLeaks": [],
         "items": []
@@ -167,7 +167,7 @@
       "builderModelFamily": null,
       "judge": {
         "modelFamily": null,
-        "rubricVersion": 1,
+        "rubricVersion": 2,
         "blind": true,
         "blindnessLeaks": [],
         "items": []

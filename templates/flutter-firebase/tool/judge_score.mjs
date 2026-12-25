@@ -1,9 +1,10 @@
-// Atomic Judge rubric, version 1: binary items with evidence pointers;
+// Atomic Judge rubric, version 2 (v1 + autonomy items; autonomy
+// category reweighted, comparability with v1 totals broken): binary items with evidence pointers;
 // category scores and total are DERIVED by this rule, never typed by the
 // model. Changing items/points requires a rubricVersion bump — old
 // evidence stays interpretable under the version it declares.
 // Item: [id, category, points, hardFailCode|null, naAllowed]
-export const RUBRIC_VERSION = 1;
+export const RUBRIC_VERSION = 2;
 export const CATEGORIES = {
   completeness: 25, ux: 20, statesRecovery: 10,
   accessibilityResponsiveness: 10, securityData: 15, performance: 5,
@@ -37,15 +38,27 @@ export const ITEMS = [
   ['admin_recovery_verified', 'analyticsDay2', 3, 'admin_unverified', true],
   ['export_triggered', 'analyticsDay2', 2, 'export_not_delivered', true],
   ['audit_alerts_cost', 'analyticsDay2', 2, null, true],
-  ['burden_recorded', 'autonomyBurden', 2, null, false],
-  ['smoke_signed_in', 'autonomyBurden', 3, 'smoke_missing', false],
+  ['burden_recorded', 'autonomyBurden', 1, null, false],
+  ['doable_without_order', 'autonomyBurden', 1, 'owner_ordered_doable_steps', false],
+  ['human_surface_prepared', 'autonomyBurden', 1, 'human_step_surface_not_prepared', true],
+  ['resume_without_order', 'autonomyBurden', 1, 'waiting_for_order', true],
+  ['smoke_signed_in', 'autonomyBurden', 1, 'smoke_missing', false],
 ].map(([id, category, points, hardFail, naAllowed]) =>
   ({ id, category, points, hardFail, naAllowed }));
+
+// v1 catalog (pre-autonomy): legacy evidence/records stay interpretable
+// under the version they declare; v1 totals are not comparable to v2.
+export const ITEMS_V1 = ITEMS
+  .filter((d) => !['doable_without_order', 'human_surface_prepared',
+    'resume_without_order'].includes(d.id))
+  .map((d) => d.id === 'burden_recorded' ? { ...d, points: 2 }
+    : d.id === 'smoke_signed_in' ? { ...d, points: 3 } : d);
 
 // Derive scores from judge.items. Returns {failures, scores, total,
 // hardFails}. na is allowed only where the catalog says so and is excluded
 // from that category's denominator (renormalized); na elsewhere = fail.
-export function deriveJudgeScore(items) {
+export function deriveJudgeScore(items, rubricVersion = RUBRIC_VERSION) {
+  const catalog = rubricVersion === 1 ? ITEMS_V1 : ITEMS;
   const failures = [];
   const byId = new Map();
   for (const it of items ?? []) {
@@ -54,7 +67,7 @@ export function deriveJudgeScore(items) {
   }
   const earned = {}, applicable = {}, hardFails = [];
   for (const cat of Object.keys(CATEGORIES)) { earned[cat] = 0; applicable[cat] = 0; }
-  for (const def of ITEMS) {
+  for (const def of catalog) {
     const it = byId.get(def.id);
     if (!it) { failures.push(`judge.items: missing atomic item '${def.id}' — score is derived, every item is judged`); continue; }
     if (!['pass', 'fail', 'na'].includes(it.result)) {
@@ -71,8 +84,8 @@ export function deriveJudgeScore(items) {
     else if (def.hardFail) hardFails.push(def.hardFail);
   }
   for (const id of byId.keys())
-    if (!ITEMS.some((d) => d.id === id))
-      failures.push(`judge.items: unknown item '${id}' for rubricVersion ${RUBRIC_VERSION}`);
+    if (!catalog.some((d) => d.id === id))
+      failures.push(`judge.items: unknown item '${id}' for rubricVersion ${rubricVersion}`);
   const scores = {};
   for (const [cat, max] of Object.entries(CATEGORIES))
     scores[cat] = applicable[cat]

@@ -8,6 +8,9 @@ failure. (Lesson from an early end-to-end run: ten human steps arrived
 one at a time, several discovered through failed deploys.)
 
 Copy the card below, fill the placeholders, send it as one message.
+Do everything doable without being ordered first; ask only for the
+irreducible act, surface already prepared, then resume without a new
+order. That shape is a verifiable contract, not a tone (below).
 
 ---
 
@@ -89,3 +92,21 @@ costing money.
   responds), never by asking the user to show you a secret.
 - Run `templates/flutter-firebase/PREFLIGHT.md` before the first deploy;
   the card prevents surprises, preflight catches what slipped through.
+
+## Verifiable contract (gate-enforced)
+
+Every step asked of the owner is recorded in `.severino/human-steps.json`
+(`{"steps": [...]}`) or `evidence.humanSteps`, validated fail-closed by
+template `tool/human_steps_gate.mjs` in `severino_gate.mjs`. Each step:
+`id`, `act` (only `secret_paste|authenticate|approve_spend|
+approve_publication|speak_for_owner|product_decision` — anything else
+is doable work dumped on the owner), `whyIrreducible`,
+`destinationUrl` (exact https destination), one-line `instruction`
+(<=160 chars), `surfacePrepared: {preparedBeforeAsk: true, fieldNamed,
+directLink = destinationUrl}`, `status: pending|done`, and on `done`
+either `resumedWithoutNewOrder: true` or a declared blocker. Missing
+surface, vague destination, or waiting for a new order fails the gate
+and the Judge autonomy items. Owner having to order doable work, an
+unprepared ask, or stopping without a blocker are burden escapes in
+the escape ledger (`owner_ordered_doable_steps`,
+`human_step_surface_not_prepared`, `waiting_for_order`).

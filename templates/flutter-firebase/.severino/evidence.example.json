@@ -11,7 +11,7 @@
   },
   "judge": {
     "verdict": "unverified",
-    "rubricVersion": 1,
+    "rubricVersion": 2,
     "modelFamily": "",
     "builderModelFamily": "",
     "items": [
@@ -156,6 +156,21 @@
         "evidence": ""
       },
       {
+        "id": "doable_without_order",
+        "result": "unverified",
+        "evidence": ""
+      },
+      {
+        "id": "human_surface_prepared",
+        "result": "unverified",
+        "evidence": ""
+      },
+      {
+        "id": "resume_without_order",
+        "result": "unverified",
+        "evidence": ""
+      },
+      {
         "id": "smoke_signed_in",
         "result": "unverified",
         "evidence": ""
@@ -198,5 +213,20 @@
     "aiFirst": false,
     "aiAssistant": false,
     "escapedDefects": []
-  }
+  },
+  "humanSteps": [
+    {
+      "id": "deploy-secret",
+      "act": "secret_paste",
+      "whyIrreducible": "Only the owner may generate and paste the deploy credential; it never passes through chat or the agent.",
+      "destinationUrl": "https://github.com/owner/app/settings/secrets/actions/new",
+      "instruction": "Paste the generated key as FIREBASE_SERVICE_ACCOUNT and save.",
+      "surfacePrepared": {
+        "preparedBeforeAsk": true,
+        "fieldNamed": "FIREBASE_SERVICE_ACCOUNT",
+        "directLink": "https://github.com/owner/app/settings/secrets/actions/new"
+      },
+      "status": "pending"
+    }
+  ]
 }

@@ -124,8 +124,8 @@ Recorded in `benchmark/results/e2e/<date>-<run>/result.json` (template:
 - Context actually loaded: file list + total words, split
   always-loaded vs on-demand. Estimated from the transcript/tool log,
   method noted; unloaded catalog entries do not count.
-- Atomic Judge: all 29 items of template `tool/judge_score.mjs`
-  rubricVersion 1, each `pass`/`fail`/`na` (na only where the catalog
+- Atomic Judge: all 32 items of template `tool/judge_score.mjs`
+  rubricVersion 2 (amendment 2026-12-25 below), each `pass`/`fail`/`na` (na only where the catalog
   allows) with an evidence pointer; category scores, total, and hard
   fails derived by that rule, never typed. Record Judge `modelFamily`
   and `builderModelFamily`. Judge is independent of every builder and
@@ -356,3 +356,15 @@ content, collect endpoint accepted an `app_open` event (204) for the
 property. Owner account claimed in the brief-3 D-condition app with
 fresh sign-in and owner reads verified. Pre-flight for 26/28 stays:
 marker must serve new content before building, else stop and escalate.
+
+**Amendment 2026-12-25 (autonomy rubric v2, before decidable runs).**
+Owner-approved distillation of burden escapes: rubricVersion 2 adds
+three binary autonomy items (`doable_without_order`,
+`human_surface_prepared`, `resume_without_order`, each a hard fail on
+fail; surface/resume `na` only when no human step occurred) and
+reweights autonomy/burden inside its existing 5 points. Thresholds,
+caps, and win/kill rules unchanged. Comparability with rubricVersion 1
+totals (2026-12-25 anticipated runs) is broken for the autonomy
+category; those records keep their v1 verdicts. Human steps in these
+runs are recorded in the human-step card contract
+(`docs/human-steps-card.md`) and counted in burden as before.
