@@ -68,8 +68,14 @@ class _NotesPageState extends State<NotesPage> {
   Future<void> _add() async {
     final text = await _editText(title: 'New note');
     if (text == null || text.isEmpty) return;
-    await _notes.add({'text': text, 'createdAt': FieldValue.serverTimestamp()});
-    await AppAnalytics.current.noteCreated();
+    try {
+      await _notes
+          .add({'text': text, 'createdAt': FieldValue.serverTimestamp()});
+      await AppAnalytics.current.noteCreated();
+      if (mounted) showAppFeedback(context, 'Note saved.');
+    } catch (e) {
+      if (mounted) showAppError(context, e);
+    }
   }
 
   Future<void> _edit(QueryDocumentSnapshot<Map<String, dynamic>> doc) async {
@@ -78,7 +84,12 @@ class _NotesPageState extends State<NotesPage> {
       initial: doc.data()['text'] as String? ?? '',
     );
     if (text == null || text.isEmpty) return;
-    await doc.reference.update({'text': text});
+    try {
+      await doc.reference.update({'text': text});
+      if (mounted) showAppFeedback(context, 'Note saved.');
+    } catch (e) {
+      if (mounted) showAppError(context, e);
+    }
   }
 
   Future<void> _delete(QueryDocumentSnapshot<Map<String, dynamic>> doc) async {
@@ -101,17 +112,29 @@ class _NotesPageState extends State<NotesPage> {
     );
     if (confirmed != true) return;
     final data = doc.data();
-    await doc.reference.delete();
+    try {
+      await doc.reference.delete();
+    } catch (e) {
+      if (mounted) showAppError(context, e);
+      return;
+    }
     await AppAnalytics.current.noteDeleted();
     if (!mounted) return;
     showAppFeedback(
       context,
       'Note deleted.',
       actionLabel: 'Undo',
-      onAction: () => _notes.add({
-        'text': data['text'],
-        'createdAt': data['createdAt'] ?? FieldValue.serverTimestamp(),
-      }),
+      onAction: () async {
+        try {
+          await _notes.add({
+            'text': data['text'],
+            'createdAt': data['createdAt'] ?? FieldValue.serverTimestamp(),
+          });
+          if (mounted) showAppFeedback(context, 'Note restored.');
+        } catch (e) {
+          if (mounted) showAppError(context, e);
+        }
+      },
     );
   }
 

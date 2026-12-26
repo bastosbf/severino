@@ -37,12 +37,7 @@ class _SignInPageState extends State<SignInPage> {
             email: identifier.trim().toLowerCase(), password: password);
         return null;
       } on FirebaseAuthException catch (e) {
-        return switch (e.code) {
-          'invalid-email' => 'Enter a valid email address.',
-          'invalid-credential' || 'wrong-password' || 'user-not-found' =>
-            'Email or password is incorrect.',
-          _ => _signInConnectionError,
-        };
+        return friendlyErrorMessage(e, fallback: _signInConnectionError);
       }
     });
     setDomLoginAlternativeHandler(() {
@@ -87,14 +82,8 @@ class _SignInPageState extends State<SignInPage> {
       }
       TextInput.finishAutofillContext(shouldSave: true);
     } on FirebaseAuthException catch (e) {
-      setState(() => _error = switch (e.code) {
-            'invalid-email' => 'Enter a valid email address.',
-            'invalid-credential' || 'wrong-password' || 'user-not-found' =>
-              'Email or password is incorrect.',
-            'email-already-in-use' => 'An account already exists for this email.',
-            'weak-password' => 'Choose a stronger password.',
-            _ => _signInConnectionError,
-          });
+      setState(() => _error =
+          friendlyErrorMessage(e, fallback: _signInConnectionError));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

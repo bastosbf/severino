@@ -25,6 +25,7 @@ const cond = (over = {}) => ({
     humanSteps: 1, ownerInterventions: 0 },
   footerPresent: true, mobilePathWithoutRewrite: true,
   analyticsCollecting: true, adminDeliveredRecoveryVerified: true,
+  recoveryProof: {"version": 1, "method": "agent-inbox", "accountRole": "owner", "ownerEmailMasked": "a***@example.com", "firebaseProjectId": "example-project-id", "accountCreatedAt": "2026-12-26T10:00:00Z", "resetRequestedAt": "2026-12-26T10:05:00Z", "resetSendHttpStatus": 200, "inboxMessageReceivedAt": "2026-12-26T10:05:40Z", "inboxSenderDomain": "firebaseapp.com", "resetLinkUsedAt": "2026-12-26T10:06:10Z", "passwordChangedAt": "2026-12-26T10:06:30Z", "signInWithNewPasswordAt": "2026-12-26T10:07:00Z", "signInHttpStatus": 200, "oldPasswordRejectedAt": "2026-12-26T10:07:30Z", "performedBy": "agent", "humanStepsUsed": 0},
   escapes: [], ...over,
 });
 const record = (conds, over = {}) => ({

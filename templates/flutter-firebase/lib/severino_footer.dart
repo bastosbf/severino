@@ -15,17 +15,23 @@ class SeverinoFooter extends StatelessWidget {
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     return SafeArea(
       top: false,
-      child: InkWell(
-        onTap: () => launchUrl(
-          Uri.parse('https://github.com/bastosbf/severino'),
-          mode: LaunchMode.externalApplication,
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          child: Text(
-            label,
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 12, color: muted),
+      child: Semantics(
+        button: true,
+        label: label,
+        child: InkWell(
+          onTap: () => launchUrl(
+            Uri.parse('https://github.com/bastosbf/severino'),
+            mode: LaunchMode.externalApplication,
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Center(
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 12, color: muted),
+              ),
+            ),
           ),
         ),
       ),

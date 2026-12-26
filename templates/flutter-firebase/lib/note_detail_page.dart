@@ -58,7 +58,12 @@ class NoteDetailPage extends StatelessWidget {
       ),
     );
     if (text == null || text.isEmpty) return;
-    await _note.update({'text': text});
+    try {
+      await _note.update({'text': text});
+      if (context.mounted) showAppFeedback(context, 'Note saved.');
+    } catch (e) {
+      if (context.mounted) showAppError(context, e);
+    }
   }
 
   Future<void> _delete(
@@ -83,7 +88,12 @@ class NoteDetailPage extends StatelessWidget {
       ),
     );
     if (confirmed != true || !context.mounted) return;
-    await _note.delete();
+    try {
+      await _note.delete();
+    } catch (e) {
+      if (context.mounted) showAppError(context, e);
+      return;
+    }
     await AppAnalytics.current.noteDeleted();
     if (!context.mounted) return;
     showAppFeedback(
@@ -91,7 +101,14 @@ class NoteDetailPage extends StatelessWidget {
       'Note deleted.',
       actionLabel: 'Undo',
       // Restore under the same ID: links to this note keep working.
-      onAction: () => _note.set(data),
+      onAction: () async {
+        try {
+          await _note.set(data);
+          if (context.mounted) showAppFeedback(context, 'Note restored.');
+        } catch (e) {
+          if (context.mounted) showAppError(context, e);
+        }
+      },
     );
   }
 

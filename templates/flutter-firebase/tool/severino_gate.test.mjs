@@ -9,6 +9,8 @@ import { fileURLToPath } from 'node:url';
 
 const gate = join(dirname(fileURLToPath(import.meta.url)), 'severino_gate.mjs');
 import { ITEMS, RUBRIC_VERSION } from './judge_score.mjs';
+import { createHash } from 'node:crypto';
+const sha256 = (s) => createHash('sha256').update(s).digest('hex');
 const atomicItems = ITEMS.map((d) => ({ id: d.id, result: 'pass', evidence: 'evidence/judge/admin.png' }));
 
 function fixture(overrides = {}) {
@@ -44,6 +46,7 @@ function fixture(overrides = {}) {
     'evidence/home-mobile.png': 'png', 'evidence/home-desktop.png': 'png',
     'evidence/home-empty.png': 'png', 'evidence/home-loading.png': 'png',
     'evidence/home-error.png': 'png',
+    'evidence/export.csv': 'id,name\n1,alpha\n',
     ...overrides,
   };
   for (const [name, content] of Object.entries(files)) {
@@ -93,6 +96,25 @@ const validEvidence = (judgeExtra = {}) => JSON.stringify({
     status: 'done', resumedWithoutNewOrder: true }],
   adminDelivered: true,
   analyticsCollecting: true,
+  browserProof: {
+    smokeSignedIn: { url: 'https://app.web.app', accountRole: 'admin',
+      homeInteractiveMs: 2400, measuredAt: new Date().toISOString() },
+    exportTriggered: { fileName: 'evidence/export.csv',
+      bytes: Buffer.byteLength('id,name\n1,alpha\n'),
+      sha256: sha256('id,name\n1,alpha\n'),
+      measuredAt: new Date().toISOString() },
+    viewport390: { width: 390, height: 844,
+      screenshotPath: 'evidence/home-mobile.png', sha256: sha256('png'),
+      measuredAt: new Date().toISOString() },
+    trajectory: { measuredAt: new Date().toISOString(), steps: [
+      { name: 'boot', durationMs: 800,
+        screenshotPath: 'evidence/home-loading.png', sha256: sha256('png') },
+      { name: 'login', durationMs: 1500,
+        screenshotPath: 'evidence/judge/admin.png', sha256: sha256('png') },
+      { name: 'home', durationMs: 2400,
+        screenshotPath: 'evidence/home-mobile.png', sha256: sha256('png') },
+    ] },
+  },
   smoke: { result: 'pass', url: 'https://app.web.app', commit: 'abc123',
     timestamp: new Date().toISOString(), role: 'admin', homeInteractiveMs: 2400,
     routeTimings: [{ route: '/', interactiveMs: 2400 },
@@ -635,4 +657,28 @@ test('boot: optional-login home without boot resolve fails, first-frame resolve 
     'lib/main.dart': "FirebaseAnalytics.instance.logAppOpen(); /* Built with Severino */ WidgetsBinding.instance.addPostFrameCallback((_) => hideDomLogin());",
   }));
   assert.equal(good.code, 0, good.out);
+});
+
+test('browser proof: pass items without browserProof fail, --browser-proof requires all sections', () => {
+  const noProof = JSON.parse(validEvidence());
+  delete noProof.browserProof;
+  const r = run(fixture({ '.severino/evidence.json': JSON.stringify(noProof) }),
+    ['--evidence']);
+  assert.equal(r.code, 1);
+  assert.match(r.out, /browserProof\.smokeSignedIn missing/);
+  assert.match(r.out, /browserProof\.exportTriggered missing/);
+  assert.match(r.out, /browserProof\.viewport390 missing/);
+  assert.match(r.out, /browserProof\.trajectory missing/);
+  // Flag alone (no --evidence) still demands evidence + full proof.
+  assert.equal(run(fixture(), ['--browser-proof']).code, 1);
+  assert.equal(run(fixture({ '.severino/evidence.json': validEvidence() }),
+    ['--browser-proof']).code, 0);
+  // Stale proof fails even though every item claims pass.
+  const stale = JSON.parse(validEvidence());
+  stale.browserProof.smokeSignedIn.measuredAt =
+    new Date(Date.now() - 8 * 24 * 3600_000).toISOString();
+  const rs = run(fixture({ '.severino/evidence.json': JSON.stringify(stale) }),
+    ['--evidence']);
+  assert.equal(rs.code, 1);
+  assert.match(rs.out, /browser_proof_stale/);
 });

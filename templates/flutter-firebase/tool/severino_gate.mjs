@@ -9,6 +9,7 @@
 //   node tool/severino_gate.mjs --evidence           + require .severino/evidence.json
 //   node tool/severino_gate.mjs --evidence-if-present validate evidence only if committed
 //   node tool/severino_gate.mjs --completeness       require .severino/completeness.json
+//   node tool/severino_gate.mjs --browser-proof      + require full evidence.browserProof
 //   node tool/severino_gate.mjs --max-evidence-age-days <N>  smoke age limit (default 7; 0 disables)
 //   node tool/severino_gate.mjs --root <dir>         check another directory (tests)
 //
@@ -19,9 +20,13 @@ import { join, relative, sep } from 'node:path';
 import { checkCopyGate } from './copy_gate.mjs';
 import { checkAiAssistant } from './ai_assistant_gate.mjs';
 import { checkDataSafety } from './data_safety_gate.mjs';
+import { checkFeedbackGate } from './feedback_gate.mjs';
 import { checkReferenceData } from './reference_data_gate.mjs';
 import { deriveJudgeScore, RUBRIC_VERSION } from './judge_score.mjs';
 import { validateHumanSteps } from './human_steps_gate.mjs';
+import {
+  validateBrowserProof, requiredBrowserProof, BROWSER_PROOF_SECTIONS,
+} from './browser_evidence_gate.mjs';
 import { createHash } from 'node:crypto';
 
 const args = process.argv.slice(2);
@@ -30,6 +35,7 @@ const root = rootIdx >= 0 ? args[rootIdx + 1] : process.cwd();
 const wantEvidence = args.includes('--evidence');
 const evidenceIfPresent = args.includes('--evidence-if-present');
 const wantCompleteness = args.includes('--completeness');
+const wantBrowserProof = args.includes('--browser-proof');
 const ageIdx = args.indexOf('--max-evidence-age-days');
 const maxEvidenceAgeDays = ageIdx >= 0 ? Number(args[ageIdx + 1]) : 7;
 
@@ -43,8 +49,10 @@ const SKIP_FILES = new Set([
   'tool/copy_gate.mjs', 'tool/copy_gate.test.mjs',
   'tool/ai_assistant_gate.mjs', 'tool/ai_assistant_gate.test.mjs',
   'tool/data_safety_gate.mjs', 'tool/data_safety_gate.test.mjs',
+  'tool/feedback_gate.mjs', 'tool/feedback_gate.test.mjs',
   'tool/judge_score.mjs', 'tool/judge_score.test.mjs',
   'tool/human_steps_gate.mjs', 'tool/human_steps_gate.test.mjs',
+  'tool/browser_evidence_gate.mjs', 'tool/browser_evidence_gate.test.mjs',
   'tool/reference_data_gate.mjs', 'tool/reference_data_gate.test.mjs',
   'tool/collect_reference_data.mjs', 'tool/collect_reference_data.test.mjs',
 ]);
@@ -262,6 +270,12 @@ for (const f of checkAiAssistant(root)) fail(f);
 // shipped past prose review; the gate checks the machine-visible shape.
 for (const f of checkDataSafety(root)) fail(f);
 
+// --- 4b6. Feedback system (raw provider errors, unlabeled controls) -------
+// D beat lean B on UX/a11y/feedback in the 2026-12-25 brief-2 round; B
+// shipped raw provider error text. Machine-visible shape: friendly
+// mapper only, async writes with feedback, labeled 48dp controls.
+for (const f of checkFeedbackGate(root)) fail(f);
+
 // --- 4b5. Reference-data coverage (featured_only_reference_data) ----------
 // Seed/reference datasets must declare coverage scope/totalKnown/
 // collected; partial collection claimed as full-catalog, or featured-
@@ -430,7 +444,8 @@ if (existsSync(humanStepsPath)) {
 
 // --- 6. Evidence (smoke/admin/analytics) — no passwords, ever ----------------
 const evidencePath = join(root, '.severino/evidence.json');
-if (wantEvidence || (evidenceIfPresent && existsSync(evidencePath))) {
+if (wantEvidence || wantBrowserProof ||
+    (evidenceIfPresent && existsSync(evidencePath))) {
   if (!existsSync(evidencePath)) {
     fail('evidence: .severino/evidence.json missing — record smoke/admin/analytics evidence (see PREFLIGHT.md)');
   } else {
@@ -498,6 +513,20 @@ if (wantEvidence || (evidenceIfPresent && existsSync(evidencePath))) {
       if (autonomyPass && !(ev.humanSteps?.length) &&
           !existsSync(humanStepsPath))
         fail('evidence: autonomy item pass without humanSteps record — prepared surface/resume must be recorded, not claimed');
+      // Browser proof (tool/browser_evidence_gate.mjs): items only a
+      // real browser can prove — smoke_signed_in, home_interactive_
+      // measured, export_triggered, first_viewport_budget — declared
+      // pass must carry evidence.browserProof (fresh, files present,
+      // sha256 matching, home <=10s, viewport exactly 390px, boot->
+      // login->home trajectory). --browser-proof requires all four
+      // sections regardless of item results. Honest fail/na needs none.
+      for (const f of validateBrowserProof(ev.browserProof, {
+        root,
+        required: wantBrowserProof
+          ? new Set(BROWSER_PROOF_SECTIONS)
+          : requiredBrowserProof(judge.items),
+        maxAgeDays: maxEvidenceAgeDays,
+      })) fail(`evidence: ${f}`);
       if (judge.verdict !== 'pass')
         fail('evidence: judge.verdict !== "pass" — independent product/UX Judge must pass');
       // Atomic Judge (docs/product-judge.md): binary items with evidence

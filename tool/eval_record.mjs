@@ -15,6 +15,7 @@
 import { readFileSync } from 'node:fs';
 import { deriveJudgeScore, RUBRIC_VERSION } from
   '../templates/flutter-firebase/tool/judge_score.mjs';
+import { validateRecoveryProof } from './recovery_proof.mjs';
 
 const ADDRESSABLE = ['namedOperations', 'stableIdsLinks', 'versionGate'];
 const PROXY_CUTOFF = '2026-12-26'; // first decidable run under amendment
@@ -119,6 +120,11 @@ export function validateRecord(rec) {
     for (const k of ['footerPresent', 'mobilePathWithoutRewrite',
       'analyticsCollecting', 'adminDeliveredRecoveryVerified'])
       if (typeof c?.[k] !== 'boolean') fail(`${at}: ${k} boolean required (recorded, footer never pointed)`);
+    // Recovery claimed verified needs a deliverable-inbox proof record
+    // (benchmark/e2e/RECOVERY-PROOF.md); send-200 alone never counts.
+    if ((rec?.date ?? '') >= PROXY_CUTOFF && c?.adminDeliveredRecoveryVerified === true)
+      for (const f of validateRecoveryProof(c?.recoveryProof, `${at}.recoveryProof`))
+        fail(f);
     if (!Array.isArray(c?.escapes)) fail(`${at}: escapes array required`);
     for (const e of c?.escapes ?? [])
       if (!e?.escapeClass || !e?.severity || !('priorGate' in e) ||

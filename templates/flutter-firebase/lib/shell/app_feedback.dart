@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
 /// The only feedback entry point (docs/ux-system.md in Severino).
@@ -15,6 +18,67 @@ import 'package:flutter/material.dart';
 /// a transient event, or stacked notices, is how a notice wall ships.
 enum AppFeedbackKind { success, error }
 
+/// The single door from an error object to visible text. Provider
+/// messages (`[firebase_auth/...]`, Firestore codes, exception
+/// toString) never reach the user: map the code to one plain line
+/// naming what failed and the next step, else [fallback]. The one
+/// pass-through is a short authored [StateError] message (app code
+/// throwing a plain-language rule violation), never `Bad state: ...`.
+/// tool/feedback_gate.mjs fails raw error rendering outside this.
+String friendlyErrorMessage(
+  Object? error, {
+  String fallback = 'Could not complete that. Try again.',
+}) {
+  if (error is TimeoutException) {
+    return 'That took too long. Check your connection and try again.';
+  }
+  if (error is StateError) {
+    final message = error.message.trim();
+    if (message.isNotEmpty &&
+        message.length <= 90 &&
+        !message.startsWith('Bad state')) {
+      return message;
+    }
+    return fallback;
+  }
+  if (error is FirebaseException) {
+    return switch (error.code) {
+      'invalid-email' => 'Enter a valid email address.',
+      'invalid-credential' ||
+      'wrong-password' ||
+      'user-not-found' =>
+        'Email or password is incorrect.',
+      'email-already-in-use' => 'An account already exists for this email.',
+      'weak-password' => 'Choose a stronger password.',
+      'requires-recent-login' => 'Sign in again to continue.',
+      'too-many-requests' => 'Too many attempts. Wait a moment and retry.',
+      'network-request-failed' ||
+      'unavailable' ||
+      'deadline-exceeded' =>
+        'Check your connection and try again.',
+      'permission-denied' ||
+      'unauthenticated' =>
+        'You do not have access to do that.',
+      'not-found' => 'That item no longer exists.',
+      'already-exists' => 'That already exists.',
+      _ => fallback,
+    };
+  }
+  return fallback;
+}
+
+/// Error feedback for a caught error: mapped copy, error styling.
+void showAppError(BuildContext context, Object? error, {String? fallback}) {
+  showAppFeedback(
+    context,
+    friendlyErrorMessage(
+      error,
+      fallback: fallback ?? 'Could not complete that. Try again.',
+    ),
+    kind: AppFeedbackKind.error,
+  );
+}
+
 void showAppFeedback(
   BuildContext context,
   String message, {
@@ -31,7 +95,8 @@ void showAppFeedback(
       behavior: SnackBarBehavior.floating,
       showCloseIcon: true,
       duration: Duration(
-        seconds: actionLabel != null ? 6 : (kind == AppFeedbackKind.error ? 8 : 4),
+        seconds:
+            actionLabel != null ? 6 : (kind == AppFeedbackKind.error ? 8 : 4),
       ),
       action: actionLabel == null
           ? null

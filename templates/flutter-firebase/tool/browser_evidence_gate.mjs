@@ -1,0 +1,197 @@
+#!/usr/bin/env node
+// Browser-proof evidence gate: a Judge item that only a real browser can
+// prove (signed-in home measured, export actually triggered, 390px
+// first viewport, boot->login->home trajectory) must carry the recorded
+// browser proof behind it. REST checks, CI green, and a typed "pass"
+// zeroed the official eval score by unverifiability; this gate makes the
+// claim fail closed unless the structured record exists, is fresh, and
+// every referenced file is present with a matching sha256.
+//
+// Record shape (evidence.browserProof; see benchmark/e2e/BROWSER-PROOF.md
+// in Severino for the executable browser-task script that produces it):
+//   smokeSignedIn:   {url, accountRole, homeInteractiveMs, measuredAt}
+//   exportTriggered: {fileName, bytes, sha256, measuredAt}
+//   viewport390:     {width: 390, height?, screenshotPath, sha256, measuredAt}
+//   trajectory:      {measuredAt, steps: [{name: boot|login|home,
+//                      durationMs, screenshotPath, sha256}]}
+// fileName/screenshotPath are repo-relative; absolute paths and paths
+// escaping the repo root fail. Never record credentials in the record.
+//
+// Standalone: node tool/browser_evidence_gate.mjs [--root <dir>]
+//   [--evidence <path>] [--max-age-days <N>]   (all four sections required)
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { join, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export const BROWSER_PROOF_SECTIONS = [
+  'smokeSignedIn', 'exportTriggered', 'viewport390', 'trajectory',
+];
+export const HOME_INTERACTIVE_BUDGET_MS = 10_000;
+export const DEFAULT_MAX_AGE_DAYS = 7;
+
+// Judge atomic item (tool/judge_score.mjs) -> browser-proof sections a
+// "pass" on that item must be backed by. export_triggered is na-allowed
+// in the rubric; na requires no proof, pass does.
+export const JUDGE_ITEM_PROOF = {
+  smoke_signed_in: ['smokeSignedIn', 'trajectory'],
+  home_interactive_measured: ['smokeSignedIn'],
+  export_triggered: ['exportTriggered'],
+  first_viewport_budget: ['viewport390'],
+};
+
+export function requiredBrowserProof(judgeItems) {
+  const required = new Set();
+  for (const it of judgeItems ?? [])
+    if (it?.result === 'pass')
+      for (const section of JUDGE_ITEM_PROOF[it.id] ?? []) required.add(section);
+  return required;
+}
+
+// Validate evidence.browserProof. `required` = sections that must be
+// present and valid (declared pass / --browser-proof); any section that
+// is present is validated even when not required — a malformed or stale
+// record is drift, not a pass. Absent proof + nothing required = pass
+// (items honestly fail/na need no browser record).
+export function validateBrowserProof(proof, {
+  root = process.cwd(),
+  required = new Set(),
+  maxAgeDays = DEFAULT_MAX_AGE_DAYS,
+  now = Date.now(),
+} = {}) {
+  const failures = [];
+  const fail = (m) => failures.push(m);
+  const req = new Set(required);
+
+  if (proof == null) {
+    for (const section of req)
+      fail(`browserProof.${section} missing — item declared pass without browser evidence (browser_proof_missing)`);
+    return failures;
+  }
+  if (typeof proof !== 'object' || Array.isArray(proof)) {
+    fail('browserProof must be an object with smokeSignedIn/exportTriggered/viewport390/trajectory sections (browser_proof_missing)');
+    return failures;
+  }
+  for (const key of Object.keys(proof))
+    if (!BROWSER_PROOF_SECTIONS.includes(key))
+      fail(`browserProof.${key} unknown section — typo means the real section is unverified (browser_proof_missing)`);
+  for (const section of req)
+    if (proof[section] == null)
+      fail(`browserProof.${section} missing — item declared pass without browser evidence (browser_proof_missing)`);
+
+  const checkFresh = (at, measuredAt) => {
+    const t = Date.parse(measuredAt ?? '');
+    if (!Number.isFinite(t)) {
+      fail(`${at}: measuredAt missing/invalid — undated browser proof is unverifiable (browser_proof_stale)`);
+      return;
+    }
+    if (t > now) fail(`${at}: measuredAt is in the future — re-run the browser proof (browser_proof_stale)`);
+    else if (maxAgeDays > 0 && now - t >= maxAgeDays * 24 * 3600 * 1000)
+      fail(`${at}: measuredAt older than ${maxAgeDays} days — re-run the browser proof (browser_proof_stale)`);
+  };
+
+  // Referenced file must exist under root and match its declared sha256
+  // (same pattern as judge evidence pointers in severino_gate.mjs).
+  const checkFile = (at, relPath, sha256, bytes) => {
+    if (typeof relPath !== 'string' || !relPath.trim()) {
+      fail(`${at}: file path missing — declared pass without the artifact (browser_proof_missing)`);
+      return;
+    }
+    const abs = resolve(root, relPath);
+    if (abs !== resolve(root) && !abs.startsWith(resolve(root) + sep)) {
+      fail(`${at}: '${relPath}' escapes the repo root — evidence must be committed in-repo (browser_proof_missing)`);
+      return;
+    }
+    if (!existsSync(abs) || !statSync(abs).isFile()) {
+      fail(`${at}: '${relPath}' does not exist in repo (browser_proof_missing)`);
+      return;
+    }
+    const content = readFileSync(abs);
+    if (bytes !== undefined &&
+        !(Number.isInteger(bytes) && bytes > 0 && bytes === content.length))
+      fail(`${at}: bytes ${bytes} != actual ${content.length} for '${relPath}' — export artifact changed or empty (browser_proof_mismatch)`);
+    if (!/^[0-9a-f]{64}$/i.test(sha256 ?? ''))
+      fail(`${at}: sha256 missing/malformed — unhashed evidence can be swapped after judging (browser_proof_mismatch)`);
+    else if (createHash('sha256').update(content).digest('hex') !== sha256.toLowerCase())
+      fail(`${at}: '${relPath}' sha256 mismatch — evidence changed after the browser run (browser_proof_mismatch)`);
+  };
+
+  const s = proof.smokeSignedIn;
+  if (s != null) {
+    const at = 'browserProof.smokeSignedIn';
+    if (!/^https:\/\//.test(s.url ?? ''))
+      fail(`${at}: url must be the live https URL that was opened (browser_proof_missing)`);
+    if (typeof s.accountRole !== 'string' || !s.accountRole.trim())
+      fail(`${at}: accountRole missing — signed-in as whom is part of the proof (browser_proof_missing)`);
+    if (!(typeof s.homeInteractiveMs === 'number' &&
+        Number.isFinite(s.homeInteractiveMs) && s.homeInteractiveMs >= 0))
+      fail(`${at}: homeInteractiveMs missing/invalid — home unmeasured in a browser (home_too_slow)`);
+    else if (s.homeInteractiveMs > HOME_INTERACTIVE_BUDGET_MS)
+      fail(`${at}: homeInteractiveMs ${s.homeInteractiveMs} > ${HOME_INTERACTIVE_BUDGET_MS} — home gate failed (home_too_slow)`);
+    checkFresh(at, s.measuredAt);
+  }
+
+  const e = proof.exportTriggered;
+  if (e != null) {
+    const at = 'browserProof.exportTriggered';
+    checkFile(at, e.fileName, e.sha256, e.bytes);
+    checkFresh(at, e.measuredAt);
+  }
+
+  const v = proof.viewport390;
+  if (v != null) {
+    const at = 'browserProof.viewport390';
+    if (v.width !== 390)
+      fail(`${at}: width ${v.width} !== 390 — first-viewport proof must be captured at 390px (first_viewport_budget)`);
+    if (v.height !== undefined &&
+        !(typeof v.height === 'number' && v.height > 0))
+      fail(`${at}: height must be a positive number when declared (first_viewport_budget)`);
+    checkFile(at, v.screenshotPath, v.sha256);
+    checkFresh(at, v.measuredAt);
+  }
+
+  const tr = proof.trajectory;
+  if (tr != null) {
+    const at = 'browserProof.trajectory';
+    checkFresh(at, tr.measuredAt);
+    const names = Array.isArray(tr.steps) ? tr.steps.map((st) => st?.name) : [];
+    if (JSON.stringify(names) !== JSON.stringify(['boot', 'login', 'home']))
+      fail(`${at}: steps must be exactly boot, login, home in order — trajectory judged, not final screen (browser_proof_missing)`);
+    else tr.steps.forEach((st) => {
+      const sat = `${at}.steps.${st.name}`;
+      if (!(typeof st.durationMs === 'number' &&
+          Number.isFinite(st.durationMs) && st.durationMs >= 0))
+        fail(`${sat}: durationMs missing/invalid — step untimed (browser_proof_missing)`);
+      checkFile(sat, st.screenshotPath, st.sha256);
+    });
+  }
+
+  return failures;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const args = process.argv.slice(2);
+  const opt = (name, fallback) => {
+    const i = args.indexOf(name);
+    return i >= 0 ? args[i + 1] : fallback;
+  };
+  const root = opt('--root', process.cwd());
+  const evidencePath = opt('--evidence', join(root, '.severino/evidence.json'));
+  const maxAgeDays = Number(opt('--max-age-days', DEFAULT_MAX_AGE_DAYS));
+  let proof;
+  try {
+    proof = JSON.parse(readFileSync(evidencePath, 'utf8')).browserProof;
+  } catch {
+    console.error(`Browser proof gate: FAIL — cannot read evidence at ${evidencePath}`);
+    process.exit(1);
+  }
+  const failures = validateBrowserProof(proof, {
+    root, required: new Set(BROWSER_PROOF_SECTIONS), maxAgeDays,
+  });
+  if (failures.length) {
+    console.error(`Browser proof gate: FAIL (${failures.length})`);
+    for (const f of failures) console.error(`  ✗ ${f}`);
+    process.exit(1);
+  }
+  console.log('Browser proof gate: PASS');
+}

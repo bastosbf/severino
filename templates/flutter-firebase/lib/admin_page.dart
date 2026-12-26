@@ -39,15 +39,8 @@ class _AdminPageState extends State<AdminPage> {
     try {
       await action();
       if (mounted) showAppFeedback(context, success);
-    } on StateError catch (e) {
-      if (mounted) {
-        showAppFeedback(context, e.message, kind: AppFeedbackKind.error);
-      }
-    } catch (_) {
-      if (mounted) {
-        showAppFeedback(context, 'Could not complete that. Try again.',
-            kind: AppFeedbackKind.error);
-      }
+    } catch (e) {
+      if (mounted) showAppError(context, e);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -234,7 +227,8 @@ class _AdminPageState extends State<AdminPage> {
               const SizedBox(height: 12),
               SegmentedButton<MemberRole>(
                 segments: const [
-                  ButtonSegment(value: MemberRole.member, label: Text('Member')),
+                  ButtonSegment(
+                      value: MemberRole.member, label: Text('Member')),
                   ButtonSegment(value: MemberRole.admin, label: Text('Admin')),
                 ],
                 selected: {_inviteRole},

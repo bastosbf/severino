@@ -1,0 +1,142 @@
+// node --test tool/browser_evidence_gate.test.mjs
+import { test } from 'node:test';
+import assert from 'node:assert';
+import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import {
+  validateBrowserProof, requiredBrowserProof, BROWSER_PROOF_SECTIONS,
+} from './browser_evidence_gate.mjs';
+
+const sha = (s) => createHash('sha256').update(s).digest('hex');
+const EXPORT = 'id,name\n1,alpha\n';
+const now = Date.now();
+const fresh = new Date(now - 3600_000).toISOString();
+
+function root() {
+  const dir = mkdtempSync(join(tmpdir(), 'browser-proof-'));
+  const files = {
+    'evidence/export.csv': EXPORT,
+    'evidence/viewport-390.png': 'png-390',
+    'evidence/boot.png': 'png-boot',
+    'evidence/login.png': 'png-login',
+    'evidence/home.png': 'png-home',
+  };
+  for (const [name, content] of Object.entries(files)) {
+    mkdirSync(join(dir, dirname(name)), { recursive: true });
+    writeFileSync(join(dir, name), content);
+  }
+  return dir;
+}
+
+const good = () => ({
+  smokeSignedIn: {
+    url: 'https://app.example.web.app', accountRole: 'owner',
+    homeInteractiveMs: 2400, measuredAt: fresh,
+  },
+  exportTriggered: {
+    fileName: 'evidence/export.csv', bytes: Buffer.byteLength(EXPORT),
+    sha256: sha(EXPORT), measuredAt: fresh,
+  },
+  viewport390: {
+    width: 390, height: 844, screenshotPath: 'evidence/viewport-390.png',
+    sha256: sha('png-390'), measuredAt: fresh,
+  },
+  trajectory: {
+    measuredAt: fresh,
+    steps: [
+      { name: 'boot', durationMs: 800, screenshotPath: 'evidence/boot.png', sha256: sha('png-boot') },
+      { name: 'login', durationMs: 1500, screenshotPath: 'evidence/login.png', sha256: sha('png-login') },
+      { name: 'home', durationMs: 2400, screenshotPath: 'evidence/home.png', sha256: sha('png-home') },
+    ],
+  },
+});
+const all = new Set(BROWSER_PROOF_SECTIONS);
+const check = (proof, opts = {}) =>
+  validateBrowserProof(proof, { root: root(), required: all, now, ...opts });
+
+test('complete fresh browser proof passes', () => {
+  assert.deepEqual(check(good()), []);
+});
+
+test('declared pass without evidence fails; nothing required + absent passes', () => {
+  assert.ok(check(undefined).every((f) => /browser_proof_missing/.test(f)));
+  assert.equal(check(undefined).length, 4);
+  assert.deepEqual(
+    validateBrowserProof(undefined, { root: root(), required: new Set(), now }), []);
+  const partial = good(); delete partial.exportTriggered;
+  assert.ok(check(partial).some((f) => /exportTriggered missing/.test(f)));
+  // export honestly na: not required, absent section passes.
+  const req = requiredBrowserProof([
+    { id: 'export_triggered', result: 'na' },
+    { id: 'smoke_signed_in', result: 'pass' },
+    { id: 'home_interactive_measured', result: 'pass' },
+    { id: 'first_viewport_budget', result: 'pass' },
+  ]);
+  assert.deepEqual([...req].sort(),
+    ['smokeSignedIn', 'trajectory', 'viewport390']);
+  assert.deepEqual(validateBrowserProof(partial,
+    { root: root(), required: req, now }), []);
+});
+
+test('wrong hash, missing file, wrong bytes, escaping path fail', () => {
+  let p = good(); p.exportTriggered.sha256 = sha('other');
+  assert.ok(check(p).some((f) => /sha256 mismatch/.test(f)));
+  p = good(); p.viewport390.screenshotPath = 'evidence/ghost.png';
+  assert.ok(check(p).some((f) => /does not exist/.test(f)));
+  p = good(); p.exportTriggered.bytes = 1;
+  assert.ok(check(p).some((f) => /bytes 1 != actual/.test(f)));
+  p = good(); p.trajectory.steps[0].screenshotPath = '../outside.png';
+  assert.ok(check(p).some((f) => /escapes the repo root/.test(f)));
+  p = good(); delete p.exportTriggered.sha256;
+  assert.ok(check(p).some((f) => /sha256 missing\/malformed/.test(f)));
+});
+
+test('slow or unmeasured home fails', () => {
+  let p = good(); p.smokeSignedIn.homeInteractiveMs = 10_001;
+  assert.ok(check(p).some((f) => /home_too_slow/.test(f)));
+  p = good(); delete p.smokeSignedIn.homeInteractiveMs;
+  assert.ok(check(p).some((f) => /home unmeasured/.test(f)));
+  p = good(); p.smokeSignedIn.url = 'http://app.example.web.app';
+  assert.ok(check(p).some((f) => /live https URL/.test(f)));
+  p = good(); p.smokeSignedIn.accountRole = '';
+  assert.ok(check(p).some((f) => /accountRole missing/.test(f)));
+});
+
+test('wrong viewport width fails', () => {
+  const p = good(); p.viewport390.width = 1440;
+  assert.ok(check(p).some((f) => /width 1440 !== 390/.test(f)));
+});
+
+test('stale, future, and undated proof fail; age window configurable', () => {
+  const old = new Date(now - 8 * 24 * 3600_000).toISOString();
+  let p = good(); p.smokeSignedIn.measuredAt = old;
+  assert.ok(check(p).some((f) => /older than 7 days/.test(f)));
+  assert.deepEqual(check(p, { maxAgeDays: 30 }), []);
+  assert.deepEqual(check(p, { maxAgeDays: 0 }), []);
+  p = good(); p.exportTriggered.measuredAt = new Date(now + 3600_000).toISOString();
+  assert.ok(check(p).some((f) => /in the future/.test(f)));
+  p = good(); delete p.trajectory.measuredAt;
+  assert.ok(check(p).some((f) => /measuredAt missing\/invalid/.test(f)));
+});
+
+test('trajectory must be boot, login, home with timings and screenshots', () => {
+  let p = good(); p.trajectory.steps = p.trajectory.steps.slice(1);
+  assert.ok(check(p).some((f) => /exactly boot, login, home/.test(f)));
+  p = good(); [p.trajectory.steps[0], p.trajectory.steps[1]] =
+    [p.trajectory.steps[1], p.trajectory.steps[0]];
+  assert.ok(check(p).some((f) => /exactly boot, login, home/.test(f)));
+  p = good(); delete p.trajectory.steps[2].durationMs;
+  assert.ok(check(p).some((f) => /steps\.home: durationMs/.test(f)));
+  p = good(); p.trajectory.steps[1].sha256 = sha('swapped');
+  assert.ok(check(p).some((f) => /steps\.login.*sha256 mismatch/.test(f)));
+});
+
+test('unknown section (typo) fails even when nothing is required', () => {
+  const p = good(); p.smokeSignedin = p.smokeSignedIn; delete p.smokeSignedIn;
+  assert.ok(check(p).some((f) => /unknown section/.test(f)));
+  assert.ok(validateBrowserProof({ exportTriggerd: {} },
+    { root: root(), required: new Set(), now })
+    .some((f) => /unknown section/.test(f)));
+});

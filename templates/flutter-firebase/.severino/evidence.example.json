@@ -1,6 +1,50 @@
 {
   "adminDelivered": false,
   "analyticsCollecting": false,
+  "browserProof": {
+    "smokeSignedIn": {
+      "url": "",
+      "accountRole": "owner",
+      "homeInteractiveMs": null,
+      "measuredAt": ""
+    },
+    "exportTriggered": {
+      "fileName": "evidence/export.csv",
+      "bytes": null,
+      "sha256": "",
+      "measuredAt": ""
+    },
+    "viewport390": {
+      "width": 390,
+      "height": 844,
+      "screenshotPath": "evidence/viewport-390.png",
+      "sha256": "",
+      "measuredAt": ""
+    },
+    "trajectory": {
+      "measuredAt": "",
+      "steps": [
+        {
+          "name": "boot",
+          "durationMs": null,
+          "screenshotPath": "evidence/trajectory-boot.png",
+          "sha256": ""
+        },
+        {
+          "name": "login",
+          "durationMs": null,
+          "screenshotPath": "evidence/trajectory-login.png",
+          "sha256": ""
+        },
+        {
+          "name": "home",
+          "durationMs": null,
+          "screenshotPath": "evidence/trajectory-home.png",
+          "sha256": ""
+        }
+      ]
+    }
+  },
   "smoke": {
     "commit": "",
     "homeInteractiveMs": null,
