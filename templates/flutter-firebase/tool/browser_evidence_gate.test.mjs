@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import {
   validateBrowserProof, requiredBrowserProof, BROWSER_PROOF_SECTIONS,
+  checkClassicScriptModules,
 } from './browser_evidence_gate.mjs';
 
 const sha = (s) => createHash('sha256').update(s).digest('hex');
@@ -20,6 +21,7 @@ function root() {
     'evidence/export.csv': EXPORT,
     'evidence/viewport-390.png': 'png-390',
     'evidence/boot.png': 'png-boot',
+    'evidence/boot-signed-out.png': 'png-boot-signed-out',
     'evidence/login.png': 'png-login',
     'evidence/home.png': 'png-home',
   };
@@ -31,6 +33,12 @@ function root() {
 }
 
 const good = () => ({
+  bootSignedOut: {
+    url: 'https://app.example.web.app', errorOverlay: false,
+    navigationVisible: true,
+    screenshotPath: 'evidence/boot-signed-out.png',
+    sha256: sha('png-boot-signed-out'), measuredAt: fresh,
+  },
   smokeSignedIn: {
     url: 'https://app.example.web.app', accountRole: 'owner',
     homeInteractiveMs: 2400, measuredAt: fresh,
@@ -62,7 +70,7 @@ test('complete fresh browser proof passes', () => {
 
 test('declared pass without evidence fails; nothing required + absent passes', () => {
   assert.ok(check(undefined).every((f) => /browser_proof_missing/.test(f)));
-  assert.equal(check(undefined).length, 4);
+  assert.equal(check(undefined).length, 5);
   assert.deepEqual(
     validateBrowserProof(undefined, { root: root(), required: new Set(), now }), []);
   const partial = good(); delete partial.exportTriggered;
@@ -75,7 +83,7 @@ test('declared pass without evidence fails; nothing required + absent passes', (
     { id: 'first_viewport_budget', result: 'pass' },
   ]);
   assert.deepEqual([...req].sort(),
-    ['smokeSignedIn', 'trajectory', 'viewport390']);
+    ['bootSignedOut', 'smokeSignedIn', 'trajectory', 'viewport390']);
   assert.deepEqual(validateBrowserProof(partial,
     { root: root(), required: req, now }), []);
 });
@@ -139,4 +147,42 @@ test('unknown section (typo) fails even when nothing is required', () => {
   assert.ok(validateBrowserProof({ exportTriggerd: {} },
     { root: root(), required: new Set(), now })
     .some((f) => /unknown section/.test(f)));
+});
+
+test('signed-out boot: overlay or missing navigation is a hard fail', () => {
+  let p = good(); p.bootSignedOut.errorOverlay = true;
+  assert.ok(check(p).some((f) => /boot_error_overlay/.test(f)));
+  p = good(); p.bootSignedOut.navigationVisible = false;
+  assert.ok(check(p).some((f) => /boot_error_overlay/.test(f)));
+  // Derived pass on a boot-gated item without boot proof fails closed:
+  // an app scored from code reading cannot pass core journeys unopened.
+  const req = requiredBrowserProof([
+    { id: 'core_journeys_live', result: 'pass' },
+    { id: 'primary_action_visible_works', result: 'pass' },
+  ]);
+  assert.deepEqual([...req], ['bootSignedOut']);
+  assert.ok(validateBrowserProof(undefined,
+    { root: root(), required: req, now })
+    .some((f) => /bootSignedOut missing/.test(f)));
+});
+
+test('classic script loading ES-module config fails the boot check', () => {
+  const dir = root();
+  writeFileSync(join(dir, 'index.html'),
+    '<script src="firebase-config.js"></script><script src="app.js"></script>');
+  writeFileSync(join(dir, 'firebase-config.js'),
+    'export const firebaseConfig = {};\n');
+  writeFileSync(join(dir, 'app.js'), 'window.x = 1;\n');
+  assert.ok(checkClassicScriptModules(dir)
+    .some((f) => /boot_error_overlay/.test(f)));
+  // Fixed artifact: config lands on window, classic load parses.
+  writeFileSync(join(dir, 'firebase-config.js'),
+    'window.firebaseConfig = {};\n');
+  assert.deepEqual(checkClassicScriptModules(dir), []);
+  // Module scripts may import/export freely.
+  writeFileSync(join(dir, 'index.html'),
+    '<script type="module" src="app.js"></script>');
+  writeFileSync(join(dir, 'app.js'),
+    "import { firebaseConfig } from './firebase-config.js';\n");
+  assert.deepEqual(checkClassicScriptModules(dir), []);
 });

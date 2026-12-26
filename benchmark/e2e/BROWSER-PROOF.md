@@ -10,11 +10,17 @@ never inferred pass. Credentials never enter the record.
 
 ## Steps (one fresh session, in order)
 
-1. **Trajectory — boot.** Open the live URL signed out. Start timing at
-   navigation; screenshot the boot/loading state; stop when either the
-   login form or the signed-out home is interactive. Record
-   `steps.boot {durationMs, screenshotPath, sha256}`. A login flash
-   before the session resolves, or an endless spinner, is a fail.
+1. **Signed-out boot + trajectory boot.** Open the live URL signed out.
+   Start timing at navigation; screenshot the boot/loading state; stop
+   when either the login form or the signed-out home is interactive.
+   Record `steps.boot {durationMs, screenshotPath, sha256}` and
+   `bootSignedOut {url, errorOverlay: false, navigationVisible: true,
+   screenshotPath, sha256, measuredAt}`. An error overlay, missing
+   navigation/login surface, a login flash before the session
+   resolves, or an endless spinner is a hard fail
+   (`boot_error_overlay`) — and no boot-gated item (core journeys,
+   primary action, smoke, home, viewport) may pass without this
+   section. Reload once: the overlay reproducing is still a fail.
 2. **Trajectory — login.** Sign in as the owner/admin account delivered
    for this condition. Time submit → signed-in home first paint;
    screenshot. Record `steps.login`. Wrong-role or refused login = fail.
@@ -43,6 +49,10 @@ never inferred pass. Credentials never enter the record.
 
 ```json
 {
+  "bootSignedOut": {"url": "https://…", "errorOverlay": false,
+    "navigationVisible": true,
+    "screenshotPath": "evidence/boot-signed-out.png",
+    "sha256": "<64 hex>", "measuredAt": "2026-01-01T00:00:00Z"},
   "smokeSignedIn": {"url": "https://…", "accountRole": "owner",
     "homeInteractiveMs": 2400, "measuredAt": "2026-01-01T00:00:00Z"},
   "exportTriggered": {"fileName": "evidence/export.csv", "bytes": 1234,
@@ -68,6 +78,7 @@ proof does not exist yet; fix the run, never edit the record to match.
 
 | Item | Pass requires | Fail (hard fail) |
 |---|---|---|
+| `core_journeys_live`, `primary_action_visible_works` | Step 1 signed-out boot opened in browser, no error overlay, navigation visible; `bootSignedOut` recorded fresh | App never opened, error overlay, no navigation (`boot_error_overlay`) |
 | `smoke_signed_in` | Steps 1–3 done signed in as owner; `smokeSignedIn` + full `trajectory` recorded, fresh | No browser/login, REST-only check, missing/stale section (`smoke_missing`) |
 | `home_interactive_measured` | `homeInteractiveMs` timed in browser, ≤10000 | Unmeasured, estimated, or >10000 (`home_too_slow`) |
 | `export_triggered` | Real UI export; file in repo, non-empty, `bytes`+`sha256` match | Preview/API only, file absent/empty/hash mismatch (`export_not_delivered`); `na` only when the brief has no export |

@@ -26,6 +26,7 @@ import { deriveJudgeScore, RUBRIC_VERSION } from './judge_score.mjs';
 import { validateHumanSteps } from './human_steps_gate.mjs';
 import {
   validateBrowserProof, requiredBrowserProof, BROWSER_PROOF_SECTIONS,
+  checkClassicScriptModules,
 } from './browser_evidence_gate.mjs';
 import { createHash } from 'node:crypto';
 
@@ -518,8 +519,14 @@ if (wantEvidence || wantBrowserProof ||
       // measured, export_triggered, first_viewport_budget — declared
       // pass must carry evidence.browserProof (fresh, files present,
       // sha256 matching, home <=10s, viewport exactly 390px, boot->
-      // login->home trajectory). --browser-proof requires all four
+      // login->home trajectory, signed-out boot without error overlay).
+      // --browser-proof requires all
       // sections regardless of item results. Honest fail/na needs none.
+      // Signed-out boot artifact check: classic script loading an
+      // ES-module file boots into the error overlay (boot_error_overlay).
+      for (const html of ['index.html', 'public/index.html', 'web/index.html'])
+        for (const f of checkClassicScriptModules(root, html))
+          fail(`evidence: ${f}`);
       for (const f of validateBrowserProof(ev.browserProof, {
         root,
         required: wantBrowserProof

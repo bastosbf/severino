@@ -46,3 +46,26 @@ leaks declared in judge.json; no live browser for Judge/smoke/export/
 viewport; recovery delivery unverifiable by design of benchmark domain.
 3. Repeated escapes after this round: gate 40.0% (8/20), owner 45.0%
    (9/20), 1 repeated hard-fail. FAIL.
+
+## Amendment 2026-12-26 — B derived score was judged over a broken boot
+
+Browser proof on 2026-12-26 opened condition B (/n/) signed out and
+found an error overlay ("App failed to start: Missing Firebase
+config"), no navigation/login, reproduced on reload. Root cause:
+classic `<script src="firebase-config.js">` loading a file with
+top-level `export const firebaseConfig` — parse-time throw, config
+never reached `window`. Conditions A/D (/m/ /o/) and brief 3
+(/s/ /t/ /u/) load config as ES modules and do not carry the defect
+(served-artifact check).
+
+Effect on the record, without rewriting it: B's derived 65 was scored
+from code reading over an app that did not boot; boot-gated items
+(core journeys, primary action, viewport) should not have passed.
+Official was already 0, so the official verdict stands; the derived
+B-D = -7 comparison is weakened further against B, not for it.
+Criterion 1 and 2 verdicts unchanged (FAIL). Escape
+`esc-2026-12-26-brief2-b-boot-error-overlay` recorded; regression in
+`browser_evidence_gate` (bootSignedOut proof required for boot-gated
+passes, error overlay hard-fails, classic-script module-syntax check
+wired into severino_gate). Config fixed in sandbox and redeployed;
+browser re-proof pending with the parent agent.

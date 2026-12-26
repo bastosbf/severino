@@ -9,6 +9,8 @@
 //
 // Record shape (evidence.browserProof; see benchmark/e2e/BROWSER-PROOF.md
 // in Severino for the executable browser-task script that produces it):
+//   bootSignedOut:   {url, errorOverlay: false, navigationVisible: true,
+//                     screenshotPath, sha256, measuredAt}
 //   smokeSignedIn:   {url, accountRole, homeInteractiveMs, measuredAt}
 //   exportTriggered: {fileName, bytes, sha256, measuredAt}
 //   viewport390:     {width: 390, height?, screenshotPath, sha256, measuredAt}
@@ -21,11 +23,12 @@
 //   [--evidence <path>] [--max-age-days <N>]   (all four sections required)
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { join, resolve, sep } from 'node:path';
+import { join, resolve, sep, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const BROWSER_PROOF_SECTIONS = [
-  'smokeSignedIn', 'exportTriggered', 'viewport390', 'trajectory',
+  'bootSignedOut', 'smokeSignedIn', 'exportTriggered', 'viewport390',
+  'trajectory',
 ];
 export const HOME_INTERACTIVE_BUDGET_MS = 10_000;
 export const DEFAULT_MAX_AGE_DAYS = 7;
@@ -34,10 +37,15 @@ export const DEFAULT_MAX_AGE_DAYS = 7;
 // "pass" on that item must be backed by. export_triggered is na-allowed
 // in the rubric; na requires no proof, pass does.
 export const JUDGE_ITEM_PROOF = {
-  smoke_signed_in: ['smokeSignedIn', 'trajectory'],
-  home_interactive_measured: ['smokeSignedIn'],
+  // A signed-out boot that was never opened in a browser cannot carry a
+  // pass on anything the boot gates: an app scored from code reading
+  // shipped an error overlay on first load while derived items passed.
+  core_journeys_live: ['bootSignedOut'],
+  primary_action_visible_works: ['bootSignedOut'],
+  smoke_signed_in: ['bootSignedOut', 'smokeSignedIn', 'trajectory'],
+  home_interactive_measured: ['bootSignedOut', 'smokeSignedIn'],
   export_triggered: ['exportTriggered'],
-  first_viewport_budget: ['viewport390'],
+  first_viewport_budget: ['bootSignedOut', 'viewport390'],
 };
 
 export function requiredBrowserProof(judgeItems) {
@@ -69,7 +77,7 @@ export function validateBrowserProof(proof, {
     return failures;
   }
   if (typeof proof !== 'object' || Array.isArray(proof)) {
-    fail('browserProof must be an object with smokeSignedIn/exportTriggered/viewport390/trajectory sections (browser_proof_missing)');
+    fail('browserProof must be an object with bootSignedOut/smokeSignedIn/exportTriggered/viewport390/trajectory sections (browser_proof_missing)');
     return failures;
   }
   for (const key of Object.keys(proof))
@@ -115,6 +123,19 @@ export function validateBrowserProof(proof, {
     else if (createHash('sha256').update(content).digest('hex') !== sha256.toLowerCase())
       fail(`${at}: '${relPath}' sha256 mismatch — evidence changed after the browser run (browser_proof_mismatch)`);
   };
+
+  const b = proof.bootSignedOut;
+  if (b != null) {
+    const at = 'browserProof.bootSignedOut';
+    if (!/^https:\/\//.test(b.url ?? ''))
+      fail(`${at}: url must be the live https URL that was opened signed out (browser_proof_missing)`);
+    if (b.errorOverlay !== false)
+      fail(`${at}: errorOverlay must be explicitly false — an error overlay on signed-out boot is a hard fail (boot_error_overlay)`);
+    if (b.navigationVisible !== true)
+      fail(`${at}: navigationVisible must be true — boot without navigation/login surface is a hard fail (boot_error_overlay)`);
+    checkFile(at, b.screenshotPath, b.sha256);
+    checkFresh(at, b.measuredAt);
+  }
 
   const s = proof.smokeSignedIn;
   if (s != null) {
@@ -166,6 +187,33 @@ export function validateBrowserProof(proof, {
     });
   }
 
+  return failures;
+}
+
+// Static-artifact boot check: a classic <script src> that loads a file
+// using ES-module syntax (top-level export/import) throws at parse time
+// in the browser, so config never lands on window and the app boots
+// into its error overlay while REST/code checks stay green. Scan the
+// served HTML's local classic scripts; module scripts are exempt.
+export function checkClassicScriptModules(root, htmlRelPath = 'index.html') {
+  const failures = [];
+  const htmlPath = join(root, htmlRelPath);
+  if (!existsSync(htmlPath)) return failures;
+  const html = readFileSync(htmlPath, 'utf8');
+  for (const m of html.matchAll(/<script\b([^>]*)>/gi)) {
+    const attrs = m[1];
+    if (/type\s*=\s*["']module["']/i.test(attrs)) continue;
+    const src = attrs.match(/src\s*=\s*["']([^"']+)["']/i)?.[1];
+    if (!src || /^https?:\/\//.test(src)) continue;
+    const file = join(root, dirname(htmlRelPath), src.replace(/^\.\//, ''));
+    if (!existsSync(file)) {
+      failures.push(`${htmlRelPath}: classic script '${src}' missing on disk (boot_error_overlay)`);
+      continue;
+    }
+    const code = readFileSync(file, 'utf8');
+    if (/^\s*(export|import)\s/m.test(code))
+      failures.push(`${htmlRelPath}: classic script '${src}' uses ES-module syntax — browser throws at parse, boot config never loads (boot_error_overlay)`);
+  }
   return failures;
 }
 

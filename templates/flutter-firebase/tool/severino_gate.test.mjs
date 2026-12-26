@@ -97,6 +97,10 @@ const validEvidence = (judgeExtra = {}) => JSON.stringify({
   adminDelivered: true,
   analyticsCollecting: true,
   browserProof: {
+    bootSignedOut: { url: 'https://app.web.app', errorOverlay: false,
+      navigationVisible: true,
+      screenshotPath: 'evidence/home-loading.png', sha256: sha256('png'),
+      measuredAt: new Date().toISOString() },
     smokeSignedIn: { url: 'https://app.web.app', accountRole: 'admin',
       homeInteractiveMs: 2400, measuredAt: new Date().toISOString() },
     exportTriggered: { fileName: 'evidence/export.csv',
@@ -665,6 +669,7 @@ test('browser proof: pass items without browserProof fail, --browser-proof requi
   const r = run(fixture({ '.severino/evidence.json': JSON.stringify(noProof) }),
     ['--evidence']);
   assert.equal(r.code, 1);
+  assert.match(r.out, /browserProof\.bootSignedOut missing/);
   assert.match(r.out, /browserProof\.smokeSignedIn missing/);
   assert.match(r.out, /browserProof\.exportTriggered missing/);
   assert.match(r.out, /browserProof\.viewport390 missing/);
