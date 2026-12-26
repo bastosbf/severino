@@ -4,15 +4,23 @@
 everything, is always there to help, and now helps you build software.**
 
 Severino is an **opinionated** set of AI **agents** and reusable
-**skills** that walks with you through the **whole software development
-journey** — idea, product critique, spec, design, build, test, review,
-deploy. The promise is simple: **one sentence in, working software out,
-end to end** — "make me an app that does X, online, with login, free" —
-and what comes back is not code in a folder but a live URL you can open,
-log into, and share.
+**skills** built to walk with you through the **whole software
+development journey** — idea, product critique, spec, design, build,
+test, review, deploy. The goal is simple: **one sentence in, working
+software out, end to end** — "make me an app that does X, online, with
+login, free" — a live URL you can open, log into, and share, not code in
+a folder. That goal is not yet a measured result: in the pre-registered
+end-to-end eval, no condition has scored an official win yet (hard fails,
+largely items unverifiable without a browser), and boundaries + gates +
+Judge without skills currently match or beat the full system on derived
+score. The records are in `benchmark/results/e2e/`; the status section
+below states exactly what is and is not proven.
 
 Opinionated does not mean rigid. Severino holds strong opinions only at
-the boundaries where failure is costly or you can't be expected to judge:
+the boundaries where failure is costly or you can't be expected to judge.
+These are requirements the gates and the Judge enforce before anything
+is called done — not guarantees that every run already achieves them; the
+escape ledger (`benchmark/escapes.json`) records where they were missed:
 real login matched to your data, security rules deny-by-default deployed
 by CI, secrets never passing through chat, an initial admin account
 handed to you, analyze/test gates, metrics collecting from day one so you can see
@@ -30,7 +38,7 @@ create your repo/project, paste the deploy secret straight into its
 destination. Severino batches those, links them directly, and counts
 them as part of the cost, because your time is part of the product.
 
-## Quickstart (5 minutes to start)
+## Quickstart (clone and brief your agent)
 
 You need: a GitHub account, a Google account, and an AI coding agent
 (any harness that can read files and run tools).
@@ -49,11 +57,13 @@ You need: a GitHub account, a Google account, and an AI coding agent
    presents them batched with direct links — see
    [docs/human-steps-card.md](docs/human-steps-card.md) — and offers a
    browser-assisted route where you authenticate and it clicks.
-5. **Get the live URL.** CI builds and deploys; the Tester exercises every
-   acceptance criterion in the live app with an initial admin account
-   (credentials handed to you — change the password). "Done" means a
-   working app at a URL, tested, operable on day 2 without the agent,
-   not code in a folder.
+5. **Get the live URL.** CI builds and deploys; the Tester is required to
+   exercise every acceptance criterion in the live app with an initial
+   admin account (credentials handed to you — change the password), and
+   the Judge can fail "done" over unverified smoke, recovery, or export.
+   That bar is gate-enforced; the eval record shows it still catching
+   real defects, which is the point — and also why no release criterion
+   below is green yet.
 
 Built something and Severino missed a hole you had to point out? Run the
 retro: `skills/retro-spec-pr/SKILL.md` turns the lesson into an
@@ -88,6 +98,8 @@ Skills then trigger by description or explicitly, e.g.
 `/severino:write-spec`. The full contract stays in `AGENTS.md`; the
 plugin is the portable skills layer (Severino Lite), not the full
 Severino system; for agents, gates, and the template, clone the repo.
+Install from a local clone is validated; executing a skill end to end
+in a logged-in session is not yet proven.
 
 No agent handy? The template also works by hand:
 [templates/flutter-firebase/SETUP.md](templates/flutter-firebase/SETUP.md),
@@ -112,7 +124,7 @@ costing money.
 Most people do not need a code snippet. They need a friend who can take an idea, ask the right questions, design something simple, build it, test it, review it, and put it online. Severino packages that friend as:
 
 - **Agents** — specialized roles (orchestrator, spec, architect, UX designer, implementer, tester, reviewer, judge, deploy) that collaborate like a small software team.
-- **Skills** — procedural `SKILL.md` modules agents load on demand: how to write a spec, explore a repo, debug a failure, set up Firebase, write security rules, deploy with GitHub Actions.
+- **Skills** — 8 specific-knowledge / boundary `SKILL.md` modules agents load on demand: write a spec, severinify an existing project, retro a lesson back, author an agent/skill, demo video, set up Firebase, write security rules, deploy with GitHub Actions. Generic procedural skills (plan, implement, explore, review, debug, ship, api-design, security-review, write-tests) were retired 2026-12-25 after a pre-registered eval showed they did not pay their context cost.
 - **Templates** — opinionated, free-tier-friendly starting points. First target: **Flutter + Firebase + GitHub Actions**, so an app can be built by CI and deployed to Firebase Hosting at no cost.
 
 ## The free path (first template)
@@ -151,17 +163,32 @@ docs/         Architecture, catalog, and methodology
 - **State lives in the repo**, not in the context window: spec, design, progress, checklist, commits.
 - **Skills are hypotheses**: a skill must earn its context cost. Anti-pattern rules ("never do X") before examples.
 - **Free by default, honest about limits**: if a feature needs a paid tier, say so before building it.
-- **Model-agnostic**: agents and skills should work across models and harnesses.
+- **Model-agnostic**: agents and skills should work across models and harnesses. The eval Judge ran in the same model family as the builders (declared in the records), so cross-model performance is unmeasured.
 
 ## Status
 
-v0.1.0 — first end-to-end proof shipped 2026-12-12 (idea to live,
-tested app in one day; see the honest critiques in
-`docs/flow-critique-2026-12-12.md` and `docs/clean-room-2026-12-12.md`). Not yet stranger-proven: a clean-room run
-with fresh accounts, following only these docs, is the next gate. Skills
-are hypotheses until benchmark A/B data (n ≥ 3) says otherwise. See
-[docs/agents-and-skills.md](docs/agents-and-skills.md) for the catalog and
-[docs/benchmark.md](docs/benchmark.md) for the methodology.
+v0.2.0 (2026-12-26) — released by explicit owner revocation of the
+release bar, with all three pre-registered criteria red. The failures,
+exactly as measured:
+
+1. **Skills pay their context cost — FAIL.** Lean run brief 2: B − D −7
+   inside the 6,000-word context cap; brief 3 B − D +4 and evolution
+   B − D +16, both over cap. Nine generic procedural skills were retired
+   2026-12-25 on that evidence.
+2. **End-to-end eval win ≥2 of 3 briefs with no hard fail — FAIL.**
+   Official 0 in every decidable round, 0 of 3 briefs won, n < 3;
+   replicas ready, not run.
+3. **Repeated escapes ≤20% with zero repeated hard-fail — FAIL.**
+   Repeated-for-gate 45.0% (9/20), repeated-for-owner 45.0% (9/20),
+   2 repeated hard-fails over the last 20 escapes.
+
+The owner revoked the bar for this release only, on 2026-12-26, knowing
+none of the three criteria passes; the bar stays in force for the next
+release unless revoked again the same way. Not stranger-proven: no
+clean-room run with fresh accounts following only these docs has
+completed. See [docs/agents-and-skills.md](docs/agents-and-skills.md)
+for the catalog and [docs/benchmark.md](docs/benchmark.md) for the
+methodology, and `CHANGELOG.md` for the full 0.2.0 record.
 
 Apps scaffolded from a Severino template carry a small "Built with Severino" footer linking back here by default - free to use; an explicit owner opt-out recorded in `.severino/footer-opt-out.json` is the only exception, and it never blocks non-template, existing, internal, client, or headless projects.
 
