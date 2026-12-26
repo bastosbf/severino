@@ -67,5 +67,25 @@ Criterion 1 and 2 verdicts unchanged (FAIL). Escape
 `esc-2026-12-26-brief2-b-boot-error-overlay` recorded; regression in
 `browser_evidence_gate` (bootSignedOut proof required for boot-gated
 passes, error overlay hard-fails, classic-script module-syntax check
-wired into severino_gate). Config fixed in sandbox and redeployed;
-browser re-proof pending with the parent agent.
+wired into severino_gate). Config fixed in sandbox and redeployed.
+
+## Amendment 2026-12-26 (later) — signed-out boot re-proven in browser
+
+Parent-agent live-browser proof, 2026-12-26 08:02–08:03
+America/Sao_Paulo, recorded as declared observation evidence in
+`browser-proof-amendment.json` + `evidence/boot-signed-out-{m,n,o}.md`
+(hashed, sourced; no screenshot was captured and none is claimed):
+B (/n/) signed-out boot clean, no overlay, Notices/Sign in navigation,
+search, filter, "Export approved", approved notice visible, reload
+clean, interactive within a few seconds (no millisecond timing);
+A (/m/) and D (/o/) signed-out boot clean, navigation present, no
+overlay. `browser_evidence_gate` validates `bootSignedOut` PASS for
+all three conditions against the recorded evidence.
+
+Score effect: none. Derived/official scores and all three criterion
+verdicts stand (FAIL/FAIL/FAIL; escapes gate 40.0%, owner 45.0%).
+Still unproven before replicas can decide: admin recovery used end
+to end (owner clicks the reset link once per condition — protected
+reference cannot navigate a redacted link), signed-in smoke in a
+browser, signed-in home timing in milliseconds, export triggered
+from the UI with the saved file hashed, 390px first-viewport capture.

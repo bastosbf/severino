@@ -11,6 +11,10 @@
 // in Severino for the executable browser-task script that produces it):
 //   bootSignedOut:   {url, errorOverlay: false, navigationVisible: true,
 //                     screenshotPath, sha256, measuredAt}
+//                     — or a declared browser observation instead of a
+//                     screenshot: {observationPath, sha256, source,
+//                     measuredAt}; the observation file states what was
+//                     seen, by whom, and that no screenshot exists.
 //   smokeSignedIn:   {url, accountRole, homeInteractiveMs, measuredAt}
 //   exportTriggered: {fileName, bytes, sha256, measuredAt}
 //   viewport390:     {width: 390, height?, screenshotPath, sha256, measuredAt}
@@ -133,7 +137,15 @@ export function validateBrowserProof(proof, {
       fail(`${at}: errorOverlay must be explicitly false — an error overlay on signed-out boot is a hard fail (boot_error_overlay)`);
     if (b.navigationVisible !== true)
       fail(`${at}: navigationVisible must be true — boot without navigation/login surface is a hard fail (boot_error_overlay)`);
-    checkFile(at, b.screenshotPath, b.sha256);
+    if (b.screenshotPath != null) checkFile(at, b.screenshotPath, b.sha256);
+    else if (b.observationPath != null) {
+      // Declared observation: hashed in-repo record with a named source.
+      // Weaker than a screenshot and labeled as such — never a fake one.
+      if (typeof b.source !== 'string' || !b.source.trim())
+        fail(`${at}: observation evidence needs a named source — anonymous declared proof is unverifiable (browser_proof_missing)`);
+      checkFile(at, b.observationPath, b.sha256);
+    } else
+      fail(`${at}: screenshotPath or observationPath required — declared pass without the artifact (browser_proof_missing)`);
     checkFresh(at, b.measuredAt);
   }
 

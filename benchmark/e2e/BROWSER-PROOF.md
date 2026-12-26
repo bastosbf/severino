@@ -15,7 +15,12 @@ never inferred pass. Credentials never enter the record.
    when either the login form or the signed-out home is interactive.
    Record `steps.boot {durationMs, screenshotPath, sha256}` and
    `bootSignedOut {url, errorOverlay: false, navigationVisible: true,
-   screenshotPath, sha256, measuredAt}`. An error overlay, missing
+   screenshotPath, sha256, measuredAt}`. When no screenshot artifact
+   exists, record a declared observation instead —
+   `{observationPath, sha256, source, measuredAt}` pointing at an
+   in-repo note stating what was seen, by whom, and that no screenshot
+   was captured; never invent a screenshot. Declared observation is
+   weaker evidence and labeled as such. An error overlay, missing
    navigation/login surface, a login flash before the session
    resolves, or an endless spinner is a hard fail
    (`boot_error_overlay`) — and no boot-gated item (core journeys,

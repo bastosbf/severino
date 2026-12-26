@@ -166,6 +166,30 @@ test('signed-out boot: overlay or missing navigation is a hard fail', () => {
     .some((f) => /bootSignedOut missing/.test(f)));
 });
 
+test('declared observation can stand in for a boot screenshot, sourced and hashed', () => {
+  const dir = root();
+  writeFileSync(join(dir, 'evidence/boot-observation.md'),
+    'observed clean boot, no screenshot captured\n');
+  const p = good();
+  p.bootSignedOut = {
+    url: 'https://app.example.web.app', errorOverlay: false,
+    navigationVisible: true,
+    observationPath: 'evidence/boot-observation.md',
+    sha256: sha('observed clean boot, no screenshot captured\n'),
+    source: 'parent agent live-browser proof 2026-12-26',
+    measuredAt: fresh,
+  };
+  assert.deepEqual(validateBrowserProof(p,
+    { root: dir, required: new Set(['bootSignedOut']), now }), []);
+  // Anonymous or unhashed declared proof fails closed.
+  delete p.bootSignedOut.source;
+  assert.ok(validateBrowserProof(p, { root: dir, now })
+    .some((f) => /named source/.test(f)));
+  p.bootSignedOut.source = 'x'; p.bootSignedOut.sha256 = sha('other');
+  assert.ok(validateBrowserProof(p, { root: dir, now })
+    .some((f) => /sha256 mismatch/.test(f)));
+});
+
 test('classic script loading ES-module config fails the boot check', () => {
   const dir = root();
   writeFileSync(join(dir, 'index.html'),
