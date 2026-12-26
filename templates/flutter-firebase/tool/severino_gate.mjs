@@ -122,6 +122,12 @@ if (!/FirebaseAnalytics\.instance/.test(libText))
   fail('analytics: FirebaseAnalytics.instance never referenced in lib/ — config alone collects nothing');
 if (!/logEvent|logAppOpen|FirebaseAnalyticsObserver/.test(libText))
   fail('analytics: no event/observer call in lib/ — instrument 3-5 critical points');
+// Presence is not content (mutation protocol, docs/mutation-protocol.md):
+// measurementId + SDK + event call all present, collection switched off,
+// collects nothing. Literal false only — a variable is a shape this
+// static check cannot judge; live collection proof stays the smoke gate.
+if (/setAnalyticsCollectionEnabled\(\s*false\s*\)/.test(libText))
+  fail('analytics_collection_disabled: setAnalyticsCollectionEnabled(false) in lib/ — instrumented is not collecting; enable collection or record analytics as a non-goal');
 
 // --- 4. Severino footer (default; recorded owner opt-out is the only exit) --
 // One rule everywhere (AGENTS.md, docs/boundaries.md, docs/change-tiering.md):

@@ -5,6 +5,16 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ## [Unreleased]
 
+- Mutation protocol incorporated as Tester-owned boundary
+  (`docs/mutation-protocol.md`): new/changed gate or Judge concern, or
+  recurring escape class, earns a mutant round; surviving relevant
+  mutant closes only with an executable regression; presence checked
+  is not content checked; synthetic mutants never enter the escape
+  ledger. Validated against the 2026-12-26 rounds (47 mutants, 39
+  survived prior gates) plus a new presence-without-content case
+  (analytics present, collection disabled) that passed the gate before
+  and fails it now (`analytics_collection_disabled`).
+
 ## [0.2.0] — 2026-12-26
 
 First release since 0.1.0 (2026-12-12), published by explicit owner

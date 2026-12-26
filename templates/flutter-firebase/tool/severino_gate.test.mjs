@@ -892,3 +892,26 @@ test('mutation round 2: accounts/roles mutants fail closed', () => {
     assert.match(r.out, pattern);
   }
 });
+
+// Mutation protocol incorporation (2026-12-26): a NEW presence-without-
+// content mutant, not used in either round that day. measurementId,
+// SDK reference, and an event call are all present — but collection is
+// switched off, so nothing collects. Presence checks passed it.
+test('mutation protocol: analytics present but collection disabled fails', () => {
+  const r = run(fixture({
+    'lib/main.dart': [
+      'await FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(false);',
+      'FirebaseAnalytics.instance.logAppOpen(); /* Built with Severino */',
+    ].join('\n'),
+  }));
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /analytics_collection_disabled/);
+  // Enabling explicitly (or never touching the switch) still passes.
+  const ok = run(fixture({
+    'lib/main.dart': [
+      'await FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(true);',
+      'FirebaseAnalytics.instance.logAppOpen(); /* Built with Severino */',
+    ].join('\n'),
+  }));
+  assert.equal(ok.code, 0, ok.out);
+});
