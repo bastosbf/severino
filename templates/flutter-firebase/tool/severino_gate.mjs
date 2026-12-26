@@ -158,7 +158,10 @@ if (!/logEvent|logAppOpen|FirebaseAnalyticsObserver/.test(libText))
 // transient events become persistent stacked notice walls. Fail closed.
 for (const p of textFiles.filter((f) => rel(f).startsWith('lib/'))) {
   const r = rel(p);
-  const text = read(p);
+  // Strip comments: naming the banned widget in a doc comment is not
+  // using it (the template itself failed its own gate on this).
+  const text = read(p).replace(/\/\*[\s\S]*?\*\//g, '')
+    .split('\n').filter((l) => !/^\s*\/\//.test(l)).join('\n');
   if (/\bMaterialBanner\b/.test(text))
     fail(`feedback: MaterialBanner in ${r} — use AppNoticeBar (capped, max 1, dismissible) or showAppFeedback`);
   if (r !== 'lib/shell/app_feedback.dart' && /\bSnackBar\s*\(/.test(text))
@@ -323,6 +326,83 @@ for (const f of checkReferenceData(root)) fail(f);
   }
 }
 
+// --- 4b7. Mutation-experiment regressions (2026-12-26, boot/login) --------
+// ACH-style mutants injected into an instantiated template copy; each
+// check below kills a mutant that survived every prior gate. Synthetic
+// mutants are not escapes — they buy evidence about gate coverage.
+{
+  const mainPath = join(root, 'lib/main.dart');
+  const main = existsSync(mainPath) ? read(mainPath) : '';
+  // M1: Firebase used but never initialized boots into the error overlay.
+  if (/FirebaseAuth\.instance|FirebaseFirestore\.instance/.test(libText) &&
+      !/Firebase\.initializeApp\s*\(/.test(main))
+    fail('boot: lib/main.dart never calls Firebase.initializeApp — config not loaded, first FirebaseAuth/Firestore touch throws (boot_config_not_loaded)');
+  // M3: auth stream rendered without a waiting state flashes login while
+  // the persisted session restores.
+  for (const p of textFiles.filter((f) => rel(f).startsWith('lib/'))) {
+    const text = read(p);
+    const authIdx = text.search(/authStateChanges\s*\(\)/);
+    if (authIdx >= 0) {
+      const window_ = text.slice(authIdx, authIdx + 800);
+      const waitingAt = window_.search(/ConnectionState\.waiting/);
+      const signInAt = window_.search(/SignInPage|user == null/);
+      if (waitingAt < 0 || (signInAt >= 0 && waitingAt > signInAt))
+        fail(`boot: ${rel(p)} renders authStateChanges without a waiting state before the signed-out branch — restored session flashes the login form (login_flash)`);
+    }
+  }
+  // M2: boot error overlay whose retry is never shown is a dead end.
+  const indexHtml = existsSync(join(root, 'web/index.html'))
+    ? read(join(root, 'web/index.html')) : '';
+  if (/id="boot-retry"/.test(indexHtml) &&
+      !/boot-retry'\)\.classList\.add\('show'\)|bootRetry[^\n]*classList\.add/.test(indexHtml))
+    fail('boot: boot-retry exists but is never shown on boot timeout — error overlay without exit (boot_error_no_exit)');
+  // M9: route ID parsed then dropped (page = const AuthGate()) opens
+  // home pretending the deep link worked; the global doc(<id>) check
+  // above cannot see the discard. The parsed ID variable must be used
+  // in a constructor/named argument in the same file.
+  for (const p of textFiles.filter((f) => rel(f).startsWith('lib/'))) {
+    const text = read(p);
+    for (const m of text.matchAll(
+        /\bfinal\s+(\w*[Ii]d\w*)\s*=\s*\w*[Ff]romRoute\s*\(/g)) {
+      const rest = text.slice(m.index + m[0].length);
+      if (!new RegExp(`\\b${m[1]}\\s*:\\s*${m[1]}\\b|\\(\\s*${m[1]}\\s*\\)|\\b\\w+\\(\\s*${m[1]}\\b`).test(rest))
+        fail(`deep-link: ${rel(p)} parses ${m[1]} from the route then never passes it on — deep link ignores its ID (deep_link_ignores_id)`);
+    }
+  }
+  // M10: async helper called with an empty success message is export/
+  // action without feedback wearing a feedback costume.
+  for (const p of textFiles.filter((f) => rel(f).startsWith('lib/'))) {
+    const lines = read(p).split('\n');
+    lines.forEach((line, i) => {
+      if (/\b_run\s*\(/.test(line) || /^\s*\}\s*,\s*''\s*\)\s*;/.test(line))
+        if (/,\s*''\s*\)\s*;/.test(line))
+          fail(`feedback: ${rel(p)}:${i + 1} async action completes with empty success feedback — user sees nothing (export_no_feedback)`);
+    });
+  }
+  // M5: optional-login declaration. Without a declared auth model no
+  // gate can tell mandatory login (PII app) from a public read blocked
+  // by an auth gate. Apps declare .severino/auth.json
+  // {"login":"optional","publicHome":"lib/<page>.dart"}; the declared
+  // public home must not be the AuthGate, and boot must resolve
+  // signed-out (hideDomLogin post-frame, checked in 4b1d shape).
+  const authDeclPath = join(root, '.severino/auth.json');
+  if (existsSync(authDeclPath)) {
+    let decl;
+    try { decl = JSON.parse(read(authDeclPath)); }
+    catch { fail('auth: .severino/auth.json is not valid JSON'); }
+    if (decl?.login === 'optional') {
+      const app = existsSync(join(root, 'lib/app.dart'))
+        ? read(join(root, 'lib/app.dart')) : '';
+      if (!decl.publicHome || !existsSync(join(root, decl.publicHome)))
+        fail('auth: login optional declared but publicHome missing/not found — declare the signed-out home (optional_login_blocks_public)');
+      else if (/home\s*:\s*(?:const\s+)?AuthGate\b/.test(app) ||
+               /page\s*=\s*(?:const\s+)?AuthGate\s*\(\s*\)\s*;/.test(app) &&
+               !app.includes(decl.publicHome.split('/').pop().replace('.dart', '')))
+        fail('auth: login optional declared but home routes through AuthGate — public read blocked by login (optional_login_blocks_public)');
+    }
+  }
+}
+
 // --- 4c. Context budget (always-loaded prose caps, fail-closed) ------------
 // AGENTS.md < 1,200 words, each skills/*/SKILL.md < 600, when present.
 // Detail belongs in docs/ loaded on demand.
@@ -348,8 +428,12 @@ if (existsSync(join(root, 'firestore.rules'))) {
   else if (!/assertFails/.test(read(rulesTest)))
     fail('rules: test/rules.test.mjs has no assertFails — deny cases unproven');
   const rules = read(join(root, 'firestore.rules'));
-  if (/allow\s+read,\s*write:\s*if\s+true/.test(rules))
-    fail('rules: firestore.rules is open (allow read, write: if true) — test mode must never ship');
+  // Any unconditional allow, any verb set, any path (mutation
+  // 2026-12-26: `allow read: if true` on one collection survived the
+  // exact-shape regex). Public-by-design data needs a declared
+  // exception, not an open rule.
+  for (const m of rules.matchAll(/\ballow\s+[\w,\s]+:\s*if\s+true\s*;/g))
+    fail(`rules: firestore.rules has an unconditional allow (${m[0].trim()}) — deny-by-default, test mode must never ship (open_rules_path)`);
   // A match segment is a literal OR one wildcard ({id} / {rest=**}),
   // never a mix: /foo_{id=**} does not compile, and rules that do not
   // compile must fail here, not silently hold back a deploy in CI.
@@ -381,6 +465,11 @@ if (existsSync(join(root, 'firestore.rules'))) {
     [/match \/auditLogs\//, 'accounts: firestore.rules has no auditLogs collection'],
     [/auditLogs[\s\S]{0,4000}allow update, delete: if false/,
       'accounts: auditLogs must be immutable (allow update, delete: if false)'],
+    // Mutation 2026-12-26: dropping the bootstrap locks from the admin
+    // branch reopens first-registrant claim forever; presence checks
+    // passed. The one-time guard must be in the rules text.
+    [/!exists\(\/databases\/\$\(database\)\/documents\/setup\/bootstrap\)/,
+      'accounts: admin claim has no one-time bootstrap guard (!exists setup/bootstrap) — first registrant can claim admin after setup (admin_claim_open)'],
   ]) if (!re.test(rules)) fail(msg);
   for (const [re, msg] of [
     [/'memberships'/, "accounts: lib/ never reads 'memberships' — roles exist only on paper"],

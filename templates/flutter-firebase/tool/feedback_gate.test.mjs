@@ -128,3 +128,14 @@ test('the template itself passes the feedback gate', () => {
   const templateRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
   assert.deepEqual(checkFeedbackGate(templateRoot), []);
 });
+
+// Mutation experiment 2026-12-26: raw error returned from the DOM-login
+// bridge catch, and rendered by the DOM form JS, both survived.
+test('raw provider error returned from catch fails (mutation)', () => {
+  assert.ok(kinds(`
+    Future<String?> signIn() async {
+      try { await auth.signIn(); return null; }
+      on FirebaseAuthException catch (e) { return e.message; }
+    }
+  `).includes('raw_provider_error'));
+});

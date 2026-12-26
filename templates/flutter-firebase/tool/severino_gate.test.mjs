@@ -31,7 +31,8 @@ function fixture(overrides = {}) {
     ].join('\n'),
     'firestore.rules': [
       'match /setup/bootstrap { allow read: if request.auth != null; }',
-      'match /memberships/{uid} { allow read: if request.auth.uid == uid; }',
+      'match /memberships/{uid} { allow read: if request.auth.uid == uid;',
+      '  allow create: if !exists(/databases/$(database)/documents/setup/bootstrap); }',
       'match /invites/{email} { allow read: if false; }',
       'match /auditLogs/{id} { allow read: if false;',
       '  allow update, delete: if false; }',
@@ -686,4 +687,44 @@ test('browser proof: pass items without browserProof fail, --browser-proof requi
     ['--evidence']);
   assert.equal(rs.code, 1);
   assert.match(rs.out, /browser_proof_stale/);
+});
+
+// Mutation experiment 2026-12-26 (boot/login, ACH-style): each mutant
+// below survived every prior gate on an instantiated template copy.
+test('mutation: boot/login mutants fail closed', () => {
+  const cases = [
+    [{ 'lib/main.dart': 'FirebaseAuth.instance; FirebaseAnalytics.instance.logAppOpen(); /* Built with Severino */' },
+     /boot_config_not_loaded/],
+    [{ 'lib/auth_gate.dart': 'stream: FirebaseAuth.instance.authStateChanges(), builder: (c, s) => user == null ? const SignInPage() : Home()' },
+     /login_flash/],
+    [{ 'web/index.html': '<div id="boot"></div><button id="boot-retry">TRY AGAIN</button>' },
+     /boot_error_no_exit/],
+    [{ 'firestore.rules': [
+        'match /setup/bootstrap { allow read: if request.auth != null; }',
+        'match /memberships/{uid} { allow create: if !exists(/databases/$(database)/documents/setup/bootstrap); }',
+        'match /invites/{email} { allow read: if false; }',
+        'match /auditLogs/{id} { allow update, delete: if false; }',
+        'match /notes/{id} { allow read: if true; }',
+      ].join('\n') },
+     /open_rules_path/],
+    [{ 'firestore.rules': [
+        'match /setup/bootstrap { allow read: if request.auth != null; }',
+        'match /memberships/{uid} { allow create: if request.resource.data.role == "admin"; }',
+        'match /invites/{email} { allow read: if false; }',
+        'match /auditLogs/{id} { allow update, delete: if false; }',
+      ].join('\n') },
+     /admin_claim_open/],
+    [{ 'lib/app.dart': 'final noteId = noteIdFromRoute(name); page = const AuthGate();' },
+     /deep_link_ignores_id/],
+    [{ 'lib/admin_page.dart': "Future<void> _export() async { await _run(() async {}, ''); }" },
+     /export_no_feedback/],
+    [{ '.severino/auth.json': '{"login":"optional","publicHome":"lib/routes.dart"}',
+       'lib/app.dart': 'home: const AuthGate(),' },
+     /optional_login_blocks_public/],
+  ];
+  for (const [overrides, pattern] of cases) {
+    const r = run(fixture(overrides));
+    assert.equal(r.code, 1, JSON.stringify(overrides));
+    assert.match(r.out, pattern);
+  }
 });

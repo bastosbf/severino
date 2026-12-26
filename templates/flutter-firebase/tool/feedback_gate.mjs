@@ -196,6 +196,17 @@ export function analyzeFeedbackSource(source, file = 'lib/page.dart') {
         `raw error (${raw[0].trim()}) assigned to a visible error/message slot — map it with friendlyErrorMessage(...) first`);
   }
 
+  // Returned raw from a catch (mutation experiment 2026-12-26: the DOM
+  // login bridge returns the string it renders, so `return e.message`
+  // reached the user without touching any sink above).
+  for (const m of text.matchAll(
+      /\breturn\s+([A-Za-z_][\w.]*)\.(?:message|code)\b|\breturn\s+([A-Za-z_]\w*)\.toString\s*\(\s*\)/g)) {
+    const path = m[1] ?? m[2] ?? '';
+    if (errorVar(path.split('.')[0]) || /\.(?:error|exception)$/.test(path))
+      fail('raw_provider_error', m.index,
+        `raw error (${m[0].trim()}) returned to a caller that renders it — map it with friendlyErrorMessage(...) first`);
+  }
+
   // --- async_without_feedback ---------------------------------------
   const methods = new Map();
   for (const m of text.matchAll(
@@ -312,6 +323,18 @@ export function checkFeedbackGate(root) {
   for (const p of walk(join(root, 'lib'))) {
     const rel = relative(root, p).split(sep).join('/');
     failures.push(...analyzeFeedbackSource(readFileSync(p, 'utf8'), rel));
+  }
+  // DOM login surface (mutation experiment 2026-12-26): web sign-in is
+  // a real DOM form, so its JS error path is user-visible too —
+  // showError(e.message) renders the raw provider error exactly like
+  // the Dart sink. Scan web/index.html for raw error rendering.
+  const indexHtml = join(root, 'web/index.html');
+  if (existsSync(indexHtml)) {
+    const html = readFileSync(indexHtml, 'utf8');
+    for (const m of html.matchAll(
+        /\bshowError\s*\(\s*([A-Za-z_$][\w$]*)\.(?:message|code)\b|\.textContent\s*=\s*([A-Za-z_$][\w$]*)\.(?:message|code)\b/g))
+      failures.push(
+        `feedback raw_provider_error web/index.html:${lineOf(html, m.index)} — DOM login renders raw error (${m[0].trim()}); show objective copy, never the provider message`);
   }
   return failures;
 }
