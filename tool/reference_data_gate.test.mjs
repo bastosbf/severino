@@ -22,7 +22,7 @@ test('featured-only without reason fails; with reason passes', () => {
   assert.ok(checkReferenceData(bad).length > 0);
   const good = seedDir({
     coverage: { scope: 'featured-only', totalKnown: 300, collected: 40, reason: 'source exposes featured items only; full catalog has no addressable pages' },
-    items: [],
+    items: Array.from({ length: 40 }, (_, i) => ({ id: i + 1 })),
   });
   assert.deepEqual(checkReferenceData(good), []);
 });
@@ -30,11 +30,20 @@ test('featured-only without reason fails; with reason passes', () => {
 test('full-catalog claim with partial collection fails; complete passes', () => {
   const bad = seedDir({ coverage: { scope: 'full-catalog', totalKnown: 300, collected: 40 }, items: [] });
   assert.ok(checkReferenceData(bad).some((f) => f.includes('full-catalog')));
-  const good = seedDir({ coverage: { scope: 'full-catalog', totalKnown: 300, collected: 300 }, items: [] });
+  const good = seedDir({ coverage: { scope: 'full-catalog', totalKnown: 300, collected: 300 }, items: Array.from({ length: 300 }, (_, i) => ({ id: i + 1 })) });
   assert.deepEqual(checkReferenceData(good), []);
 });
 
 test('no seed directory passes (nothing collected, nothing claimed)', () => {
   const root = mkdtempSync(join(tmpdir(), 'ref-data-'));
   assert.deepEqual(checkReferenceData(root), []);
+});
+
+test('mutation round 2: collected diverging from items and duplicate ids fail', () => {
+  const short = seedDir({ coverage: { scope: 'full-catalog', totalKnown: 3, collected: 3 }, items: [{ id: 'a' }] });
+  assert.ok(checkReferenceData(short).some((f) => f.includes('items carried')));
+  const dup = seedDir({ coverage: { scope: 'full-catalog', totalKnown: 3, collected: 3 }, items: [{ id: 'a' }, { id: 'a' }, { id: 'b' }] });
+  assert.ok(checkReferenceData(dup).some((f) => f.includes('duplicate item id')));
+  const noItems = seedDir({ coverage: { scope: 'full-catalog', totalKnown: 3, collected: 3 } });
+  assert.ok(checkReferenceData(noItems).some((f) => f.includes('items must be an array')));
 });

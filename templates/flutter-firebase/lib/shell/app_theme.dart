@@ -18,11 +18,42 @@ abstract final class AppTheme {
         border: OutlineInputBorder(),
         filled: true,
       ),
+      // 48dp tap targets for every control family, pinned here so no
+      // screen has to remember: Material defaults leave text and
+      // segmented buttons and chips at 32-40dp, which is exactly how
+      // a nav-pill row ships under the 44dp Judge floor. The feedback
+      // gate (theme_targets) fails if any family loses its pin.
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
       ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(minimumSize: const Size(48, 48)),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+      ),
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          minimumSize: WidgetStatePropertyAll(Size(48, 48)),
+        ),
+      ),
+      chipTheme: const ChipThemeData(
+        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+      ),
+      checkboxTheme: const CheckboxThemeData(
+        materialTapTargetSize: MaterialTapTargetSize.padded,
+      ),
+      radioTheme: const RadioThemeData(
+        materialTapTargetSize: MaterialTapTargetSize.padded,
+      ),
+      switchTheme: const SwitchThemeData(
+        materialTapTargetSize: MaterialTapTargetSize.padded,
       ),
       cardTheme: CardThemeData(
         elevation: 0,

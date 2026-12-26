@@ -62,7 +62,7 @@ test('csv without formula neutralization fails; csvSafe passes', () => {
   assert.ok(failsWith(bad, 'csv_formula_injection'));
   const good = app({
     'a.dart': `final csv = rows.map(csvSafeRow).join('\\n'); // export.csv`,
-    'csv_export.dart': `String csvSafeCell(Object? v) => '$v';`,
+    'csv_export.dart': `String csvSafeCell(Object? v) { var c = '$v'; if (c.isNotEmpty && '=+-@'.contains(c[0])) c = \"'$c\"; return c; }`,
   });
   assert.equal(checkDataSafety(good).length, 0);
 });
@@ -90,4 +90,22 @@ test('restore in one batch fails; chunked restore passes', () => {
 test('the template itself passes the data-safety gate', () => {
   const templateRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
   assert.deepEqual(checkDataSafety(templateRoot), []);
+});
+
+test('mutation round 2: emptied csv set, false truncation flag, huge limit, analytics PII fail', () => {
+  const emptied = app({
+    'a.dart': `final csv = rows.map(csvSafeRow).join('\n'); // export.csv`,
+    'csv_export.dart': `String csvSafeCell(Object? v) { var c = '$v'; if (c.isNotEmpty && ''.contains(c[0])) c = "'$c"; return c; }`,
+  });
+  assert.ok(failsWith(emptied, 'csv_formula_injection'));
+  const flag = app({ 'a.dart': `
+    final audit = await db.collection('auditLogs').limit(500).get();
+    final payload = {'auditLogsTruncated': false};` });
+  assert.ok(failsWith(flag, 'silent_truncation_list_and_export'));
+  const huge = app({ 'a.dart': `final s = db.collection('items').limit(10000).snapshots();` });
+  assert.ok(failsWith(huge, 'unbounded_collection_listeners'));
+  const pii = app({ 'a.dart': `analytics.logEvent(name: 'note_created', parameters: {'email': user.email});` });
+  assert.ok(failsWith(pii, 'analytics_pii_parameter'));
+  const clean = app({ 'a.dart': `analytics.logEvent(name: 'note_created', parameters: {'source': 'home'});` });
+  assert.equal(checkDataSafety(clean).length, 0);
 });

@@ -18,6 +18,11 @@
 //     formula characters (= + - @ tab CR) via a csvSafe-style helper.
 //   restore_single_batch_cap — restore/import writing through one
 //     batch with no chunking; above the batch cap it fails entirely.
+//   Mutation round 2 (2026-12-26, data/reference): a csvSafe helper
+//   whose formula-prefix set was emptied, a truncation flag hardcoded
+//   false, a listener limit raised to 10000, and an analytics event
+//   carrying an email parameter all survived — presence of the helper,
+//   flag, limit, and event was checked, never their content.
 //
 // Usage: node tool/data_safety_gate.mjs [--root <dir>]
 // Also imported by tool/severino_gate.mjs (CI + prepush, fail-closed).
@@ -48,6 +53,23 @@ export function checkDataSafety(root) {
   const persistenceOn =
     /persistenceEnabled:\s*true|enablePersistence\s*\(|Settings\([^)]*cacheSizeBytes/.test(libText);
 
+  // csv helper content (mutation round 2): naming csvSafe is not
+  // neutralizing. The formula-prefix set (= + - @) must exist as a
+  // literal/regex class in a helper file, comments stripped, and a
+  // defined helper must neutralize even before its first caller —
+  // the template ships csvSafeCell ahead of any CSV export.
+  {
+    const helperFiles = [...texts.entries()].filter(([, t]) =>
+      /csvSafe|sanitizeCsv|neutralizeFormula|formulaSafe/i.test(t));
+    const formulaSetPresent = helperFiles.some(([, t]) =>
+      t.split('\n').filter((l) => !/^\s*\/\//.test(l)).some((l) =>
+        /['"][^'"\n]*=[^'"\n]*\+[^'"\n]*-[^'"\n]*@|\[=[^\]\n]*\+[^\]\n]*-[^\]\n]*@/.test(l)));
+    const helperDefined = helperFiles.some(([, t]) =>
+      /\b(?:String|bool)\s+\w*(?:csvSafe|sanitizeCsv|neutralizeFormula|formulaSafe)\w*\s*\(/i.test(t));
+    if (helperDefined && !formulaSetPresent)
+      failures.push(`data-safety csv_formula_injection ${rel(helperFiles[0][0])} — csvSafe helper exists but no formula-prefix set (= + - @) in lib/; the helper neutralizes nothing`);
+  }
+
   for (const [p, text] of texts) {
     const at = (idx) => `${rel(p)}:${lineOf(text, idx)}`;
 
@@ -73,6 +95,9 @@ export function checkDataSafety(root) {
       if (/\.doc\s*\(/.test(chain)) continue; // single document
       if (!/\.limit\s*\(/.test(chain))
         failures.push(`data-safety unbounded_collection_listeners ${at(m.index)} — collection listener without .limit( in the chain`);
+      const limitN = chain.match(/\.limit\s*\(\s*(\d+)\s*\)/);
+      if (limitN && Number(limitN[1]) > 1000)
+        failures.push(`data-safety unbounded_collection_listeners ${at(m.index)} — .limit(${limitN[1]}) is not a bound; page or disclose instead of raising the cap`);
     }
 
     // silent_truncation_list_and_export
@@ -94,6 +119,18 @@ export function checkDataSafety(root) {
     const buildsCsv = /\.csv\b|text\/csv|ListToCsv|csvRows|toCsv\s*\(/i.test(text);
     if (buildsCsv && !/csvSafe|sanitizeCsv|neutralizeFormula|formulaSafe/i.test(libText))
       failures.push(`data-safety csv_formula_injection ${rel(p)} — CSV built with no formula-neutralizing helper (csvSafe) in lib/`);
+
+    // Truncation flag hardcoded false next to a capped query: the
+    // export claims completeness it cannot know.
+    if (/\.limit\s*\(/.test(text)
+        && /['"]?\w*[Tt]runcated['"]?\s*:\s*false\b/.test(text))
+      failures.push(`data-safety silent_truncation_list_and_export ${rel(p)} — truncation flag hardcoded false beside a .limit( query; compute it from the page size`);
+
+    // Analytics PII: event parameters naming a person. Metrics are
+    // 3-5 snake_case events, no PII in names or parameters.
+    for (const m of text.matchAll(
+        /\b(?:logEvent|log)\s*\([^;]*?['"](email|phone|cpf|ssn|password|address|full_name|user_name)['"]\s*:/g))
+      failures.push(`data-safety analytics_pii_parameter ${at(m.index)} — analytics parameter '${m[1]}' carries PII; events name actions, never people`);
 
     // restore_single_batch_cap
     if (/\b(restore|importData|importBackup)\b/i.test(text) && /\.batch\s*\(\)/.test(text)

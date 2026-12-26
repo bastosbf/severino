@@ -57,6 +57,26 @@ export function checkReferenceData(root) {
       catch { failures.push(`reference-data ${rel}: invalid JSON`); continue; }
       const cov = data && !Array.isArray(data) ? data.coverage : null;
       failures.push(...checkCoverage(cov, rel));
+      // Mutation round 2 (2026-12-26): coverage numbers were never
+      // checked against the items actually carried — collected=300
+      // full-catalog over an empty/short items array passed, as did
+      // duplicate item ids inflating the count. Collected is derived
+      // at collection time; the gate re-derives it here.
+      if (cov && !Array.isArray(data?.items))
+        failures.push(`reference-data ${rel}: items must be an array — a coverage claim without the items is unverifiable`);
+      else if (cov && Number.isFinite(cov.collected)
+          && cov.collected !== data.items.length)
+        failures.push(`reference-data featured_only_reference_data ${rel}: coverage.collected ${cov.collected} != items carried ${data.items.length} — collected is derived from items, never declared over them`);
+      if (Array.isArray(data?.items)) {
+        const seen = new Set();
+        for (const item of data.items) {
+          const id = item?.id ?? item?.slug ?? item?.key;
+          if (id === undefined || id === null) continue;
+          if (seen.has(id))
+            failures.push(`reference-data ${rel}: duplicate item id '${id}' — duplicates inflate coverage and shadow each other`);
+          seen.add(id);
+        }
+      }
     }
   }
   return failures;

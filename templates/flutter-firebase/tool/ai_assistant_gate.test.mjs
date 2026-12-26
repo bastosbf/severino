@@ -57,7 +57,7 @@ test('no evidence fails closed', () =>
 
 function fixture(manifestOverrides = {}, evalOverrides = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'ai-assistant-gate-'));
-  const cases = REQUIRED_EVAL_CLASSES.map((cls, i) => ({ id: `case-${i}`, class: cls }));
+  const cases = REQUIRED_EVAL_CLASSES.map((cls, i) => ({ id: `case-${i}`, class: cls, input: `user turn ${cls}`, expect: `behavior ${cls}` }));
   const files = {
     '.severino/ai-assistant.json': JSON.stringify({
       understanding: 'model',
@@ -74,7 +74,8 @@ function fixture(manifestOverrides = {}, evalOverrides = {}) {
     }),
     'eval/cases.json': JSON.stringify(evalOverrides.cases ?? cases),
     'eval/results.json': JSON.stringify(evalOverrides.results ?? {
-      runAt: new Date().toISOString(),
+      runAt: new Date().toISOString(), model: 'demo-model-1',
+      path: 'live-assistant-endpoint', mockOnly: false,
       results: cases.map((c) => ({ id: c.id, result: 'pass' })),
     }),
   };
@@ -118,18 +119,18 @@ test('fast-error timeout budgets fail', () => {
 
 test('uncovered eval class, failing case, stale and mock-only results fail', () => {
   const cases = REQUIRED_EVAL_CLASSES.slice(1)
-    .map((cls, i) => ({ id: `case-${i}`, class: cls }));
+    .map((cls, i) => ({ id: `case-${i}`, class: cls, input: 'turn', expect: 'behavior' }));
   assert.ok(checkAiAssistant(fixture({}, { cases,
-    results: { runAt: new Date().toISOString(),
+    results: { runAt: new Date().toISOString(), model: 'm', path: 'live',
       results: cases.map((c) => ({ id: c.id, result: 'pass' })) } }))
     .some((x) => x.includes('typo_slang')));
-  const all = REQUIRED_EVAL_CLASSES.map((cls, i) => ({ id: `case-${i}`, class: cls }));
+  const all = REQUIRED_EVAL_CLASSES.map((cls, i) => ({ id: `case-${i}`, class: cls, input: 'turn', expect: 'behavior' }));
   assert.ok(checkAiAssistant(fixture({}, {
-    results: { runAt: new Date().toISOString(),
+    results: { runAt: new Date().toISOString(), model: 'm', path: 'live',
       results: all.map((c) => ({ id: c.id, result: c.class === 'timeout_provider_down' ? 'fail' : 'pass' })) } }))
     .some((x) => x.includes('did not pass')));
   assert.ok(checkAiAssistant(fixture({}, {
-    results: { runAt: '2020-01-01T00:00:00Z', mockOnly: true,
+    results: { runAt: '2020-01-01T00:00:00Z', mockOnly: true, model: 'm', path: 'live',
       results: all.map((c) => ({ id: c.id, result: 'pass' })) } }))
     .length >= 2);
 });
@@ -139,4 +140,31 @@ test('limited-mode fallback without provider fails', () => {
     .some((x) => x.includes('assistant-unavailable')));
   assert.ok(checkAiAssistant(fixture({ noProviderBehavior: undefined }))
     .some((x) => x.includes('noProviderBehavior')));
+});
+
+test('mutation round 2: duplicate ids, vacuous cases, mock model, keyword pre-router fail', () => {
+  const dupCases = REQUIRED_EVAL_CLASSES.map((cls, i) => ({
+    id: i === 1 ? 'case-0' : `case-${i}`, class: cls, input: 'turn', expect: 'behavior' }));
+  assert.ok(checkAiAssistant(fixture({}, { cases: dupCases,
+    results: { runAt: new Date().toISOString(), model: 'm', path: 'live',
+      results: dupCases.slice(1).map((c) => ({ id: c.id, result: 'pass' })) } }))
+    .some((x) => x.includes('duplicate eval case id')));
+  const vacuous = REQUIRED_EVAL_CLASSES.map((cls, i) => ({ id: `case-${i}`, class: cls }));
+  assert.ok(checkAiAssistant(fixture({}, { cases: vacuous }))
+    .some((x) => x.includes('needs input and expect')));
+  const all = REQUIRED_EVAL_CLASSES.map((cls, i) => ({ id: `case-${i}`, class: cls, input: 'turn', expect: 'behavior' }));
+  assert.ok(checkAiAssistant(fixture({}, {
+    results: { runAt: new Date().toISOString(), model: 'mock-model', path: 'mock-endpoint', mockOnly: false,
+      results: all.map((c) => ({ id: c.id, result: 'pass' })) } }))
+    .some((x) => x.includes('names a mock')));
+  const dir = fixture();
+  mkdirSync(join(dir, 'lib'), { recursive: true });
+  writeFileSync(join(dir, 'lib', 'assistant_router.dart'),
+    "String? route(String t) { if (t.contains('price')) return 'See the list.'; return null; }");
+  assert.ok(checkAiAssistant(dir).some((x) => x.includes('deterministic_understanding')));
+  const declared = fixture({ deterministicShortcut: { identicalOutcome: true, escalatesToModel: true } });
+  mkdirSync(join(declared, 'lib'), { recursive: true });
+  writeFileSync(join(declared, 'lib', 'assistant_router.dart'),
+    "String? route(String t) { if (t.contains('price')) return 'See the list.'; return null; }");
+  assert.deepEqual(checkAiAssistant(declared), []);
 });

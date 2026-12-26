@@ -18,6 +18,9 @@
      "evidence": "rules tests: claim, invite, revoke, last-admin, audit; live Admin journey"},
     {"entity": "account", "actor": "admin", "action": "export",
      "states": ["empty", "full"], "status": "included",
-     "evidence": "admin JSON export opened; export audited"}
+     "evidence": "admin JSON export opened; export audited"},
+    {"entity": "note", "actor": "visitor", "action": "read",
+     "states": ["no-permission"], "status": "non-goal",
+     "reason": "notes are private to their owner; visitors sign in first"}
   ]
 }

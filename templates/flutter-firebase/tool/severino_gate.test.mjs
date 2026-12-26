@@ -18,6 +18,20 @@ function fixture(overrides = {}) {
   const files = {
     'lib/firebase_options.dart': "measurementId: 'G-ABC123XYZ', projectId: 'real-app'",
     'lib/main.dart': 'FirebaseAnalytics.instance.logAppOpen(); /* Built with Severino */',
+    // Clean app = theme pins 48dp for every control family
+    // (feedback gate theme_targets; Material defaults are 32-40dp).
+    'lib/shell/app_theme.dart': [
+      'filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(minimumSize: Size(48, 48))),',
+      'elevatedButtonTheme: ElevatedButtonThemeData(style: ElevatedButton.styleFrom(minimumSize: Size(48, 48))),',
+      'outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(minimumSize: Size(48, 48))),',
+      'textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(minimumSize: Size(48, 48))),',
+      'iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(minimumSize: Size(48, 48))),',
+      'segmentedButtonTheme: SegmentedButtonThemeData(style: ButtonStyle(minimumSize: WidgetStatePropertyAll(Size(48, 48)))),',
+      'chipTheme: ChipThemeData(padding: EdgeInsets.symmetric(horizontal: 12, vertical: 14)),',
+      'checkboxTheme: CheckboxThemeData(materialTapTargetSize: MaterialTapTargetSize.padded),',
+      'radioTheme: RadioThemeData(materialTapTargetSize: MaterialTapTargetSize.padded),',
+      'switchTheme: SwitchThemeData(materialTapTargetSize: MaterialTapTargetSize.padded),',
+    ].join('\n'),
     'lib/membership.dart':
       "collection('memberships'); claimAdmin(); watchAudit();",
     'lib/routes.dart': [
@@ -301,7 +315,7 @@ test('MaterialBanner and direct SnackBar fail the feedback gate', () => {
   assert.equal(snack.code, 1);
   assert.match(snack.out, /direct SnackBar/);
   const ok = run(fixture({
-    'lib/shell/app_feedback.dart': 'void showAppFeedback(c, m) => ScaffoldMessenger.of(c).showSnackBar(SnackBar(content: Text(m)));',
+    'lib/shell/app_feedback.dart': 'void showAppFeedback(c, m) { final ms = ScaffoldMessenger.of(c); ms.hideCurrentSnackBar(); ms.showSnackBar(SnackBar(content: Text(m), showCloseIcon: true)); }',
     'lib/home.dart': 'void f(c) => showAppFeedback(c, "Saved.");',
   }));
   assert.equal(ok.code, 0, ok.out);
@@ -613,7 +627,7 @@ test('reference-data coverage runs in the static gate when seed/ exists', () => 
     'seed/catalog.json': JSON.stringify({
       coverage: { scope: 'featured-only', totalKnown: 300, collected: 40,
         reason: 'source exposes featured items only; full catalog has no addressable pages' },
-      items: [] }),
+      items: Array.from({ length: 40 }, (_, i) => ({ id: i + 1 })) }),
   }));
   assert.equal(honest.code, 0, honest.out);
 });
@@ -725,6 +739,156 @@ test('mutation: boot/login mutants fail closed', () => {
   for (const [overrides, pattern] of cases) {
     const r = run(fixture(overrides));
     assert.equal(r.code, 1, JSON.stringify(overrides));
+    assert.match(r.out, pattern);
+  }
+});
+
+// Mutation round 2 (2026-12-26): lifecycle, deploy/CI, accounts/roles,
+// completeness records. Each mutant survived every prior gate on an
+// instantiated template; synthetic mutants are not escapes.
+test('mutation round 2: lifecycle mutants fail closed', () => {
+  const cases = [
+    [{ 'lib/notes_page.dart': `Future<void> _delete(doc) async {
+         final confirmed = await showDialog<bool>(context: context, builder: (_) => AlertDialog());
+         await doc.reference.delete();
+         showAppFeedback(context, 'Deleted.', actionLabel: 'Undo', onAction: () async {}); }` },
+     /delete_without_confirmation/],
+    [{ 'lib/notes_page.dart': `Future<void> _delete(doc) async {
+         final confirmed = await showDialog<bool>(context: context, builder: (_) => AlertDialog());
+         if (confirmed != true) return;
+         await doc.reference.delete();
+         showAppFeedback(context, 'Deleted.'); }` },
+     /delete_without_undo/],
+    [{ 'lib/notes_page.dart': `Widget w() => EmptyState(title: 'No notes yet',
+         message: 'Create one.', actionLabel: 'New note', onAction: null);` },
+     /dead_empty_state/],
+    [{ 'lib/notes_page.dart': `Future<void> _edit(doc) async {
+         await notes.add({'text': text}); }` },
+     /edit_creates_duplicate/],
+    [{ 'lib/note_detail_page.dart': `final ref = notes.doc(noteId);
+       Future<void> _delete() async { await ref.delete();
+         showAppFeedback(context, 'Deleted.', actionLabel: 'Undo',
+           onAction: () async { await notes.add(data); }); }` },
+     /restore_breaks_deep_link/],
+  ];
+  for (const [overrides, pattern] of cases) {
+    const r = run(fixture(overrides));
+    assert.equal(r.code, 1, JSON.stringify(overrides));
+    assert.match(r.out, pattern);
+  }
+});
+
+test('mutation round 2: completeness record mutants fail closed', () => {
+  const matrix = (cells, extra = {}) => JSON.stringify({
+    entities: ['note', 'account'], actors: ['member', 'admin'], cells, ...extra });
+  const cell = { entity: 'note', actor: 'member', action: 'create',
+    states: ['empty'], status: 'included', evidence: 'live journey: create + read-back' };
+  const ghost = run(fixture({ '.severino/completeness.json': matrix([
+    { ...cell, evidence: 'evidence/does-not-exist.png' },
+    { entity: 'account', actor: 'admin', action: 'manage', states: ['full'],
+      status: 'included', evidence: 'rules tests: claim, invite, revoke' },
+  ]) }), ['--completeness']);
+  assert.equal(ghost.code, 1); assert.match(ghost.out, /does not exist in repo/);
+  const vague = run(fixture({ '.severino/completeness.json': matrix([
+    { ...cell, evidence: 'works' },
+    { entity: 'account', actor: 'admin', action: 'manage', states: ['full'],
+      status: 'included', evidence: 'rules tests: claim, invite, revoke' },
+  ]) }), ['--completeness']);
+  assert.equal(vague.code, 1); assert.match(vague.out, /vague/);
+  const omitted = run(fixture({ '.severino/completeness.json': matrix([cell]) }),
+    ['--completeness']);
+  assert.equal(omitted.code, 1);
+  assert.match(omitted.out, /declared entity 'account' has no cells/);
+  assert.match(omitted.out, /declared actor 'admin' has no cells/);
+});
+
+test('mutation round 2: deploy workflow mutants fail closed', () => {
+  const live = (hostingSteps, firestoreSteps) => [
+    'on:', '  push:', 'jobs:', '  hosting:', '    steps:', hostingSteps,
+    '  firestore:', '    steps:', firestoreSteps,
+  ].join('\n');
+  const gate = '      - name: Severino gate\n        run: node tool/severino_gate.mjs --evidence-if-present';
+  const hostingOk = [gate, '      - run: flutter test',
+    '      - uses: FirebaseExtended/action-hosting-deploy@v0',
+    '        with:', '          channelId: live',
+    '      - run: node tool/verify_live_deploy.mjs --url https://app.web.app/version.json --expect abc'].join('\n');
+  const firestoreOk = [gate, '      - run: npm run test:rules',
+    '      - run: firebase deploy --only firestore --non-interactive'].join('\n');
+  assert.equal(run(fixture({
+    '.github/workflows/deploy-live.yml': live(hostingOk, firestoreOk),
+  })).code, 0);
+  const cases = [
+    [live(hostingOk.replace(gate + '\n', ''), firestoreOk), /deploy_without_gate/],
+    [live(hostingOk.replace('      - run: flutter test\n', ''), firestoreOk), /deploy_without_tests/],
+    [live(hostingOk.replace(/\n      - run: node tool\/verify_live_deploy[^\n]*/, ''), firestoreOk), /deploy_unverified/],
+    [live(hostingOk, firestoreOk.replace('      - run: npm run test:rules\n', '')), /rules_deploy_untested/],
+    [live(hostingOk.replace(gate, gate.replace('run:', 'continue-on-error: true\n        run:')), firestoreOk), /gate_step_optional/],
+  ];
+  for (const [yml, pattern] of cases) {
+    const r = run(fixture({ '.github/workflows/deploy-live.yml': yml }));
+    assert.equal(r.code, 1, pattern.source);
+    assert.match(r.out, pattern);
+  }
+  const preview = run(fixture({ '.github/workflows/deploy-preview.yml': [
+    'on:', '  pull_request:', 'jobs:', '  preview:', '    steps:', gate,
+    '      - run: flutter test',
+    '      - uses: FirebaseExtended/action-hosting-deploy@v0',
+    '        with:', '          channelId: live',
+  ].join('\n') }));
+  assert.equal(preview.code, 1); assert.match(preview.out, /preview_deploys_live/);
+  const pub = run(fixture({
+    'pubspec.yaml': 'name: app\n',
+    'firebase.json': JSON.stringify({ hosting: { public: 'web',
+      rewrites: [{ source: '**', destination: '/index.html' }] } }),
+  }));
+  assert.equal(pub.code, 1); assert.match(pub.out, /hosting_public_not_build/);
+});
+
+test('mutation round 2: accounts/roles mutants fail closed', () => {
+  const rulesWith = (extra) => [
+    'match /setup/bootstrap { allow read: if request.auth != null; }',
+    'match /memberships/{uid} { allow read: if request.auth.uid == uid;',
+    '  allow create: if !exists(/databases/$(database)/documents/setup/bootstrap); }',
+    'match /invites/{email} { allow read: if false; }',
+    'match /auditLogs/{id} { allow read: if false;',
+    '  allow update, delete: if false; }',
+    ...extra,
+  ].join('\n');
+  const cases = [
+    [{ 'firestore.rules': rulesWith([
+        'function isAdmin() {',
+        "  return get(membershipPath(request.auth.uid)).data.status == 'active';",
+        '    }']) }, /role_check_missing/],
+    [{ 'firestore.rules': rulesWith([
+        'function auditAfter(auditId, action, target) {',
+        '  let entry = getAfter(/databases/$(database)/documents/auditLogs/$(auditId)).data;',
+        '  return entry.action == action && entry.target == target;',
+        '    }']) }, /audit_unbound/],
+    [{ 'firestore.rules': [
+        'match /setup/bootstrap { allow read: if request.auth != null; }',
+        'match /memberships/{uid} {',
+        '  allow create: if !exists(/databases/$(database)/documents/setup/bootstrap);',
+        '  allow update: if isAdmin();',
+        '}',
+        'match /invites/{email} { allow read: if false; }',
+        'match /auditLogs/{id} { allow read: if false;',
+        '  allow update, delete: if false; }',
+      ].join('\n') }, /last_admin_guard_missing/],
+    [{ 'firestore.rules': rulesWith([
+        'match /users/{uid}/notes/{noteId} {',
+        '  allow read, delete: if signedIn() && isActiveMember();',
+        '}']) }, /ownership_check_missing/],
+    [{ 'lib/membership.dart': "collection('memberships'); claimAdmin(); watchAudit(); " +
+        'bool canManageMember({required String actorUid, required String targetUid}) => true;' },
+     /last_admin_guard_missing/],
+    [{ 'lib/shell/app_shell.dart': `Widget build(c) => Scaffold(
+         body: IndexedStack(children: [if (true) AdminPage(user: user)]),
+         bottomNavigationBar: NavigationBar(destinations: []));` },
+     /admin_visible_to_member/],
+  ];
+  for (const [overrides, pattern] of cases) {
+    const r = run(fixture(overrides));
+    assert.equal(r.code, 1, pattern.source);
     assert.match(r.out, pattern);
   }
 });

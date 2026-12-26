@@ -122,8 +122,13 @@ other-tenant topic, ungrounded number, duplicate retry, timeout /
 provider down, confirmation before consequential action. Cases and
 results live in the app repo and are named in
 `.severino/ai-assistant.json`; the template gate fails closed on a
-missing manifest, a deterministic-understanding declaration, weak
-timeout budgets, uncovered classes, or stale/failing results. Every
+missing manifest, a deterministic-understanding declaration (including
+a keyword/regex pre-router in assistant/chat code returning canned text,
+unless the manifest declares a `deterministicShortcut` cache with
+identical outcome and miss-escalation), weak timeout budgets, uncovered
+classes, vacuous cases (each case carries `input` and `expect`, ids
+unique), results that do not name the real `model` and `path` that ran,
+or stale/failing results. Every
 owner-found misunderstanding becomes a new eval case in the same fix.
 
 ## Completeness-matrix cells and Judge hard fails

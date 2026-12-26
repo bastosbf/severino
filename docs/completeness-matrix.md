@@ -11,13 +11,15 @@ Each cell has: `entity`, `actor`, `action`, `states`, `status`
 (`included` | `non-goal` | `later`), `reason` (required for non-goal/later),
 `risk` (required for later), and `evidence` (required for included: test,
 live journey, screenshot, export artifact, console view, or audit entry).
-Vague evidence such as "works" or "tested" is invalid.
+Vague evidence such as "works" or "tested" is invalid (gate-enforced:
+path-like evidence must exist in the repo; every declared entity and
+actor needs at least one cell — omission is not a non-goal).
 
 ```json
 {
   "version": 1,
-  "entities": ["item", "account"],
-  "actors": ["visitor", "member", "admin", "system-admin"],
+  "entities": ["item"],
+  "actors": ["visitor", "member"],
   "cells": [
     {"entity": "item", "actor": "member", "action": "create",
      "states": ["empty", "invalid", "duplicate", "offline"],

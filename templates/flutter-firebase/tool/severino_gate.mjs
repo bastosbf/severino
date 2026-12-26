@@ -403,6 +403,133 @@ for (const f of checkReferenceData(root)) fail(f);
   }
 }
 
+
+// --- 4b8. Mutation round 2 (2026-12-26): lifecycle / workflow / roles ---
+// ACH mutants on an instantiated template, one concern at a time
+// (completeness-lifecycle, deploy/CI, accounts/roles). Each check
+// below kills a mutant that survived every prior gate: presence of
+// the dialog/undo/gate-step/role-function was checked, never that it
+// still did its job. Synthetic mutants are not escapes.
+{
+  const spanFrom = (text, openIdx) => {
+    let depth = 0;
+    for (let i = openIdx; i < text.length; i++) {
+      if (text[i] === '(') depth++;
+      else if (text[i] === ')' && --depth === 0) return text.slice(openIdx, i + 1);
+    }
+    return text.slice(openIdx);
+  };
+  for (const p of textFiles.filter((f) => rel(f).startsWith('lib/'))) {
+    const r = rel(p), text = read(p);
+    // Dead empty state: action label rendered, handler null — the
+    // empty screen names an action that does nothing.
+    for (const m of text.matchAll(/\bEmptyState\s*\(/g)) {
+      const span = spanFrom(text, text.indexOf('(', m.index));
+      if (/actionLabel\s*:/.test(span) && /onAction\s*:\s*null\b/.test(span))
+        fail(`lifecycle: ${r} EmptyState shows an action label with onAction: null — dead empty state (dead_empty_state)`);
+    }
+    // Confirmation ignored: a showDialog<bool> result never checked
+    // before a destructive delete in the same file — Cancel deletes.
+    if (/\.delete\s*\(\s*\)/.test(text))
+      for (const m of text.matchAll(
+          /\bfinal\s+(\w+)\s*=\s*await\s+showDialog<bool>/g)) {
+        const rest = text.slice(m.index);
+        if (!new RegExp(`\\b${m[1]}\\s*(!=|==)\\s*true\\b`).test(rest))
+          fail(`lifecycle: ${r} confirmation result '${m[1]}' is never checked before delete — Cancel still deletes (delete_without_confirmation)`);
+      }
+    // Delete without undo: entity delete + success feedback whose
+    // feedback carries no undo action (label + handler together).
+    if (/\.delete\s*\(\s*\)/.test(text) && /showAppFeedback\s*\(/.test(text)) {
+      const feedbackSpans = [...text.matchAll(/\bshowAppFeedback\s*\(/g)]
+        .map((m) => spanFrom(text, text.indexOf('(', m.index)));
+      if (!feedbackSpans.some((sp) =>
+          /actionLabel\s*:/.test(sp) && /onAction\s*:/.test(sp)))
+        fail(`lifecycle: ${r} deletes with feedback but no undo action — inverse flow missing (delete_without_undo)`);
+    }
+    // Edit that creates: an edit method writing via .add( duplicates
+    // the record instead of updating it.
+    for (const m of text.matchAll(
+        /\bFuture<[^>]*>\s+(_?edit\w*)\s*\([^)]*\)\s*async\s*\{/g)) {
+      const rest = text.slice(m.index + m[0].length);
+      const next = rest.search(/\n  (?:Future|Widget|void|List|bool)\b/);
+      const body = next >= 0 ? rest.slice(0, next) : rest;
+      if (/\.add\s*\(/.test(body) && !/\.(update|set)\s*\(/.test(body))
+        fail(`lifecycle: ${r} ${m[1]} writes via .add( — editing duplicates the record instead of updating it (edit_creates_duplicate)`);
+    }
+    // Detail restore under a new ID: a page resolving its entity by
+    // route ID must restore under that ID, or shared links die.
+    if (/doc\(\s*\w*[Ii]d\w*\s*\)/.test(text) && /\.delete\s*\(\s*\)/.test(text))
+      for (const m of text.matchAll(/\bonAction\s*:/g)) {
+        const span = text.slice(m.index, m.index + 600);
+        if (/\.add\s*\(/.test(span))
+          fail(`lifecycle: ${r} undo restores via .add( under a new ID — the deep link to this entity dies (restore_breaks_deep_link)`);
+      }
+    // Client role shapes: self-management guard and admin destination.
+    const cm = text.match(/bool\s+canManageMember\s*\([^)]*\)\s*=>\s*([^;]+);/);
+    if (cm && !/!=/.test(cm[1]))
+      fail(`accounts: ${r} canManageMember never compares actor and target — self-demote/self-revoke offered in the UI (last_admin_guard_missing)`);
+    if (/AdminPage\s*\(/.test(text) && /NavigationBar|NavigationRail/.test(text)) {
+      const adminAt = text.search(/AdminPage\s*\(/);
+      const before = text.slice(Math.max(0, adminAt - 600), adminAt);
+      if (!/if\s*\(\s*\w*[Aa]dmin\w*\s*\)/.test(before))
+        fail(`accounts: ${r} Admin destination is not gated on an admin check — every member sees admin (admin_visible_to_member)`);
+    }
+  }
+
+  // Workflow contract: the deploy pipeline is a boundary, and
+  // prepush only mirrors steps that exist — deleting the gate/test/
+  // verify step from CI deleted the check everywhere. Job-scoped:
+  // a gate step in the firestore job does not cover the hosting job.
+  const wfDir = join(root, '.github/workflows');
+  if (existsSync(wfDir)) {
+    for (const name of readdirSync(wfDir).filter((n) => /\.ya?ml$/i.test(n))) {
+      const text = read(join(wfDir, name));
+      const at = `.github/workflows/${name}`;
+      if (/pull_request/.test(text) && /channelId:\s*live\b/.test(text))
+        fail(`deploy: ${at} triggers on pull_request and deploys channelId: live — a PR must never deploy production (preview_deploys_live)`);
+      // continue-on-error on a check step turns the gate into advice.
+      for (const chunk of text.split(/\n(?=\s*- (?:name|uses|run):)/)) {
+        if (/continue-on-error:\s*true/.test(chunk) &&
+            /severino_gate|flutter (test|analyze)|test:rules|verify_live_deploy/.test(chunk))
+          fail(`deploy: ${at} has continue-on-error: true on a gate/test/verify step — a red check would still deploy (gate_step_optional)`);
+      }
+      const jobsAt = text.search(/^jobs:\s*$/m);
+      if (jobsAt < 0) continue;
+      const jobsText = text.slice(jobsAt);
+      const jobChunks = jobsText.split(/\n(?=  [\w][\w-]*:\s*$)/m).slice(1);
+      for (const job of jobChunks) {
+        const jobName = job.match(/^  ([\w][\w-]*):/)?.[1] ?? '?';
+        const hostingDeploy = /action-hosting-deploy|firebase deploy[^\n]*hosting/.test(job);
+        const firestoreDeploy = /firebase deploy[^\n]*firestore/.test(job);
+        if (!hostingDeploy && !firestoreDeploy) continue;
+        if (!/run:[^\n]*severino_gate\.mjs/.test(job))
+          fail(`deploy: ${at} job '${jobName}' deploys without the Severino gate step in the same job (deploy_without_gate)`);
+        if (hostingDeploy && !/run:[^\n]*(flutter test|npm test|node --test)/.test(job))
+          fail(`deploy: ${at} job '${jobName}' deploys hosting without a test step in the same job (deploy_without_tests)`);
+        if (hostingDeploy && /channelId:\s*live\b/.test(job) &&
+            !/run:[^\n]*verify_live_deploy\.mjs[^\n]*--url/.test(job))
+          fail(`deploy: ${at} job '${jobName}' deploys live without verify_live_deploy — a green upload is not a live build (deploy_unverified)`);
+        if (firestoreDeploy) {
+          const rulesAt = job.search(/run:[^\n]*test:rules|npm run test:rules/);
+          const deployAt = job.search(/firebase deploy[^\n]*firestore/);
+          if (rulesAt < 0 || rulesAt > deployAt)
+            fail(`deploy: ${at} job '${jobName}' deploys Firestore rules without rules tests before the deploy in the same job (rules_deploy_untested)`);
+        }
+      }
+    }
+  }
+  // Hosting public dir: a Flutter app serves build/web; pointing
+  // hosting at the source web/ dir ships an unbuilt shell.
+  const firebaseJsonPath = join(root, 'firebase.json');
+  if (existsSync(firebaseJsonPath) && existsSync(join(root, 'pubspec.yaml'))) {
+    let cfg;
+    try { cfg = JSON.parse(read(firebaseJsonPath)); } catch { /* elsewhere */ }
+    const pub = cfg?.hosting?.public;
+    if (pub && pub !== 'build/web')
+      fail(`deploy: firebase.json hosting.public '${pub}' is not build/web — hosting would serve the source shell, not the Flutter build (hosting_public_not_build)`);
+  }
+}
+
 // --- 4c. Context budget (always-loaded prose caps, fail-closed) ------------
 // AGENTS.md < 1,200 words, each skills/*/SKILL.md < 600, when present.
 // Detail belongs in docs/ loaded on demand.
@@ -476,6 +603,57 @@ if (existsSync(join(root, 'firestore.rules'))) {
     [/claimAdmin|admin_claimed/, 'accounts: lib/ has no first-admin claim flow'],
     [/'auditLogs'|watchAudit/, 'accounts: lib/ never reads the audit log — admins cannot see it'],
   ]) if (!re.test(libText)) fail(msg);
+  // Mutation round 2 (accounts/roles): the role model was present
+  // while its load-bearing comparisons were deleted one at a time —
+  // isAdmin without the role check, membership update without the
+  // self-guard, invite join without email_verified, auditAfter
+  // without the actor check, notes without uid ownership. Each shape
+  // is checked where it lives, scoped so a differently-shaped rules
+  // file without that function/match is judged by the emulator tests.
+  const fnBody = (name) => {
+    const m = rules.match(new RegExp(`function\\s+${name}\\s*\\([^)]*\\)\\s*\\{([\\s\\S]*?)\\n    \\}`));
+    return m?.[1] ?? null;
+  };
+  const isAdminBody = fnBody('isAdmin');
+  if (isAdminBody !== null && !/\.role\s*==\s*'admin'/.test(isAdminBody))
+    fail("accounts: isAdmin() never checks role == 'admin' — every active member is admin (role_check_missing)");
+  const isActiveBody = fnBody('isActiveMember');
+  if (isActiveBody !== null && !/\.status\s*==\s*'active'/.test(isActiveBody))
+    fail("accounts: isActiveMember() never checks status == 'active' — revoked members keep access (revocation_ignored)");
+  const auditBody = fnBody('auditAfter');
+  if (auditBody !== null &&
+      !(/actorUid\s*==\s*request\.auth\.uid/.test(auditBody) &&
+        /\.action\s*==/.test(auditBody) && /\.target\s*==/.test(auditBody)))
+    fail('accounts: auditAfter() does not bind actor+action+target — an audit entry for someone else covers the change (audit_unbound)');
+  const matchBlock = (pathRe) => {
+    const m = rules.match(pathRe);
+    if (!m) return null;
+    let depth = 0;
+    // Block brace, not a path wildcard ({uid}): the opening brace is
+    // the one followed by a newline.
+    const openMatch = rules.slice(m.index).match(/\{\s*\n/);
+    if (!openMatch) return null;
+    const open = m.index + openMatch.index;
+    for (let i = open; i < rules.length; i++) {
+      if (rules[i] === '{') depth++;
+      else if (rules[i] === '}' && --depth === 0)
+        return rules.slice(open, i + 1);
+    }
+    return rules.slice(open);
+  };
+  const membershipsBlock = matchBlock(/match \/memberships\/\{uid\}/);
+  if (membershipsBlock && /allow update:/.test(membershipsBlock) &&
+      !/uid\s*!=\s*request\.auth\.uid/.test(membershipsBlock))
+    fail('accounts: memberships update has no uid != request.auth.uid self-guard — last admin can demote/revoke themselves (last_admin_guard_missing)');
+  if (membershipsBlock && /invites\//.test(membershipsBlock) &&
+      !/email_verified\s*==\s*true/.test(membershipsBlock))
+    fail('accounts: invite join in memberships create never checks email_verified — an unverified signup takes the invited role (invite_unverified_join)');
+  const userBlock = matchBlock(/match \/users\/\{uid\}\//);
+  if (userBlock)
+    for (const allow of userBlock.matchAll(/allow [^;]+;/g))
+      if (/if false/.test(allow[0])) continue;
+      else if (!/request\.auth\.uid\s*==\s*uid/.test(allow[0]))
+        fail(`accounts: user-owned match allows without request.auth.uid == uid (${allow[0].trim().slice(0, 80)}…) — any member reaches another member's data (ownership_check_missing)`);
   const rulesTestPath = join(root, 'test/rules.test.mjs');
   if (existsSync(rulesTestPath)) {
     const rulesTest = read(rulesTestPath);
@@ -499,6 +677,15 @@ if (wantCompleteness || existsSync(completenessPath)) {
     if (matrix) {
       const cells = Array.isArray(matrix.cells) ? matrix.cells : [];
       if (!cells.length) fail('completeness: cells must be a non-empty array');
+      // Declared entities/actors with zero cells are omitted cells,
+      // not non-goals (mutation round 2: dropping every account cell
+      // passed while "account" stayed declared).
+      for (const entity of matrix.entities ?? [])
+        if (!cells.some((c) => c?.entity === entity))
+          fail(`completeness: declared entity '${entity}' has no cells — decide it explicitly, omission is not a non-goal`);
+      for (const actor of matrix.actors ?? [])
+        if (!cells.some((c) => c?.actor === actor))
+          fail(`completeness: declared actor '${actor}' has no cells — decide it explicitly, omission is not a non-goal`);
       const statuses = new Set(['included', 'non-goal', 'later']);
       cells.forEach((cell, i) => {
         const at = `completeness cell ${i + 1}`;
@@ -510,6 +697,18 @@ if (wantCompleteness || existsSync(completenessPath)) {
           fail(`${at}: status must be included, non-goal, or later`);
         if (cell?.status === 'included' && !cell.evidence)
           fail(`${at}: included cell needs evidence`);
+        // Mutation round 2: evidence was any non-empty string — a
+        // pointer at a nonexistent file, or "works", passed. Path-like
+        // evidence must exist; vague evidence is invalid per
+        // docs/completeness-matrix.md.
+        if (cell?.status === 'included' && cell.evidence) {
+          const ev = String(cell.evidence).trim();
+          if (ev.length < 20 || /^(works|tested|done|ok|pass(ed)?)\.?$/i.test(ev))
+            fail(`${at}: evidence '${ev}' is vague — name the test, live journey, screenshot, or artifact`);
+          else if (/^[\w./-]+\.(png|jpe?g|json|csv|md|mjs|dart|txt|pdf)$/.test(ev)
+              && !existsSync(join(root, ev)))
+            fail(`${at}: evidence '${ev}' does not exist in repo — included cell without its artifact`);
+        }
         if (cell?.status === 'non-goal' && !cell.reason)
           fail(`${at}: non-goal cell needs reason`);
         if (cell?.status === 'later' && (!cell.reason || !cell.risk))

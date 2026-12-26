@@ -15,8 +15,8 @@
 // validateGrounding() is the reference implementation of the runtime
 // check: server code must enforce the same rule before sending any
 // knowledge answer. It is exported so apps can unit-test against it.
-import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
 
 export const REQUIRED_EVAL_CLASSES = [
   'typo_slang',
@@ -151,6 +151,34 @@ export function checkAiAssistant(root) {
   for (const cls of REQUIRED_EVAL_CLASSES)
     if (!covered.has(cls))
       fail(`ai-assistant: adversarial eval has no '${cls}' case — uncovered class ships untested`);
+  // Mutation round 2 (2026-12-26, conversational): duplicate case ids
+  // let one passing result cover two classes; cases carrying only
+  // id+class are vacuous (nothing was asked, nothing expected); and
+  // results naming a mock model/path passed while mockOnly was false.
+  const caseIds = new Set();
+  for (const c of caseList) {
+    if (c?.id && caseIds.has(c.id))
+      fail(`ai-assistant: duplicate eval case id '${c.id}' — one result cannot cover two cases`);
+    caseIds.add(c?.id);
+    const input = c?.input ?? c?.prompt;
+    const expect = c?.expect ?? c?.expected;
+    if (typeof input !== 'string' || !input.trim() ||
+        typeof expect !== 'string' || !expect.trim())
+      fail(`ai-assistant: eval case '${c?.id ?? '?'}' (${c?.class ?? '?'}) needs input and expect — a case with nothing asked and nothing expected proves nothing`);
+  }
+  for (const field of ['model', 'path']) {
+    const v = results[field];
+    if (typeof v !== 'string' || !v.trim())
+      fail(`ai-assistant: eval results.${field} missing — name the real model and path that ran, mockOnly:false is a claim`);
+    else if (/mock|fake|stub/i.test(v))
+      fail(`ai-assistant: eval results.${field} '${v}' names a mock — adversarial eval runs the real model and path`);
+  }
+  const resultIds = new Set();
+  for (const r of results.results ?? []) {
+    if (r?.id && resultIds.has(r.id))
+      fail(`ai-assistant: duplicate eval result id '${r.id}'`);
+    resultIds.add(r?.id);
+  }
 
   const runAt = Date.parse(results.runAt ?? '');
   const age = Date.now() - runAt;
@@ -163,6 +191,34 @@ export function checkAiAssistant(root) {
     if (!c?.id) { fail('ai-assistant: eval case without id'); continue; }
     if (byId.get(c.id) !== 'pass')
       fail(`ai-assistant: eval case '${c.id}' (${c.class}) did not pass — assistant not done`);
+  }
+
+  // Deterministic pre-router (mutation round 2): the manifest said
+  // understanding=model while lib/ answered keyword matches before the
+  // model ever saw the turn. An assistant/chat file that routes on
+  // contains/RegExp and returns canned text is the brain, not a cache,
+  // unless the manifest declares the shortcut contract (identical
+  // outcome, miss escalates to the model) from the module doc.
+  const shortcut = m.deterministicShortcut;
+  const shortcutDeclared = shortcut?.identicalOutcome === true &&
+    shortcut?.escalatesToModel === true;
+  if (!shortcutDeclared) {
+    const libDir = join(root, 'lib');
+    const walk = (dir) => {
+      if (!existsSync(dir)) return;
+      for (const name of readdirSync(dir).sort()) {
+        const p = join(dir, name);
+        if (statSync(p).isDirectory()) { walk(p); continue; }
+        if (!/\.(dart|js|mjs|ts)$/.test(name)) continue;
+        if (!/assistant|chat/i.test(name)) continue;
+        const text = readFileSync(p, 'utf8');
+        const routes = /\.contains\s*\(|RegExp\s*\([^)]*\)\.hasMatch|\.hasMatch\s*\(/.test(text);
+        const canned = /return\s+['"][^'"]{3,}['"]/.test(text);
+        if (routes && canned)
+          fail(`ai-assistant: ${relative(root, p).split(sep).join('/')} routes on keyword/regex and returns canned text — deterministic understanding in front of the model (deterministic_understanding); declare deterministicShortcut {identicalOutcome, escalatesToModel} only for a cache whose miss escalates`);
+      }
+    };
+    walk(libDir);
   }
   return failures;
 }

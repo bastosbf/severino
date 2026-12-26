@@ -72,7 +72,15 @@ class _SignInPageState extends State<SignInPage> {
         try {
           await credential.user?.sendEmailVerification();
         } catch (_) {
-          // The access gate offers resend; sign-up itself succeeded.
+          // Sign-up succeeded; say the verification email did not go
+          // out instead of failing silently. The access gate resends.
+          if (mounted) {
+            showAppFeedback(
+              context,
+              'Account created, but the verification email could not be sent.',
+              kind: AppFeedbackKind.error,
+            );
+          }
         }
       } else {
         await auth.signInWithEmailAndPassword(

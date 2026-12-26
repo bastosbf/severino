@@ -210,3 +210,15 @@ test('classic script loading ES-module config fails the boot check', () => {
     "import { firebaseConfig } from './firebase-config.js';\n");
   assert.deepEqual(checkClassicScriptModules(dir), []);
 });
+
+test('mutation round 2: missing flutter_bootstrap.js (build-generated) passes, other missing classic script fails', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'browser-proof-'));
+  mkdirSync(join(dir, 'web'), { recursive: true });
+  writeFileSync(join(dir, 'web/index.html'),
+    '<script src="flutter_bootstrap.js" async></script>');
+  assert.deepEqual(checkClassicScriptModules(dir, 'web/index.html'), []);
+  writeFileSync(join(dir, 'web/index.html'),
+    '<script src="config.js"></script>');
+  assert.ok(checkClassicScriptModules(dir, 'web/index.html')
+    .some((f) => f.includes('boot_error_overlay')));
+});

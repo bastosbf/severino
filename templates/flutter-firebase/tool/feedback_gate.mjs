@@ -29,6 +29,37 @@
 //     48dp.
 //   text_scale_shrunk — fontSize below 12, textScaleFactor /
 //     TextScaler.linear below 1.0 (shrinking the user's text scale).
+//   Mutation round 2 (2026-12-26, copy/UX mobile): a primary FAB with
+//   onPressed: null, a notice cap raised 72->720dp, snackbar stacking
+//   (hideCurrentSnackBar deleted), a 600s non-dismissible snackbar,
+//   and bottom navigation guarded by if (false) all survived — the
+//   feedback components existed; their budgets were never checked.
+//   silent_catch — a catch in a UI file (BuildContext/build present)
+//     that shows the user nothing (debugPrint only, empty, or a bare
+//     return): a success snackbar does not cover the failure path.
+//     Service files with no UI surface (analytics) are exempt: their
+//     failure must not interrupt the user. Rethrow / mapped return /
+//     error-field assignment / feedback call all satisfy it.
+//   destructive_without_confirm — an awaited .delete()/.deleteUser()
+//     in a handler-reachable method with neither a confirm dialog in
+//     the same method nor an Undo action on the feedback. (D won the
+//     feedback item partly on confirm-on-delete.)
+//   low_contrast_text — TextStyle color faded below 0.6 alpha, or a
+//     literal light-grey Color as text color (unknown background:
+//     scheme colors are the sanctioned door, literal greys are not).
+//   theme_targets — root check: lib/shell/app_theme.dart must pin
+//     48dp minimums for every button family a builder reaches for
+//     (filled/elevated/outlined/text/icon/segmented), chip padding
+//     reaching ~48dp (the nav-pill shape), and padded tap targets
+//     for checkbox/radio/switch. Material defaults for text buttons,
+//     segmented buttons and chips are 32-40dp: theme, not prose,
+//     is what makes every generated screen pass targets_contrast.
+//   Also: raw errors laundered through any local/field assignment
+//   (final msg = e.message; _status = '$e') and returned string
+//   interpolation (return 'Failed: $e') are raw_provider_error;
+//   visualDensity.compact, shrinkWrap tap targets and a <48dp
+//   SizedBox squeezing a button/chip are small_tap_target; a write
+//   awaited through a same-file delegate still needs try/catch.
 //
 // Honest heuristic limits (declared, not hidden): same-file analysis
 // only — a handler tear-off to another file, a service method, or a
@@ -196,6 +227,26 @@ export function analyzeFeedbackSource(source, file = 'lib/page.dart') {
         `raw error (${raw[0].trim()}) assigned to a visible error/message slot — map it with friendlyErrorMessage(...) first`);
   }
 
+  // Laundered through a local/field with a neutral name: the sink
+  // then renders a clean-looking variable. Any assignment whose RHS
+  // (mapper stripped) is a raw error member or interpolates an error
+  // variable fails, except branching shapes (==/!=/is/switch) and a
+  // *code* slot, which exists to be branched on, not rendered (the
+  // sink rules still catch rendering it).
+  for (const m of text.matchAll(
+      /\b([A-Za-z_]\w*)\s*(?::|=(?!=))\s*([^;\n]*)/g)) {
+    if (/code/i.test(m[1])) continue;
+    const rhs = stripMapperCalls(m[2]);
+    if (/^\s*switch\s*\(|==|!=|\bis\b/.test(rhs)) continue;
+    const raw = rhs.match(new RegExp(
+      String.raw`\b([A-Za-z_][\w.]*)\.(?:toString\s*\(\)|message\b)`)) ||
+      rhs.match(/['"][^'"]*\$\{?\s*([A-Za-z_]\w*(?:\.\w+)?)/);
+    if (raw && (errorVar(raw[1].split('.')[0]) ||
+        /\.(?:error|exception)$/.test(raw[1])))
+      fail('raw_provider_error', m.index,
+        `raw error (${raw[0].trim()}) assigned to ${m[1]} — map it with friendlyErrorMessage(...) first`);
+  }
+
   // Returned raw from a catch (mutation experiment 2026-12-26: the DOM
   // login bridge returns the string it renders, so `return e.message`
   // reached the user without touching any sink above).
@@ -205,6 +256,13 @@ export function analyzeFeedbackSource(source, file = 'lib/page.dart') {
     if (errorVar(path.split('.')[0]) || /\.(?:error|exception)$/.test(path))
       fail('raw_provider_error', m.index,
         `raw error (${m[0].trim()}) returned to a caller that renders it — map it with friendlyErrorMessage(...) first`);
+  }
+  for (const m of text.matchAll(
+      /\breturn\s+['"][^'"\n]*\$\{?\s*([A-Za-z_]\w*(?:\.\w+)?)/g)) {
+    const path = m[1] ?? '';
+    if (errorVar(path.split('.')[0]) || /\.(?:error|exception)$/.test(path))
+      fail('raw_provider_error', m.index,
+        `raw error interpolated into a returned string — map it with friendlyErrorMessage(...) first`);
   }
 
   // --- async_without_feedback ---------------------------------------
@@ -227,8 +285,21 @@ export function analyzeFeedbackSource(source, file = 'lib/page.dart') {
     if (!/\bawait\b/.test(body)) return;
     const hasTry = /\btry\s*\{/.test(body);
     const feedback = givesFeedback(body) || callsFeedbackHelper(body, label);
-    const writeAwait = /\bawait\b[^;]*\.(?:add|update|delete|set|commit)\s*\(/.test(body) ||
+    const directWrite = /\bawait\b[^;]*\.(?:add|update|delete|set|commit)\s*\(/.test(body) ||
       /\bawait\b[^;]*\b(?:signIn\w*|createUser\w*|sendPassword\w*|sendEmail\w*|invite\w*|setRole|setStatus|revoke\w*)\s*\(/.test(body);
+    // A write one same-file hop away is still this handler's failure
+    // path: await _persist() where _persist awaits ref.set(...) with
+    // no try/catch here crashes exactly like the direct shape.
+    const delegateWrite = [...methods].some(([name, mm]) =>
+      name !== label &&
+      new RegExp(String.raw`\bawait\b[^;]*\b${name}\s*\(`).test(body) &&
+      /\bawait\b[^;]*\.(?:add|update|delete|set|commit)\s*\(/.test(mm.body));
+    const writeAwait = directWrite || delegateWrite;
+    if (/\bawait\b[^;]*\.(?:delete|deleteUser)\s*\(/.test(body) &&
+        !/\b(?:showDialog|showModalBottomSheet)\b/.test(body) &&
+        !/actionLabel\s*:\s*['"]Undo['"]/.test(body))
+      fail('destructive_without_confirm', idx,
+        `${label} deletes with no confirm dialog and no Undo — confirm first or offer undo`);
     if (writeAwait && !hasTry && !callsFeedbackHelper(body, label))
       fail('async_without_feedback', idx,
         `${label} awaits a write with no try/catch — failure is a silent crash, not feedback`);
@@ -304,6 +375,45 @@ export function analyzeFeedbackSource(source, file = 'lib/page.dart') {
       fail('small_tap_target', m.index,
         `IconButton constraint ${m[1]}dp under 48dp tap target`);
 
+  // --- mutation round 2: visible-but-refused / budget shapes -------
+  // Literal onPressed: null on a primary button/FAB: visible action
+  // that refuses everyone. Busy-guards (onPressed: _busy ? null : fn)
+  // are a state, not a dead control, and pass.
+  for (const m of text.matchAll(
+      /\b(FloatingActionButton(?:\.extended)?|FilledButton(?:\.icon)?|ElevatedButton(?:\.icon)?)\s*\(/g)) {
+    const open = text.indexOf('(', m.index);
+    const span = text.slice(m.index, spanEnd(text, open));
+    if (/\bonPressed\s*:\s*null\b/.test(span))
+      fail('visible_action_refused', m.index,
+        `${m[1]} with onPressed: null — primary action visible but refused for every role`);
+  }
+  // Dead navigation: if (false) in front of the mobile nav / FAB.
+  for (const m of text.matchAll(
+      /\bif\s*\(\s*false\s*\)\s*(?:const\s+)?(NavigationBar|NavigationRail|FloatingActionButton)\b/g))
+    fail('primary_action_missing', m.index,
+      `${m[1]} guarded by if (false) — navigation/primary action compiled out`);
+  // Notice budget: standing notice capped at 72dp (docs/ux-system.md).
+  if (/NoticeBar/.test(text))
+    for (const m of text.matchAll(/maxHeight\s*:\s*([\d.]+)/g))
+      if (Number(m[1]) > 72)
+        fail('feedback_system', m.index,
+          `notice maxHeight ${m[1]}dp over the 72dp cap — standing notices cannot dominate the first viewport`);
+  // Snackbar contract in the file that defines showAppFeedback:
+  // replace never stack, auto-dismiss in seconds, always dismissible.
+  if (/void\s+showAppFeedback\s*\(/.test(text)) {
+    if (/showSnackBar\s*\(/.test(text) &&
+        !/hideCurrentSnackBar|removeCurrentSnackBar/.test(text))
+      fail('feedback_system', text.search(/showSnackBar/),
+        'showAppFeedback never hides the current snackbar — transient messages stack into a queue wall');
+    for (const m of text.matchAll(/Duration\s*\(\s*seconds\s*:\s*(\d+)\s*\)/g))
+      if (Number(m[1]) > 10)
+        fail('feedback_system', m.index,
+          `snackbar duration ${m[1]}s — transient feedback auto-dismisses in seconds, never minutes`);
+    if (/showCloseIcon\s*:\s*false/.test(text))
+      fail('feedback_system', text.search(/showCloseIcon/),
+        'snackbar showCloseIcon: false — transient feedback must be dismissible');
+  }
+
   // --- text_scale_shrunk --------------------------------------------
   for (const m of text.matchAll(/fontSize\s*:\s*([\d.]+)/g))
     if (Number(m[1]) < 12)
@@ -315,7 +425,68 @@ export function analyzeFeedbackSource(source, file = 'lib/page.dart') {
       fail('text_scale_shrunk', m.index,
         `text scale ${m[1]} shrinks the user's chosen text size`);
 
-  return failures;
+  // --- silent_catch -------------------------------------------------
+  const isUiFile = /\bBuildContext\b|\bWidget\s+build\s*\(|\bshowAppFeedback\b|\bSnackBar\b/.test(text);
+  if (isUiFile) {
+    for (const m of text.matchAll(/\bcatch\s*\([^)]*\)\s*\{/g)) {
+      const open = text.indexOf('{', m.index + m[0].length - 1);
+      const body = text.slice(open, spanEnd(text, open));
+      const speaks = /\b(showAppFeedback|showAppError|showSnackBar)\b/.test(body) ||
+        /\b_\w*(?:[Ee]rror|[Mm]essage|[Ss]tatus)\w*\s*=/.test(body) ||
+        /\brethrow\b/.test(body) ||
+        /\breturn\b[^;]*(?:friendlyErrorMessage|ErrorMessage|showApp)/.test(body) ||
+        /\breturn\s+['"]/.test(body);
+      if (!speaks)
+        fail('silent_catch', m.index,
+          'catch shows the user nothing — map the error to feedback (showAppError) or rethrow');
+    }
+  }
+
+  // --- low_contrast_text ---------------------------------------------
+  for (const m of text.matchAll(
+      /TextStyle\s*\((?:[^()]|\([^()]*\))*\)/g)) {
+    const alpha = m[0].match(
+      /\.with(?:Opacity|Values)\s*\(\s*(?:alpha\s*:\s*)?([\d.]+)/);
+    if (alpha && Number(alpha[1]) < 0.6)
+      fail('low_contrast_text', m.index,
+        `text color alpha ${alpha[1]} fades copy below readable contrast — use a scheme color`);
+    const lit = m[0].match(/color\s*:\s*(?:const\s+)?Color\s*\(\s*0x([0-9A-Fa-f]{8})/);
+    if (lit) {
+      const n = parseInt(lit[1], 16);
+      const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      const grey = Math.max(r, g, b) - Math.min(r, g, b) <= 16;
+      if (grey && Math.min(r, g, b) > 0x8a)
+        fail('low_contrast_text', m.index,
+          `literal light-grey text color 0x${lit[1]} — use scheme.onSurface/onSurfaceVariant`);
+    }
+  }
+
+  // --- small_tap_target: density / shrinkWrap / squeezed button -----
+  for (const m of text.matchAll(/visualDensity\s*:\s*VisualDensity\.compact/g))
+    fail('small_tap_target', m.index,
+      'visualDensity.compact shrinks every tap target under 48dp');
+  for (const m of text.matchAll(/MaterialTapTargetSize\.shrinkWrap/g))
+    fail('small_tap_target', m.index,
+      'MaterialTapTargetSize.shrinkWrap drops the 48dp tap target');
+  for (const m of text.matchAll(/\bSizedBox\s*\(/g)) {
+    const open = text.indexOf('(', m.index);
+    const span = text.slice(m.index, spanEnd(text, open));
+    const h = span.match(/height\s*:\s*([\d.]+)/);
+    if (h && Number(h[1]) < 48 &&
+        /\b(?:FilledButton|ElevatedButton|OutlinedButton|TextButton|IconButton|ChoiceChip|FilterChip|InputChip|ActionChip|SegmentedButton)\b/.test(span))
+      fail('small_tap_target', m.index,
+        `SizedBox height ${h[1]} squeezes a control under the 48dp tap target`);
+  }
+
+  // One failure per kind+line: sink and assignment rules can both see
+  // the same raw error; the builder needs one actionable line.
+  const seen = new Set();
+  return failures.filter((f) => {
+    const key = f.split(' — ')[0];
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 export function checkFeedbackGate(root) {
@@ -324,6 +495,36 @@ export function checkFeedbackGate(root) {
     const rel = relative(root, p).split(sep).join('/');
     failures.push(...analyzeFeedbackSource(readFileSync(p, 'utf8'), rel));
   }
+  // Theme-pinned tap targets: Material defaults leave text/segmented
+  // buttons and chips at 32-40dp, so the theme file must pin 48dp for
+  // every family. Missing file = missing guarantee, fail closed.
+  const themePath = join(root, 'lib/shell/app_theme.dart');
+  if (!existsSync(themePath)) {
+    failures.push('feedback theme_targets lib/shell/app_theme.dart — theme file missing; 48dp targets cannot be proven');
+  } else {
+    const theme = readFileSync(themePath, 'utf8');
+    for (const family of ['filledButtonTheme', 'elevatedButtonTheme',
+        'outlinedButtonTheme', 'textButtonTheme', 'iconButtonTheme',
+        'segmentedButtonTheme']) {
+      const at = theme.indexOf(family);
+      const slice = at < 0 ? '' : theme.slice(at, at + 320);
+      const size = slice.match(/minimumSize[^)]*Size\s*\(\s*([\d.]+)\s*,\s*([\d.]+)/);
+      if (!size || Number(size[1]) < 48 || Number(size[2]) < 48)
+        failures.push(`feedback theme_targets lib/shell/app_theme.dart — ${family} must pin minimumSize 48x48 (Material default is under 48dp)`);
+    }
+    const chipAt = theme.indexOf('chipTheme');
+    const chipSlice = chipAt < 0 ? '' : theme.slice(chipAt, chipAt + 320);
+    const chipPad = chipSlice.match(/vertical\s*:\s*([\d.]+)/);
+    if (!chipPad || 2 * Number(chipPad[1]) + 20 < 48)
+      failures.push('feedback theme_targets lib/shell/app_theme.dart — chipTheme padding must lift chips to ~48dp (vertical >= 14)');
+    for (const family of ['checkboxTheme', 'radioTheme', 'switchTheme']) {
+      const at = theme.indexOf(family);
+      const slice = at < 0 ? '' : theme.slice(at, at + 240);
+      if (!/MaterialTapTargetSize\.padded/.test(slice))
+        failures.push(`feedback theme_targets lib/shell/app_theme.dart — ${family} must pin MaterialTapTargetSize.padded`);
+    }
+  }
+
   // DOM login surface (mutation experiment 2026-12-26): web sign-in is
   // a real DOM form, so its JS error path is user-visible too —
   // showError(e.message) renders the raw provider error exactly like
@@ -332,9 +533,20 @@ export function checkFeedbackGate(root) {
   if (existsSync(indexHtml)) {
     const html = readFileSync(indexHtml, 'utf8');
     for (const m of html.matchAll(
-        /\bshowError\s*\(\s*([A-Za-z_$][\w$]*)\.(?:message|code)\b|\.textContent\s*=\s*([A-Za-z_$][\w$]*)\.(?:message|code)\b/g))
+        /\b(?:showError|showFeedback|toast|alert)\s*\([^)]*?([A-Za-z_$][\w$]*)\.(?:message|code)\b|\.(?:textContent|innerHTML)\s*=\s*[^;\n]*?([A-Za-z_$][\w$]*)\.(?:message|code)\b|['"]Error:\s*['"]\s*\+\s*([A-Za-z_$][\w$]*)/g))
       failures.push(
-        `feedback raw_provider_error web/index.html:${lineOf(html, m.index)} — DOM login renders raw error (${m[0].trim()}); show objective copy, never the provider message`);
+        `feedback raw_provider_error web/index.html:${lineOf(html, m.index)} — DOM surface renders raw error (${m[0].trim()}); show objective copy, never the provider message`);
+    // Interactive CSS under the 44px floor: the brief-2 B nav pills
+    // were ~36px and the template's own password toggle was 40px.
+    for (const m of html.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      if (!/button|\.toggle|nav|pill|chip|\ba\b|\[role=.?button/.test(m[1]))
+        continue;
+      if (/\s(?:svg|img|i)$/.test(m[1].trim())) continue; // icon, not target
+      const h = m[2].match(/(?:^|;)\s*(?:min-)?height\s*:\s*([\d.]+)px/);
+      if (h && Number(h[1]) < 44)
+        failures.push(
+          `feedback small_tap_target web/index.html:${lineOf(html, m.index)} — interactive selector "${m[1].trim().slice(0, 60)}" height ${h[1]}px under the 44px floor`);
+    }
   }
   return failures;
 }

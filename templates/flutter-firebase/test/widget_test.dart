@@ -70,6 +70,29 @@ void main() {
     expect(AppTheme.dark().brightness, Brightness.dark);
   });
 
+  test('theme pins 48dp targets for every control family', () {
+    // Material defaults leave text/segmented buttons and chips under
+    // 48dp; the theme pin is what generated screens inherit.
+    final theme = AppTheme.light();
+    for (final style in [
+      theme.filledButtonTheme.style,
+      theme.elevatedButtonTheme.style,
+      theme.outlinedButtonTheme.style,
+      theme.textButtonTheme.style,
+      theme.iconButtonTheme.style,
+      theme.segmentedButtonTheme.style,
+    ]) {
+      expect(style?.minimumSize?.resolve({}), const Size(48, 48));
+    }
+    expect(theme.chipTheme.padding?.vertical, 28);
+    expect(theme.checkboxTheme.materialTapTargetSize,
+        MaterialTapTargetSize.padded);
+    expect(theme.radioTheme.materialTapTargetSize,
+        MaterialTapTargetSize.padded);
+    expect(theme.switchTheme.materialTapTargetSize,
+        MaterialTapTargetSize.padded);
+  });
+
   test('deep link route resolves the stable ID, rejects the rest', () {
     expect(noteIdFromRoute('/notes/abc123'), 'abc123');
     expect(noteIdFromRoute(noteRoute('a b')), 'a b');

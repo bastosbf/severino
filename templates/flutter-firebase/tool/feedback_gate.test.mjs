@@ -139,3 +139,149 @@ test('raw provider error returned from catch fails (mutation)', () => {
     }
   `).includes('raw_provider_error'));
 });
+
+test('mutation round 2: dead primary, dead nav, notice cap, stacking, long snackbar fail', () => {
+  assert.ok(kinds(`Widget b(c) => FloatingActionButton.extended(onPressed: null, label: Text('New'));`)
+    .includes('visible_action_refused'));
+  assert.deepEqual(kinds(`Widget b(c) => FilledButton(onPressed: _busy ? null : _save, child: Text('Save'));`), []);
+  assert.ok(kinds(`Widget b(c) => Column(children: [if (false) NavigationBar(destinations: [])]);`)
+    .includes('primary_action_missing'));
+  assert.ok(kinds(`class AppNoticeBar extends StatelessWidget { Widget build(c) =>
+    ConstrainedBox(constraints: const BoxConstraints(maxHeight: 720), child: Text(message)); }`)
+    .includes('feedback_system'));
+  assert.ok(kinds(`void showAppFeedback(c, m) { ScaffoldMessenger.of(c).showSnackBar(SnackBar(content: Text(m))); }`)
+    .includes('feedback_system'));
+  assert.ok(kinds(`void showAppFeedback(c, m) { final ms = ScaffoldMessenger.of(c);
+    ms.hideCurrentSnackBar();
+    ms.showSnackBar(SnackBar(content: Text(m), showCloseIcon: false,
+      duration: const Duration(seconds: 600))); }`)
+    .includes('feedback_system'));
+  assert.deepEqual(kinds(`void showAppFeedback(c, m) { final ms = ScaffoldMessenger.of(c);
+    ms.hideCurrentSnackBar();
+    ms.showSnackBar(SnackBar(content: Text(m), showCloseIcon: true,
+      duration: const Duration(seconds: 4))); }`), []);
+});
+
+// Brief-2 lean B lost feedback_system (raw err.message) and
+// targets_contrast (36px nav pills) to D; these seed the shapes that
+// still escaped the first feedback gate, found by mutation probing.
+test('raw error laundered through a neutral variable fails', () => {
+  for (const src of [
+    `Future<void> _save() async { try { await ref.set(x); }
+       catch (e) { final msg = e.message; showAppFeedback(context, msg); } }`,
+    `class S { String? _status; Future<void> _save() async {
+       try { await ref.set(x); }
+       catch (e) { setState(() => _status = '$e'); } } }`,
+    `String describe(Object e) { return 'Failed: $e'; }`,
+  ]) assert.ok(kinds(src).includes('raw_provider_error'), src);
+  // Branching on the code is not rendering it.
+  assert.deepEqual(kinds(`
+    void g(e) { final code = e.code;
+      setState(() => _error = code == 'x' ? 'No access.' : 'Try again.'); }
+  `), []);
+});
+
+test('silent catch fails even with a success snackbar; service exempt', () => {
+  assert.ok(kinds(`
+    Future<void> _save() async {
+      try { await ref.set(x); showAppFeedback(context, 'Saved.'); }
+      catch (e) { debugPrint('$e'); }
+    }
+    Widget build(c) => FilledButton(onPressed: _save, child: Text('Save'));
+  `).includes('silent_catch'));
+  assert.deepEqual(kinds(`
+    Future<void> log(String n) async {
+      try { await analytics.logEvent(name: n); }
+      catch (e) { debugPrint('analytics failed: $e'); }
+    }
+  `), []);
+});
+
+test('delete without confirm or undo fails; confirm passes', () => {
+  assert.ok(kinds(`
+    Widget b(c) => IconButton(tooltip: 'Delete', icon: Icon(Icons.delete),
+      onPressed: () async {
+        try { await doc.reference.delete();
+              showAppFeedback(context, 'Deleted.'); }
+        catch (e) { showAppError(context, e); }
+      });
+  `).includes('destructive_without_confirm'));
+  assert.deepEqual(kinds(`
+    Future<void> _delete() async {
+      final ok = await showDialog<bool>(context: context, builder: b);
+      if (ok != true) return;
+      try { await doc.reference.delete();
+            showAppFeedback(context, 'Deleted.', actionLabel: 'Undo',
+                onAction: restore); }
+      catch (e) { showAppError(context, e); }
+    }
+    Widget b(c) => IconButton(tooltip: 'Delete', icon: Icon(Icons.delete),
+      onPressed: _delete);
+  `), []);
+});
+
+test('write through a same-file delegate still needs try/catch', () => {
+  assert.ok(kinds(`
+    Future<void> _save() async {
+      await _persist(); showAppFeedback(context, 'Saved.'); }
+    Future<void> _persist() async { await ref.set(x); }
+    Widget b(c) => FilledButton(onPressed: _save, child: Text('Save'));
+  `).includes('async_without_feedback'));
+});
+
+test('compact density, shrinkWrap, squeezed and faded text fail', () => {
+  for (const src of [
+    `ThemeData t() => ThemeData(visualDensity: VisualDensity.compact);`,
+    `Widget b(c) => Checkbox(value: true, onChanged: f,
+       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap);`,
+    `Widget b(c) => SizedBox(height: 36,
+       child: FilledButton(onPressed: f, child: Text('Go')));`,
+    `Widget b(c) => Text('Hint',
+       style: TextStyle(color: Color(0xFFBDBDBD), fontSize: 14));`,
+    `Widget b(c) => Text('Hint',
+       style: TextStyle(color: Colors.black.withOpacity(0.35)));`,
+  ]) {
+    const k = kinds(src);
+    assert.ok(k.includes('small_tap_target') ||
+      k.includes('low_contrast_text'), src);
+  }
+});
+
+test('theme must pin 48dp for every control family', async () => {
+  const { mkdtempSync, mkdirSync, writeFileSync, readFileSync } =
+    await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const templateRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
+  const theme = readFileSync(
+    join(templateRoot, 'lib/shell/app_theme.dart'), 'utf8');
+  const root = mkdtempSync(join(tmpdir(), 'feedback-theme-'));
+  mkdirSync(join(root, 'lib/shell'), { recursive: true });
+  // Complete theme: no theme_targets failure.
+  writeFileSync(join(root, 'lib/shell/app_theme.dart'), theme);
+  assert.deepEqual(checkFeedbackGate(root)
+    .filter((f) => f.includes('theme_targets')), []);
+  // Dropping one family (the text-button default is 40dp) fails.
+  writeFileSync(join(root, 'lib/shell/app_theme.dart'),
+    theme.replace(/textButtonTheme:[\s\S]*?\),\n      \)/, ''));
+  assert.ok(checkFeedbackGate(root)
+    .some((f) => f.includes('theme_targets') &&
+      f.includes('textButtonTheme')));
+});
+
+test('DOM surface: raw JS error and sub-44px interactive CSS fail', async () => {
+  const { mkdtempSync, mkdirSync, writeFileSync, readFileSync } =
+    await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const templateRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
+  const root = mkdtempSync(join(tmpdir(), 'feedback-dom-'));
+  mkdirSync(join(root, 'lib/shell'), { recursive: true });
+  mkdirSync(join(root, 'web'), { recursive: true });
+  writeFileSync(join(root, 'lib/shell/app_theme.dart'), readFileSync(
+    join(templateRoot, 'lib/shell/app_theme.dart'), 'utf8'));
+  writeFileSync(join(root, 'web/index.html'),
+    `<style>.nav-pill{height:36px} button{height:52px}</style>
+     <script>catch (e) { toast(e.message); }</script>`);
+  const failures = checkFeedbackGate(root);
+  assert.ok(failures.some((f) => f.includes('raw_provider_error')));
+  assert.ok(failures.some((f) => f.includes('small_tap_target')));
+});

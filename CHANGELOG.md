@@ -19,6 +19,21 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ### Added
 
+- **Mutation round 2: lifecycle, data/reference, conversational,
+  copy/UX mobile, deploy/CI, accounts/roles** (2026-12-26, no
+  tag/release): 36 ACH mutants on an instantiated template; 30
+  survived every prior gate, each now an executable regression in the
+  existing gates (delete confirmation/undo, dead empty state,
+  edit-duplicates, restore-under-new-ID, completeness evidence/coverage,
+  csvSafe content, truncation flag, seed collected-vs-items and
+  duplicate ids, listener limit cap, analytics PII parameters, eval
+  case/result identity and vacuous cases, keyword pre-router, dead
+  primary/nav, notice/snackbar budgets, workflow contract per job,
+  preview-never-live, hosting public dir, rules role/ownership/audit
+  shapes). Baseline finding: the evidence gate failed the instantiated
+  template on build-generated `flutter_bootstrap.js` absent from
+  source. Synthetic mutants are not escapes and do not enter the
+  ledger. Record: `benchmark/results/2026-12-26-mutation-round-2.md`.
 - **Pre-registration for brief 3 + bakery evolution evals**
   (2026-12-25, no tag/release): `benchmark/e2e/PREREGISTRATION-2026-12-26-28.md`
   fixes conditions A/B/C/D (D = boundaries+gate/Judge without procedural
