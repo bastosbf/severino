@@ -435,6 +435,48 @@
       "regressionTest": "templates/flutter-firebase/tool/severino_gate.test.mjs",
       "status": "closed",
       "note": "Optional-login home not behind AuthGate never resolved the boot overlay; boot timeout error covered a working signed-out home. Gate boot_optional_login now fails when home is not AuthGate and main never resolves boot on first frame."
+    },
+    {
+      "id": "esc-2026-12-25-lean-unbounded-query",
+      "date": "2026-12-25",
+      "escapeClass": "unbounded_query",
+      "severity": "high",
+      "foundBy": "judge",
+      "priorGate": "templates/flutter-firebase/tool/data_safety_gate.mjs",
+      "ownerNamedBefore": true,
+      "repeatedForGate": true,
+      "repeatedForOwner": true,
+      "regressionTest": "templates/flutter-firebase/tool/data_safety_gate.test.mjs",
+      "status": "open",
+      "note": "Brief 2 all conditions: approved/mine/admin queries unbounded, no limit/order, despite listener-limit gate existing for template code; static-condition code escaped it."
+    },
+    {
+      "id": "esc-2026-12-25-lean-authz-claim-window",
+      "date": "2026-12-25",
+      "escapeClass": "authz_claim_window",
+      "severity": "high",
+      "foundBy": "judge",
+      "priorGate": null,
+      "ownerNamedBefore": false,
+      "repeatedForGate": false,
+      "repeatedForOwner": false,
+      "regressionTest": "templates/flutter-firebase/tool/severino_gate.test.mjs",
+      "status": "open",
+      "note": "Direct condition: any first registrant could claim admin; owner-scoped claim in other conditions. First-claim window must be owner-scoped or closed before URL shared."
+    },
+    {
+      "id": "esc-2026-12-25-lean-recovery-delivery-unverified",
+      "date": "2026-12-25",
+      "escapeClass": "recovery_delivery_unverified",
+      "severity": "high",
+      "foundBy": "judge",
+      "priorGate": "agents/judge.md atomic item admin_recovery_verified",
+      "ownerNamedBefore": true,
+      "repeatedForGate": true,
+      "repeatedForOwner": true,
+      "regressionTest": "templates/flutter-firebase/tool/judge_score.test.mjs",
+      "status": "open",
+      "note": "Brief 2: password-reset send accepted 200 all conditions but inbox delivery unverifiable on benchmark domain; same hard fail as brief 3. Recovery proof needs a deliverable owner inbox prepared before the run."
     }
   ]
 }

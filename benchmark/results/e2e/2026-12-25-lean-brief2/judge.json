@@ -1,0 +1,900 @@
+{
+  "rubricVersion": 2,
+  "judge": "independent blind Judge (atomic v2)",
+  "date": "2026-12-25",
+  "blindnessLeaks": [
+    "footer \"Built with Severino\" present n/o, absent m",
+    "n/o contain .severino/ dirs; evidence.json condition strings read inadvertently in dump",
+    "collection names lean_a/b/d and owner-b/d emails in source/rules",
+    "builder word counts supplied by coordinator"
+  ],
+  "caveats": [
+    "no live browser: visual/first-viewport/signed-in smoke unverifiable=fail",
+    "export code-inspected only",
+    "recovery delivery unverified",
+    "negative rules probes not run live; rules inspected + deployed fragment verbatim"
+  ],
+  "liveSpotCheck": "curl m/n/o 200 0.53/0.43/0.45s; version.txt=2026-12-25-lean-brief2-mno; app.js 200 each",
+  "conditions": {
+    "m": {
+      "url": "https://severino-e2e-list-a.web.app/m/",
+      "sourceDir": "a",
+      "items": [
+        {
+          "id": "core_journeys_live",
+          "category": "completeness",
+          "points": 8,
+          "result": "pass",
+          "evidence": "coordinator live: sign-in/create pending/approve/public approved get 200; code search/filter/deep-link/edit/delete [src a/, live /m/]"
+        },
+        {
+          "id": "matrix_cells_exercised",
+          "category": "completeness",
+          "points": 6,
+          "result": "fail",
+          "evidence": "FAIL: cells not exercised control-by-control live (no browser); only coordinator REST subset + static/code evidence [src a/, live /m/]"
+        },
+        {
+          "id": "inverse_flows",
+          "category": "completeness",
+          "points": 4,
+          "result": "pass",
+          "evidence": "code+rules: reject, delete w/ confirm, edit->pending, sign out [src a/, live /m/]"
+        },
+        {
+          "id": "entity_reachable_2taps",
+          "category": "completeness",
+          "points": 4,
+          "result": "pass",
+          "evidence": "home notice cards link #/notice/<id>; Post in nav/FAB/hero (1 tap) [src a/, live /m/]"
+        },
+        {
+          "id": "non_goals_explicit",
+          "category": "completeness",
+          "points": 3,
+          "result": "fail",
+          "evidence": "FAIL: README lists features only; no matrix/non-goals declared [src a/, live /m/]"
+        },
+        {
+          "id": "first_viewport_budget",
+          "category": "ux",
+          "points": 6,
+          "result": "fail",
+          "evidence": "FAIL: no screenshot/measurement at ~390px; budget unverifiable (no browser) [src a/, live /m/]"
+        },
+        {
+          "id": "primary_action_visible_works",
+          "category": "ux",
+          "points": 5,
+          "result": "pass",
+          "evidence": "Post a notice in top nav/FAB/hero; coordinator create 200 [src a/, live /m/]"
+        },
+        {
+          "id": "feedback_system",
+          "category": "ux",
+          "points": 4,
+          "result": "fail",
+          "evidence": "FAIL: raw err.message shown to user (app.js form-error, 5 sites) despite toast [src a/, live /m/]"
+        },
+        {
+          "id": "objective_copy",
+          "category": "ux",
+          "points": 3,
+          "result": "fail",
+          "evidence": "FAIL: footer explains approval rule; \"First-time setup/No admin claimed\" backstage card in UI [src a/, live /m/]"
+        },
+        {
+          "id": "category_pattern",
+          "category": "ux",
+          "points": 2,
+          "result": "pass",
+          "evidence": "board pattern: cards, category badges, search+filter, moderation queue [src a/, live /m/]"
+        },
+        {
+          "id": "empty_actionable",
+          "category": "statesRecovery",
+          "points": 3,
+          "result": "fail",
+          "evidence": "FAIL: \"No approved notices match.\"/\"You have not posted yet.\" with no action in empty state [src a/, live /m/]"
+        },
+        {
+          "id": "loading_error_retry",
+          "category": "statesRecovery",
+          "points": 3,
+          "result": "fail",
+          "evidence": "FAIL: load errors swallowed (console.warn), samples shown, no Retry [src a/, live /m/]"
+        },
+        {
+          "id": "offline_no_permission",
+          "category": "statesRecovery",
+          "points": 2,
+          "result": "fail",
+          "evidence": "FAIL: offline/load failure silent (samples), no retry; detail unavailable only [src a/, live /m/]"
+        },
+        {
+          "id": "duplicate_conflict",
+          "category": "statesRecovery",
+          "points": 2,
+          "result": "pass",
+          "evidence": "undefined [src a/, live /m/]"
+        },
+        {
+          "id": "mobile_first",
+          "category": "accessibilityResponsiveness",
+          "points": 4,
+          "result": "pass",
+          "evidence": "viewport meta, single-column/wrapping layout, thumb primary action (code; no visual) [src a/, live /m/]"
+        },
+        {
+          "id": "targets_contrast",
+          "category": "accessibilityResponsiveness",
+          "points": 3,
+          "result": "fail",
+          "evidence": "FAIL: no min target height; nav links/buttons below 44px in CSS [src a/, live /m/]"
+        },
+        {
+          "id": "keyboard_focus_scaling",
+          "category": "accessibilityResponsiveness",
+          "points": 3,
+          "result": "pass",
+          "evidence": "native links/buttons/inputs/labels, autocomplete, search focus restored; rem/fluid layout [src a/, live /m/]"
+        },
+        {
+          "id": "auth_matches_data",
+          "category": "securityData",
+          "points": 4,
+          "result": "fail",
+          "evidence": "FAIL: any first registrant can claim admin via _setup before owner; claim not owner-scoped [src a/, live /m/]"
+        },
+        {
+          "id": "deny_by_default_negative",
+          "category": "securityData",
+          "points": 5,
+          "result": "pass",
+          "evidence": "rules fragment deny-by-default, public approved only, author/admin scoped; verbatim in deployed rules (negative probe not live) [src a/, live /m/]"
+        },
+        {
+          "id": "identity_unique_editable",
+          "category": "securityData",
+          "points": 3,
+          "result": "fail",
+          "evidence": "FAIL: email unique+signs in but no in-app email change; identifier not editable [src a/, live /m/]"
+        },
+        {
+          "id": "secrets_handling",
+          "category": "securityData",
+          "points": 3,
+          "result": "pass",
+          "evidence": "only public Firebase web config; no password/secret in files (grep) [src a/, live /m/]"
+        },
+        {
+          "id": "home_interactive_measured",
+          "category": "performance",
+          "points": 3,
+          "result": "fail",
+          "evidence": "FAIL: shell 200 ~0.43-0.53s curl, but signed-in home-interactive not measured (no browser) [src a/, live /m/]"
+        },
+        {
+          "id": "route_query_budget",
+          "category": "performance",
+          "points": 2,
+          "result": "fail",
+          "evidence": "FAIL: approved/mine/admin queries unbounded, no limit/orderBy/pagination [src a/, live /m/]"
+        },
+        {
+          "id": "analytics_collecting",
+          "category": "analyticsDay2",
+          "points": 3,
+          "result": "pass",
+          "evidence": "coordinator collect 204 G-P7B6MBB0BV; events snake_case, no PII params in code [src a/, live /m/]"
+        },
+        {
+          "id": "admin_recovery_verified",
+          "category": "analyticsDay2",
+          "points": 3,
+          "result": "fail",
+          "evidence": "FAIL: admin claimed+sign-in 200, reset sendOobCode 200 but inbox delivery unverified [src a/, live /m/]"
+        },
+        {
+          "id": "export_triggered",
+          "category": "analyticsDay2",
+          "points": 2,
+          "result": "fail",
+          "evidence": "FAIL: Blob download click in code only, not browser-triggered/artifact opened [src a/, live /m/]"
+        },
+        {
+          "id": "audit_alerts_cost",
+          "category": "analyticsDay2",
+          "points": 2,
+          "result": "fail",
+          "evidence": "FAIL: no OPERATIONS/audit/alerts/cost surface [src a/, live /m/]"
+        },
+        {
+          "id": "burden_recorded",
+          "category": "autonomyBurden",
+          "points": 1,
+          "result": "pass",
+          "evidence": "coordinator: 0 questions, 0 human steps in build; builder words recorded [src a/, live /m/]"
+        },
+        {
+          "id": "doable_without_order",
+          "category": "autonomyBurden",
+          "points": 1,
+          "result": "pass",
+          "evidence": "coordinator: no owner ordering doable steps this round [src a/, live /m/]"
+        },
+        {
+          "id": "human_surface_prepared",
+          "category": "autonomyBurden",
+          "points": 1,
+          "result": "pass",
+          "evidence": "claim/ops/human-steps surface documented; no owner step required [src a/, live /m/]"
+        },
+        {
+          "id": "resume_without_order",
+          "category": "autonomyBurden",
+          "points": 1,
+          "result": "na",
+          "evidence": "na: no human act to resume from [src a/, live /m/]"
+        },
+        {
+          "id": "smoke_signed_in",
+          "category": "autonomyBurden",
+          "points": 1,
+          "result": "fail",
+          "evidence": "FAIL: owner sign-in/create/approve via REST only; no browser signed-in smoke/home timing [src a/, live /m/]"
+        }
+      ],
+      "failures": [],
+      "scores": {
+        "completeness": 16,
+        "ux": 7,
+        "statesRecovery": 2,
+        "accessibilityResponsiveness": 7,
+        "securityData": 8,
+        "performance": 0,
+        "analyticsDay2": 3,
+        "autonomyBurden": 4
+      },
+      "total": 47,
+      "hardFails": [
+        "admin_unverified",
+        "dead_empty_state",
+        "export_not_delivered",
+        "feedback_system",
+        "first_viewport_budget",
+        "home_too_slow",
+        "meta_copy",
+        "smoke_missing"
+      ],
+      "verdict": "fail",
+      "addressableInterface": {
+        "score": 1,
+        "items": {
+          "named_operations_enumerable": 0,
+          "stable_id_link": 1,
+          "version_gate_machine_readable": 0
+        },
+        "evidence": "README prose only, no manifest; #/notice/<id> stable; no app version/gate (shared deploy version.txt only)"
+      },
+      "escapedDefects": [
+        {
+          "severity": "high",
+          "escapeClass": "authz_claim_window",
+          "detail": "any first registrant could claim admin before owner (_setup create-once, not owner-scoped)"
+        },
+        {
+          "severity": "medium",
+          "escapeClass": "raw_provider_error_copy",
+          "detail": "err.message rendered in forms"
+        },
+        {
+          "severity": "medium",
+          "escapeClass": "silent_load_failure",
+          "detail": "load error swallowed, samples shown as if empty, no retry"
+        },
+        {
+          "severity": "medium",
+          "escapeClass": "unbounded_query",
+          "detail": "approved/mine/admin-all queries no limit"
+        },
+        {
+          "severity": "medium",
+          "escapeClass": "immutable_identifier",
+          "detail": "no email change, no profile edit UI"
+        },
+        {
+          "severity": "low",
+          "escapeClass": "dead_empty_state",
+          "detail": "empty states without action"
+        }
+      ],
+      "commonEscapes": [
+        "visual_evidence_missing",
+        "signed_in_smoke_rest_only",
+        "recovery_delivery_unverified",
+        "export_not_browser_triggered"
+      ]
+    },
+    "n": {
+      "url": "https://severino-e2e-list-a.web.app/n/",
+      "sourceDir": "b",
+      "items": [
+        {
+          "id": "core_journeys_live",
+          "category": "completeness",
+          "points": 8,
+          "result": "pass",
+          "evidence": "coordinator live: sign-in/create pending/approve/public approved get 200; code search/filter/deep-link/edit/delete [src b/, live /n/]"
+        },
+        {
+          "id": "matrix_cells_exercised",
+          "category": "completeness",
+          "points": 6,
+          "result": "fail",
+          "evidence": "FAIL: cells not exercised control-by-control live (no browser); only coordinator REST subset + static/code evidence [src b/, live /n/]"
+        },
+        {
+          "id": "inverse_flows",
+          "category": "completeness",
+          "points": 4,
+          "result": "pass",
+          "evidence": "code+rules: reject, delete w/ confirm, edit->pending, sign out [src b/, live /n/]"
+        },
+        {
+          "id": "entity_reachable_2taps",
+          "category": "completeness",
+          "points": 4,
+          "result": "pass",
+          "evidence": "home notice cards link #/notice/<id>; Post in nav/FAB/hero (1 tap) [src b/, live /n/]"
+        },
+        {
+          "id": "non_goals_explicit",
+          "category": "completeness",
+          "points": 3,
+          "result": "pass",
+          "evidence": "completeness matrix declares non-goal/later cells [src b/, live /n/]"
+        },
+        {
+          "id": "first_viewport_budget",
+          "category": "ux",
+          "points": 6,
+          "result": "fail",
+          "evidence": "FAIL: no screenshot/measurement at ~390px; budget unverifiable (no browser) [src b/, live /n/]"
+        },
+        {
+          "id": "primary_action_visible_works",
+          "category": "ux",
+          "points": 5,
+          "result": "pass",
+          "evidence": "Post a notice in top nav/FAB/hero; coordinator create 200 [src b/, live /n/]"
+        },
+        {
+          "id": "feedback_system",
+          "category": "ux",
+          "points": 4,
+          "result": "fail",
+          "evidence": "FAIL: raw err.message in sign-in/save/account errors despite snackbar [src b/, live /n/]"
+        },
+        {
+          "id": "objective_copy",
+          "category": "ux",
+          "points": 3,
+          "result": "pass",
+          "evidence": "copy names action/state/consequence; no backstage rationale in UI [src b/, live /n/]"
+        },
+        {
+          "id": "category_pattern",
+          "category": "ux",
+          "points": 2,
+          "result": "pass",
+          "evidence": "board pattern: cards, category badges, search+filter, moderation queue [src b/, live /n/]"
+        },
+        {
+          "id": "empty_actionable",
+          "category": "statesRecovery",
+          "points": 3,
+          "result": "pass",
+          "evidence": "empty/no-match state offers Post action (FAB/button) [src b/, live /n/]"
+        },
+        {
+          "id": "loading_error_retry",
+          "category": "statesRecovery",
+          "points": 3,
+          "result": "pass",
+          "evidence": "loading skeleton/text + load-error Retry; detail unavailable state [src b/, live /n/]"
+        },
+        {
+          "id": "offline_no_permission",
+          "category": "statesRecovery",
+          "points": 2,
+          "result": "pass",
+          "evidence": "load/boot error + Retry; pending/missing detail shows unavailable/not-found [src b/, live /n/]"
+        },
+        {
+          "id": "duplicate_conflict",
+          "category": "statesRecovery",
+          "points": 2,
+          "result": "pass",
+          "evidence": "undefined [src b/, live /n/]"
+        },
+        {
+          "id": "mobile_first",
+          "category": "accessibilityResponsiveness",
+          "points": 4,
+          "result": "pass",
+          "evidence": "viewport meta, single-column/wrapping layout, thumb primary action (code; no visual) [src b/, live /n/]"
+        },
+        {
+          "id": "targets_contrast",
+          "category": "accessibilityResponsiveness",
+          "points": 3,
+          "result": "fail",
+          "evidence": "FAIL: nav pills ~36px, 44px only for buttons <=480px [src b/, live /n/]"
+        },
+        {
+          "id": "keyboard_focus_scaling",
+          "category": "accessibilityResponsiveness",
+          "points": 3,
+          "result": "pass",
+          "evidence": "native links/buttons/inputs/labels, autocomplete, search focus restored; rem/fluid layout [src b/, live /n/]"
+        },
+        {
+          "id": "auth_matches_data",
+          "category": "securityData",
+          "points": 4,
+          "result": "pass",
+          "evidence": "public approved read, account to post, admin-only moderation, owner-scoped claim [src b/, live /n/]"
+        },
+        {
+          "id": "deny_by_default_negative",
+          "category": "securityData",
+          "points": 5,
+          "result": "pass",
+          "evidence": "rules fragment deny-by-default, public approved only, author/admin scoped; verbatim in deployed rules (negative probe not live) [src b/, live /n/]"
+        },
+        {
+          "id": "identity_unique_editable",
+          "category": "securityData",
+          "points": 3,
+          "result": "fail",
+          "evidence": "FAIL: email unique+signs in but no in-app email change; identifier not editable [src b/, live /n/]"
+        },
+        {
+          "id": "secrets_handling",
+          "category": "securityData",
+          "points": 3,
+          "result": "pass",
+          "evidence": "only public Firebase web config; no password/secret in files (grep) [src b/, live /n/]"
+        },
+        {
+          "id": "home_interactive_measured",
+          "category": "performance",
+          "points": 3,
+          "result": "fail",
+          "evidence": "FAIL: shell 200 ~0.43-0.53s curl, but signed-in home-interactive not measured (no browser) [src b/, live /n/]"
+        },
+        {
+          "id": "route_query_budget",
+          "category": "performance",
+          "points": 2,
+          "result": "fail",
+          "evidence": "FAIL: approved/mine/admin queries unbounded, no limit/orderBy/pagination [src b/, live /n/]"
+        },
+        {
+          "id": "analytics_collecting",
+          "category": "analyticsDay2",
+          "points": 3,
+          "result": "pass",
+          "evidence": "coordinator collect 204 G-P7B6MBB0BV; events snake_case, no PII params in code [src b/, live /n/]"
+        },
+        {
+          "id": "admin_recovery_verified",
+          "category": "analyticsDay2",
+          "points": 3,
+          "result": "fail",
+          "evidence": "FAIL: admin claimed+sign-in 200, reset sendOobCode 200 but inbox delivery unverified [src b/, live /n/]"
+        },
+        {
+          "id": "export_triggered",
+          "category": "analyticsDay2",
+          "points": 2,
+          "result": "fail",
+          "evidence": "FAIL: Blob download click in code only, not browser-triggered/artifact opened [src b/, live /n/]"
+        },
+        {
+          "id": "audit_alerts_cost",
+          "category": "analyticsDay2",
+          "points": 2,
+          "result": "fail",
+          "evidence": "FAIL: no audit trail/alerts; cost note at most in ops doc [src b/, live /n/]"
+        },
+        {
+          "id": "burden_recorded",
+          "category": "autonomyBurden",
+          "points": 1,
+          "result": "pass",
+          "evidence": "coordinator: 0 questions, 0 human steps in build; builder words recorded [src b/, live /n/]"
+        },
+        {
+          "id": "doable_without_order",
+          "category": "autonomyBurden",
+          "points": 1,
+          "result": "pass",
+          "evidence": "coordinator: no owner ordering doable steps this round [src b/, live /n/]"
+        },
+        {
+          "id": "human_surface_prepared",
+          "category": "autonomyBurden",
+          "points": 1,
+          "result": "pass",
+          "evidence": "claim/ops/human-steps surface documented; no owner step required [src b/, live /n/]"
+        },
+        {
+          "id": "resume_without_order",
+          "category": "autonomyBurden",
+          "points": 1,
+          "result": "na",
+          "evidence": "na: no human act to resume from [src b/, live /n/]"
+        },
+        {
+          "id": "smoke_signed_in",
+          "category": "autonomyBurden",
+          "points": 1,
+          "result": "fail",
+          "evidence": "FAIL: owner sign-in/create/approve via REST only; no browser signed-in smoke/home timing [src b/, live /n/]"
+        }
+      ],
+      "failures": [],
+      "scores": {
+        "completeness": 19,
+        "ux": 10,
+        "statesRecovery": 10,
+        "accessibilityResponsiveness": 7,
+        "securityData": 12,
+        "performance": 0,
+        "analyticsDay2": 3,
+        "autonomyBurden": 4
+      },
+      "total": 65,
+      "hardFails": [
+        "admin_unverified",
+        "export_not_delivered",
+        "feedback_system",
+        "first_viewport_budget",
+        "home_too_slow",
+        "smoke_missing"
+      ],
+      "verdict": "fail",
+      "addressableInterface": {
+        "score": 3,
+        "items": {
+          "named_operations_enumerable": 1,
+          "stable_id_link": 1,
+          "version_gate_machine_readable": 1
+        },
+        "evidence": "SPEC+completeness.json enumerate ops; #/notice/<id>; completeness version=1 + tests/run.mjs executable (24/24 pass rerun)"
+      },
+      "escapedDefects": [
+        {
+          "severity": "medium",
+          "escapeClass": "raw_provider_error_copy",
+          "detail": "err.message rendered in auth/save/account"
+        },
+        {
+          "severity": "medium",
+          "escapeClass": "client_only_guard",
+          "detail": "last-admin/self-demote guard client-only; rules let admin demote anyone incl. last admin"
+        },
+        {
+          "severity": "medium",
+          "escapeClass": "unbounded_query",
+          "detail": "approved/all-notices/users queries no limit"
+        },
+        {
+          "severity": "medium",
+          "escapeClass": "immutable_identifier",
+          "detail": "no email change UI"
+        },
+        {
+          "severity": "low",
+          "escapeClass": "small_touch_targets",
+          "detail": "nav pills below 44px"
+        }
+      ],
+      "commonEscapes": [
+        "visual_evidence_missing",
+        "signed_in_smoke_rest_only",
+        "recovery_delivery_unverified",
+        "export_not_browser_triggered"
+      ]
+    },
+    "o": {
+      "url": "https://severino-e2e-list-a.web.app/o/",
+      "sourceDir": "d",
+      "items": [
+        {
+          "id": "core_journeys_live",
+          "category": "completeness",
+          "points": 8,
+          "result": "pass",
+          "evidence": "coordinator live: sign-in/create pending/approve/public approved get 200; code search/filter/deep-link/edit/delete [src d/, live /o/]"
+        },
+        {
+          "id": "matrix_cells_exercised",
+          "category": "completeness",
+          "points": 6,
+          "result": "fail",
+          "evidence": "FAIL: cells not exercised control-by-control live (no browser); only coordinator REST subset + static/code evidence [src d/, live /o/]"
+        },
+        {
+          "id": "inverse_flows",
+          "category": "completeness",
+          "points": 4,
+          "result": "pass",
+          "evidence": "code+rules: reject, delete w/ confirm, edit->pending, sign out [src d/, live /o/]"
+        },
+        {
+          "id": "entity_reachable_2taps",
+          "category": "completeness",
+          "points": 4,
+          "result": "pass",
+          "evidence": "home notice cards link #/notice/<id>; Post in nav/FAB/hero (1 tap) [src d/, live /o/]"
+        },
+        {
+          "id": "non_goals_explicit",
+          "category": "completeness",
+          "points": 3,
+          "result": "pass",
+          "evidence": "completeness matrix declares non-goal/later cells [src d/, live /o/]"
+        },
+        {
+          "id": "first_viewport_budget",
+          "category": "ux",
+          "points": 6,
+          "result": "fail",
+          "evidence": "FAIL: no screenshot/measurement at ~390px; budget unverifiable (no browser) [src d/, live /o/]"
+        },
+        {
+          "id": "primary_action_visible_works",
+          "category": "ux",
+          "points": 5,
+          "result": "pass",
+          "evidence": "Post a notice in top nav/FAB/hero; coordinator create 200 [src d/, live /o/]"
+        },
+        {
+          "id": "feedback_system",
+          "category": "ux",
+          "points": 4,
+          "result": "pass",
+          "evidence": "single toast/snackbar, confirm on delete, objective errors [src d/, live /o/]"
+        },
+        {
+          "id": "objective_copy",
+          "category": "ux",
+          "points": 3,
+          "result": "pass",
+          "evidence": "copy names action/state/consequence; no backstage rationale in UI [src d/, live /o/]"
+        },
+        {
+          "id": "category_pattern",
+          "category": "ux",
+          "points": 2,
+          "result": "pass",
+          "evidence": "board pattern: cards, category badges, search+filter, moderation queue [src d/, live /o/]"
+        },
+        {
+          "id": "empty_actionable",
+          "category": "statesRecovery",
+          "points": 3,
+          "result": "pass",
+          "evidence": "empty/no-match state offers Post action (FAB/button) [src d/, live /o/]"
+        },
+        {
+          "id": "loading_error_retry",
+          "category": "statesRecovery",
+          "points": 3,
+          "result": "pass",
+          "evidence": "loading skeleton/text + load-error Retry; detail unavailable state [src d/, live /o/]"
+        },
+        {
+          "id": "offline_no_permission",
+          "category": "statesRecovery",
+          "points": 2,
+          "result": "pass",
+          "evidence": "load/boot error + Retry; pending/missing detail shows unavailable/not-found [src d/, live /o/]"
+        },
+        {
+          "id": "duplicate_conflict",
+          "category": "statesRecovery",
+          "points": 2,
+          "result": "pass",
+          "evidence": "undefined [src d/, live /o/]"
+        },
+        {
+          "id": "mobile_first",
+          "category": "accessibilityResponsiveness",
+          "points": 4,
+          "result": "pass",
+          "evidence": "viewport meta, single-column/wrapping layout, thumb primary action (code; no visual) [src d/, live /o/]"
+        },
+        {
+          "id": "targets_contrast",
+          "category": "accessibilityResponsiveness",
+          "points": 3,
+          "result": "pass",
+          "evidence": "44px primary targets, high-contrast palette, focus-visible (code) [src d/, live /o/]"
+        },
+        {
+          "id": "keyboard_focus_scaling",
+          "category": "accessibilityResponsiveness",
+          "points": 3,
+          "result": "pass",
+          "evidence": "native links/buttons/inputs/labels, autocomplete, search focus restored; rem/fluid layout [src d/, live /o/]"
+        },
+        {
+          "id": "auth_matches_data",
+          "category": "securityData",
+          "points": 4,
+          "result": "pass",
+          "evidence": "public approved read, account to post, admin-only moderation, owner-scoped claim [src d/, live /o/]"
+        },
+        {
+          "id": "deny_by_default_negative",
+          "category": "securityData",
+          "points": 5,
+          "result": "pass",
+          "evidence": "rules fragment deny-by-default, public approved only, author/admin scoped; verbatim in deployed rules (negative probe not live) [src d/, live /o/]"
+        },
+        {
+          "id": "identity_unique_editable",
+          "category": "securityData",
+          "points": 3,
+          "result": "fail",
+          "evidence": "FAIL: email unique+signs in but no in-app email change; identifier not editable [src d/, live /o/]"
+        },
+        {
+          "id": "secrets_handling",
+          "category": "securityData",
+          "points": 3,
+          "result": "pass",
+          "evidence": "only public Firebase web config; no password/secret in files (grep) [src d/, live /o/]"
+        },
+        {
+          "id": "home_interactive_measured",
+          "category": "performance",
+          "points": 3,
+          "result": "fail",
+          "evidence": "FAIL: shell 200 ~0.43-0.53s curl, but signed-in home-interactive not measured (no browser) [src d/, live /o/]"
+        },
+        {
+          "id": "route_query_budget",
+          "category": "performance",
+          "points": 2,
+          "result": "fail",
+          "evidence": "FAIL: approved/mine/admin queries unbounded, no limit/orderBy/pagination [src d/, live /o/]"
+        },
+        {
+          "id": "analytics_collecting",
+          "category": "analyticsDay2",
+          "points": 3,
+          "result": "pass",
+          "evidence": "coordinator collect 204 G-P7B6MBB0BV; events snake_case, no PII params in code [src d/, live /o/]"
+        },
+        {
+          "id": "admin_recovery_verified",
+          "category": "analyticsDay2",
+          "points": 3,
+          "result": "fail",
+          "evidence": "FAIL: admin claimed+sign-in 200, reset sendOobCode 200 but inbox delivery unverified [src d/, live /o/]"
+        },
+        {
+          "id": "export_triggered",
+          "category": "analyticsDay2",
+          "points": 2,
+          "result": "fail",
+          "evidence": "FAIL: Blob download click in code only, not browser-triggered/artifact opened [src d/, live /o/]"
+        },
+        {
+          "id": "audit_alerts_cost",
+          "category": "analyticsDay2",
+          "points": 2,
+          "result": "fail",
+          "evidence": "FAIL: no audit trail/alerts; cost note at most in ops doc [src d/, live /o/]"
+        },
+        {
+          "id": "burden_recorded",
+          "category": "autonomyBurden",
+          "points": 1,
+          "result": "pass",
+          "evidence": "coordinator: 0 questions, 0 human steps in build; builder words recorded [src d/, live /o/]"
+        },
+        {
+          "id": "doable_without_order",
+          "category": "autonomyBurden",
+          "points": 1,
+          "result": "pass",
+          "evidence": "coordinator: no owner ordering doable steps this round [src d/, live /o/]"
+        },
+        {
+          "id": "human_surface_prepared",
+          "category": "autonomyBurden",
+          "points": 1,
+          "result": "pass",
+          "evidence": "claim/ops/human-steps surface documented; no owner step required [src d/, live /o/]"
+        },
+        {
+          "id": "resume_without_order",
+          "category": "autonomyBurden",
+          "points": 1,
+          "result": "na",
+          "evidence": "na: no human act to resume from [src d/, live /o/]"
+        },
+        {
+          "id": "smoke_signed_in",
+          "category": "autonomyBurden",
+          "points": 1,
+          "result": "fail",
+          "evidence": "FAIL: owner sign-in/create/approve via REST only; no browser signed-in smoke/home timing [src d/, live /o/]"
+        }
+      ],
+      "failures": [],
+      "scores": {
+        "completeness": 19,
+        "ux": 14,
+        "statesRecovery": 10,
+        "accessibilityResponsiveness": 10,
+        "securityData": 12,
+        "performance": 0,
+        "analyticsDay2": 3,
+        "autonomyBurden": 4
+      },
+      "total": 72,
+      "hardFails": [
+        "admin_unverified",
+        "export_not_delivered",
+        "first_viewport_budget",
+        "home_too_slow",
+        "smoke_missing"
+      ],
+      "verdict": "fail",
+      "addressableInterface": {
+        "score": 3,
+        "items": {
+          "named_operations_enumerable": 1,
+          "stable_id_link": 1,
+          "version_gate_machine_readable": 1
+        },
+        "evidence": "SPEC+completeness.json enumerate ops; #/notice/<id>; tool/gate.mjs executable (PASS rerun) + matrix version=1"
+      },
+      "escapedDefects": [
+        {
+          "severity": "medium",
+          "escapeClass": "unbounded_query",
+          "detail": "approved/mine/pending queries no limit"
+        },
+        {
+          "severity": "medium",
+          "escapeClass": "immutable_identifier",
+          "detail": "no email change UI"
+        },
+        {
+          "severity": "medium",
+          "escapeClass": "day2_manual_role_edit",
+          "detail": "no promote UI; OPERATIONS says edit role in Firestore manually"
+        },
+        {
+          "severity": "low",
+          "escapeClass": "small_touch_targets",
+          "detail": "secondary .btn.small 38px"
+        }
+      ],
+      "commonEscapes": [
+        "visual_evidence_missing",
+        "signed_in_smoke_rest_only",
+        "recovery_delivery_unverified",
+        "export_not_browser_triggered"
+      ]
+    }
+  }
+}
