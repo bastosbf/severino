@@ -15,6 +15,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { analyzeCopyItems } from
   '../../templates/flutter-firebase/tool/copy_gate.mjs';
+import { analyzeFeedbackSource } from
+  '../../templates/flutter-firebase/tool/feedback_gate.mjs';
 
 const BUDGET = {
   mobile: { notice: 12, chrome: 35, content: 50 },
@@ -47,6 +49,12 @@ export function judgeScreen(s) {
   if (Array.isArray(s.copyStrings) &&
       analyzeCopyItems(s.copyStrings, s.copyAllowlist ?? []).length)
     fails.add('meta_copy');
+  // Form cases carry real Dart source, judged by the same feedback
+  // gate CI runs: a form is a screen, never a dialog/modal sheet.
+  if (typeof s.dartSource === 'string' &&
+      analyzeFeedbackSource(s.dartSource)
+        .some((f) => f.includes('form_in_dialog')))
+    fails.add('form_in_dialog');
   if (s.state === 'empty' && s.emptyState?.hasPrimaryAction !== true)
     fails.add('dead_empty_state');
   const m = s.mobile ?? {};

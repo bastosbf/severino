@@ -51,9 +51,12 @@ own. Judge fails against them; the gate enforces the machine-checkable part.
   error = inline under the field, announced; standing condition the user
   must fix = slim notice bar (max 1, <=72dp, <=2 lines, dismissible unless
   it blocks the core journey, tap goes to the fix, expires when cleared);
-  dialog only for irreversible/blocking decisions; rationale/rules never in
-  UI. Banned: persistent banner for a transient event, stacked notices,
-  notice with no dismissal/expiry/action, dialog for success/info, feedback
+  dialog only for irreversible/blocking decisions — never a form: data
+  entry is a mobile-first screen/page (keyboard room, labels, inline
+  errors, thumb-reachable submit), dialog/modal sheet only confirms;
+  rationale/rules never in UI. Banned: persistent banner for a transient
+  event, stacked notices, notice with no dismissal/expiry/action, dialog
+  for success/info, form in a dialog (`form_in_dialog`, gate-enforced), feedback
   that shifts layout on core screens, raw exception text. Use only the
   template feedback entry point (`lib/shell/app_feedback.dart`); direct
   `SnackBar(` or `MaterialBanner` in app code fails the gate.
@@ -64,18 +67,17 @@ own. Judge fails against them; the gate enforces the machine-checkable part.
   enforces it in CI/prepush (subtitle/helper <=90 chars, toggle subtitle
   <=80/1 sentence, meta patterns, repeated/density limits;
   `docs/ux-system.md`): design inside the budgets — explanation goes to an
-  allowlisted guide screen or is deleted, never waived. Buttons name the outcome ("Delete note", not "OK"). Errors
-  say what failed + next step. Before/after: "Code goes to your verified
-  recovery email; the system address receives no mail" -> "Code to
-  name@example.com."
+    allowlisted guide screen or is deleted, never waived. Buttons name the
+  outcome ("Delete note", not "OK"); errors say what failed + next step.
 - **Every screen, every state:** populated, empty, loading/skeleton in final
   layout, error/offline with retry, no-permission, duplicate/conflict,
   expired session. Empty states are working surfaces: one objective line +
   primary create/fix action (+ seed/import when the category expects it);
-  a dead empty state is a defect. Forms: one column mobile, labels above
-  fields, correct keyboard/autofill, inline errors, progress + no
-  double-submit, success = transient feedback + visible result; optional
-  fields stay optional and editable later.
+  a dead empty state is a defect. Forms are screens, never
+  dialogs/modal sheets: one column mobile, labels above fields, correct
+  keyboard/autofill, inline errors, progress + no double-submit, success =
+  transient feedback + visible result; optional fields stay optional and
+  editable later.
 - **Temporal states are designed, not gaps:** branded boot while the
   persisted session restores — login renders only after signed-out is
   confirmed, never a login flash; fresh sign-in, sign-out, expired session,

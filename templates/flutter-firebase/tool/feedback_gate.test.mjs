@@ -285,3 +285,91 @@ test('DOM surface: raw JS error and sub-44px interactive CSS fail', async () => 
   assert.ok(failures.some((f) => f.includes('raw_provider_error')));
   assert.ok(failures.some((f) => f.includes('small_tap_target')));
 });
+
+test('form in dialog fails: multi-field, single-field, Form, sheet', () => {
+  for (const src of [
+    // Multi-field form squeezed into an AlertDialog (keyboard covers it).
+    `Future<void> f() => showDialog<bool>(context: c, builder: (c) =>
+       AlertDialog(title: Text('Edit'), content: Column(children: [
+         TextField(controller: a), TextField(controller: b),
+         DropdownButtonFormField(value: v, items: [])]),
+         actions: [FilledButton(onPressed: g, child: Text('Save'))]));`,
+    // Even one field is a form: it belongs on a screen.
+    `Widget b(c) => AlertDialog(content: TextField(controller: a));`,
+    `Widget b(c) => Dialog(child: Form(child: TextFormField()));`,
+    `Widget b(c) => CupertinoAlertDialog(content: CupertinoTextField());`,
+    `Widget b(c) => SimpleDialog(children: [
+       CheckboxListTile(value: v, onChanged: g, title: Text('Notify'))]);`,
+    // Renaming the dialog a modal sheet is the same defect.
+    `Future<void> f() => showModalBottomSheet(context: c,
+       builder: (c) => Padding(padding: p,
+         child: Column(children: [TextField(), Switch(value: v, onChanged: g)])));`,
+    `Future<void> f() => showGeneralDialog(context: c,
+       pageBuilder: (c, a, b) => Scaffold(body: TextField()));`,
+  ]) assert.ok(kinds(src).includes('form_in_dialog'), src);
+});
+
+test('form-in-dialog evasions fail: custom widget, helper, variable', () => {
+  for (const src of [
+    // Builder returns a custom widget whose class holds the fields.
+    `class EditForm extends StatelessWidget {
+       Widget build(c) => Column(children: [TextField(), TextField()]);
+     }
+     Future<void> f() => showDialog(context: c,
+       builder: (c) => EditForm());`,
+    // Content delegated to a same-file helper method.
+    `Widget _fields() => Column(children: [TextField(), TextField()]);
+     Widget b(c) => AlertDialog(content: _fields());`,
+    // Content held in a variable first.
+    `Widget b(c) {
+       final content = Column(children: [TextField(), TextField()]);
+       return AlertDialog(content: content);
+     }`,
+    // StatefulBuilder wrapper around the dialog.
+    `Future<void> f() => showDialog(context: c, builder: (c) =>
+       StatefulBuilder(builder: (c, setState) =>
+         AlertDialog(content: TextField())));`,
+    // Imported form widget: body invisible, name gives it away.
+    `Widget b(c) => AlertDialog(content: ImportedEditForm());`,
+    // Custom field widget inside the dialog content.
+    `class NameField extends StatelessWidget {
+       Widget build(c) => TextField();
+     }
+     Widget b(c) => AlertDialog(content: NameField());`,
+  ]) assert.ok(kinds(src).includes('form_in_dialog'), src);
+});
+
+test('confirm/info dialog and form on a page pass', () => {
+  assert.deepEqual(kinds(`
+    Future<void> f() async {
+      final ok = await showDialog<bool>(context: c, builder: (c) =>
+        AlertDialog(title: Text('Delete this item?'),
+          content: Text('You can undo right after deleting.'),
+          actions: [
+            TextButton(onPressed: g, child: Text('Cancel')),
+            FilledButton(onPressed: h, child: Text('Delete'))]));
+      if (ok == true) showAppFeedback(c, 'Deleted.');
+    }
+    Widget info(c) => AlertDialog(title: Text('Export'),
+      content: SingleChildScrollView(child: SelectableText(json)),
+      actions: [TextButton(onPressed: g, child: Text('Done'))]);
+    Widget page(c) => Scaffold(appBar: AppBar(title: Text('Edit item')),
+      body: Form(child: Column(children: [
+        TextField(controller: a), TextField(controller: b),
+        FilledButton(onPressed: g, child: Text('Save'))])));
+  `), []);
+  // A confirm dialog whose action pushes the form page: the form is
+  // on the page, not in the dialog.
+  assert.ok(!kinds(`
+    Widget b(c) => AlertDialog(content: Text('Edit this item?'),
+      actions: [FilledButton(
+        onPressed: () => Navigator.push(c, MaterialPageRoute(
+          builder: (_) => Scaffold(body: TextField()))),
+        child: Text('Edit'))]);
+  `).includes('form_in_dialog'));
+  // The words in a string/comment are copy, not controls.
+  assert.ok(!kinds(`
+    // Never put a TextField() in an AlertDialog.
+    Widget b(c) => AlertDialog(content: Text('Use the edit screen.'));
+  `).includes('form_in_dialog'));
+});

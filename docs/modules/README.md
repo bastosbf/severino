@@ -18,3 +18,4 @@ completeness-matrix cells it requires, and the Judge probes that prove it.
 | [Messaging knowledge base](messaging-knowledge-base.md) | App auto-answers inbound messages from operator-maintained content (chatbot/FAQ assistant on any messaging channel) |
 | [Domain invariants](domain-invariants.md) | Change touches shared mutable state, scarce/exclusive allocation, ledger math, authorization boundaries, migrations, or backup/restore |
 | [Conversational AI assistant](conversational-assistant.md) | App has a conversational assistant that understands free text, answers from operator content, and/or creates or changes records |
+| [Social identity](social-identity.md) | App offers sign-in through an external identity provider (Google/Apple/OAuth) or account linking |

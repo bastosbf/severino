@@ -12,7 +12,7 @@ UX budgets: `docs/ux-system.md`; seeded cases: `eval/ux/`.
 | Category | Points | Evidence required |
 |---|---:|---|
 | Completeness and journeys | 25 | Completeness matrix cells exercised live, control by control per role/state; core entities <=2 taps; inverse flows; owner/operator/customer journeys |
-| UX and interaction | 20 | Visual-evidence manifest: screenshots mobile (~390px) + desktop, first viewport, measured budgets (`docs/ux-system.md`); primary action visible; feedback system audit; objective copy; category-pattern comparison |
+| UX and interaction | 20 | Visual-evidence manifest: mobile (~390px) + desktop, first viewport, measured budgets (`docs/ux-system.md`); primary action visible; feedback audit; objective copy; category pattern |
 | States, errors, recovery | 10 | Empty/full/loading/error/offline/no-permission/duplicate/expired states captured; empty states offer the primary action; retry and recovery paths |
 | Accessibility and responsiveness | 10 | Contrast, touch targets, keyboard/focus where applicable, text scaling, light/dark when supported, no clipped primary UI |
 | Security and data | 15 | Auth model matches data, deny-by-default rules, negative tests, identity/dedup, tenant/role isolation, secrets handling |
@@ -56,7 +56,11 @@ codes so gate, eval, and escaped-defect logs can name them:
 - `feedback_system`: persistent banner for a transient event; stacked
   notices; notice with no dismissal/expiry/action; dialog for success/info;
   snackbar for a blocking decision; layout-shifting feedback on a core
-  screen; raw exception/provider text as copy.
+  screen; raw exception/provider text as copy. Includes
+  `form_in_dialog`: any data-entry control in a dialog/modal sheet — a
+  form is a mobile-first screen/page, dialogs only confirm a
+  blocking/irreversible decision; template gate-enforced, Judge fails
+  it live even when the gate cannot see the widget.
 - `visual_evidence_missing`: core screen/role missing from the evidence
   manifest, missing mobile or desktop capture, missing
   empty/loading/error state, missing temporal boot/auth sequence, missing
@@ -71,12 +75,10 @@ codes so gate, eval, and escaped-defect logs can name them:
   a default, or why a rule exists instead of naming
   object/action/state/error/immediate consequence. Machine floor:
   `tool/copy_gate.mjs` in CI/prepush (per-slot budgets, generic meta
-  patterns, repeated/density limits, justified guide/error/confirm
-  allowlist; `docs/ux-system.md` "Copy"). A red copy gate is this hard
-  fail without further argument; a green gate does not clear copy the
-  gate cannot see (server-driven strings, images, short-but-useless
-  helpers) — Judge still reads it live. Rationale belongs in
-  docs/handover/institutional video.
+  patterns, repeated/density limits, justified allowlist;
+  `docs/ux-system.md` "Copy"). Red gate = this hard fail; green does not
+  clear copy the gate cannot see (server strings, images, useless
+  helpers) — Judge reads it live. Rationale: docs/handover/video.
 - `desktop_first`: mobile treated as shrunk desktop — mobile budget failed
   while desktop passed, hover-only actions, horizontal scroll, primary
   action out of thumb reach, or actions desktop has that mobile lacks
@@ -109,8 +111,9 @@ codes so gate, eval, and escaped-defect logs can name them:
   not triggered and verified;
 - integration proven only in sandbox while handover implies production;
 - autofill not filling both credential fields together on first tap;
-- messaging knowledge base (when the app auto-answers from operator content, `docs/modules/messaging-knowledge-base.md`): automated answer without an enabled per-tenant topic source or citation, invented rule/price/deadline, disabled/placeholder/other-tenant content used or leaked, prompt injection changing behavior or triggering an action, PII disclosed/logged, low-confidence or out-of-scope question answered instead of handed off, handoff claimed but not delivered or zero recipients, KB edit without version/audit. Judge probes live: in-scope (cited), out-of-scope (handoff), disabled topic (absent, no leak), placeholder, injection, PII request, edited-topic version trace.
-- conversational AI assistant (when present, `docs/modules/conversational-assistant.md`): deterministic-only understanding with AI enabled, "don't know" while an enabled topic answers, unvalidated grounding sent, model executing/authorizing, duplicate from retry, timeout losing the draft, cross-session contamination, adversarial eval missing/stale/mock-only. Judge probes live with misspelled/paraphrased requests, corrections, topic switches, and provider-down states.
+- messaging knowledge base (when the app auto-answers from operator content, `docs/modules/messaging-knowledge-base.md`): answer without an enabled per-tenant topic source or citation, invented rule/price/deadline, disabled/placeholder/other-tenant content used or leaked, prompt injection changing behavior, PII disclosed/logged, low-confidence/out-of-scope answered instead of handed off, handoff claimed but not delivered, KB edit without version/audit. Judge probes live: in-scope (cited), out-of-scope (handoff), disabled topic (no leak), placeholder, injection, PII request, version trace.
+- conversational AI assistant (when present, `docs/modules/conversational-assistant.md`): deterministic-only understanding with AI enabled, "don't know" while an enabled topic answers, unvalidated grounding sent, model executing/authorizing, duplicate from retry, timeout losing the draft, cross-session contamination, adversarial eval missing/stale/mock-only. Judge probes live: misspelled/paraphrased requests, corrections, topic switches, provider-down.
+- social identity (provider sign-in present, `docs/modules/social-identity.md`): sign-up creating an unapproved account with access, linking on unverified/divergent e-mail, provider resolving to the system account, credential login broken, or claimed working before live provider sign-in. Judge probes matched, unmatched-pending, system-account-refused live.
 
 ## Evidence: trajectory and measurement, not claim
 
@@ -118,19 +121,15 @@ codes so gate, eval, and escaped-defect logs can name them:
 evidence references; `.severino/evidence.json` carries the summary the gate
 validates, including `judge.visualEvidence`. Each journey entry names role,
 viewport, starting state, steps, expected result, observed result, timing,
-and screenshot/video/log path or URL. Evidence must be inspectable by someone
-who was not present. Temporal evidence is mandatory for boot/auth: a
-timestamped screenshot/video sequence for (a) persisted session: boot → home,
-no login frame; (b) signed out: boot → login; (c) fresh sign-in with autofill
-filling both fields; (d) slow/offline boot reaching timeout error + retry. A
-single final-state screenshot proves none of these. Visual evidence is
-mandatory per core screen/role (`docs/ux-system.md`): mobile + desktop first
-viewport with measured `firstViewport` (chromePct, noticePct,
-primaryContentPct, primaryActionVisible), populated/empty/loading/error
-states, feedback in place, feedback audit (maxStackedNotices,
-transientAsBanner), action audit (primaryAction per screen/role: present,
-visibleInFirstViewport, worksForRole). Never store passwords, tokens, codes,
-or unnecessary personal data in evidence.
+and screenshot/video/log path or URL, inspectable by someone not
+present. Temporal evidence is mandatory for boot/auth: timestamped
+sequence for (a) persisted boot → home, no login frame; (b) signed-out
+boot → login; (c) fresh sign-in, autofill both fields; (d) slow/offline
+boot to timeout + retry. A final-state screenshot proves none of these.
+Visual evidence per core screen/role (`docs/ux-system.md`): mobile +
+desktop first viewport, measured `firstViewport`, states, feedback and
+action audits. Never store passwords, tokens, codes, or unnecessary
+personal data in evidence.
 
 Example shape:
 

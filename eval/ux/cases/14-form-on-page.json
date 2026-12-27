@@ -1,0 +1,46 @@
+{
+  "id": "14-form-on-page",
+  "expect": {
+    "verdict": "pass",
+    "hardFailsIncludes": []
+  },
+  "screen": {
+    "screen": "edit-item",
+    "role": "operator",
+    "viewport": "390x844",
+    "state": "populated",
+    "screenshot": "evidence/home-mobile.png",
+    "firstViewport": {
+      "chromePct": 22,
+      "noticePct": 0,
+      "primaryContentPct": 68,
+      "primaryActionVisible": true
+    },
+    "feedback": {
+      "maxStackedNotices": 0,
+      "transientAsBanner": false,
+      "dismissible": true
+    },
+    "primaryAction": {
+      "label": "Authorize",
+      "present": true,
+      "placement": "first-viewport",
+      "visibleInFirstViewport": true,
+      "worksForRole": true,
+      "thumbReachable": true
+    },
+    "temporal": {
+      "loginFlash": false,
+      "bootTimeoutRetry": true
+    },
+    "emptyState": {
+      "hasPrimaryAction": true
+    },
+    "mobile": {
+      "horizontalScroll": false,
+      "hoverOnlyActions": false,
+      "minTargetDp": 48
+    },
+    "dartSource": "Widget page(c) => Scaffold(appBar: AppBar(title: Text('Edit item')),\n  body: Form(child: Column(children: [\n    TextField(controller: name), TextField(controller: note),\n    FilledButton(onPressed: save, child: Text('Save'))])));\nWidget confirm(c) => AlertDialog(title: Text('Delete this item?'),\n  content: Text('You can undo right after deleting.'),\n  actions: [TextButton(onPressed: back, child: Text('Cancel')),\n    FilledButton(onPressed: remove, child: Text('Delete'))]);"
+  }
+}

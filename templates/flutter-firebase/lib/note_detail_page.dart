@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import 'analytics.dart';
+import 'note_editor_page.dart';
 import 'shell/app_feedback.dart';
 import 'shell/app_states.dart';
 
@@ -33,28 +34,11 @@ class NoteDetailPage extends StatelessWidget {
   }
 
   Future<void> _edit(BuildContext context, String initial) async {
-    final controller = TextEditingController(text: initial);
-    final text = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Edit note'),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          maxLength: 2000,
-          maxLines: 5,
-          decoration: const InputDecoration(hintText: 'Write something...'),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, controller.text.trim()),
-            child: const Text('Save'),
-          ),
-        ],
+    // A form is a screen, never a dialog (mobile keyboard).
+    final text = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => NoteEditorPage(title: 'Edit note', initial: initial),
       ),
     );
     if (text == null || text.isEmpty) return;

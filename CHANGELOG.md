@@ -5,6 +5,22 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ## [Unreleased]
 
+- A form is a screen, never a dialog: data entry (create/edit,
+  settings, credentials, filters) is a mobile-first page with keyboard
+  room, labels, inline errors, and a thumb-reachable submit; dialogs
+  and modal sheets only confirm a blocking/irreversible decision,
+  never collect data, not even one field. Gate-enforced
+  (`form_in_dialog` in template `tool/feedback_gate.mjs`, wired into
+  `severino_gate.mjs`): dialog/modal-sheet content and builders are
+  scanned for data-entry controls, same-file custom widgets, helpers,
+  and variables resolved, seeded tests + `eval/ux/` cases 13/14 with
+  real Dart source. UX Designer/Judge/boundaries/`docs/ux-system.md`
+  carry the rule, paid for by trimming prose (caps unchanged); Judge
+  `feedback_system` pass condition tightened, same item/points,
+  comparability caveat declared in `judge_score.mjs`. Template forms
+  moved to pages (note editor, change password). Escape recorded in
+  the ledger (repeated for owner; no prior executable check).
+
 - Human-step presentation is part of the surface: a secret/auth ask
   defaults to a prepared assisted surface (page open, name filled,
   field focused, owner takes over only for the act) or secure capture;

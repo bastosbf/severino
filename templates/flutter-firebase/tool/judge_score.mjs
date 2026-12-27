@@ -4,6 +4,12 @@
 // link only as declared fallback. Same item/points/hard fail, so totals
 // stay comparable; a pre-2026-12-27 pass may not pass the tightened
 // condition, declared here rather than silently re-scored.
+// feedback_system pass condition tightened 2026-12-27: a form (any
+// data-entry control) in a dialog/modal sheet fails it
+// (form_in_dialog, gate-enforced in feedback_gate.mjs) — a form is a
+// mobile-first screen/page, dialogs only confirm. Same item/points/
+// hard fail, totals comparable; a pre-2026-12-27 pass with a dialog
+// form may not pass now, declared here.
 // category reweighted, comparability with v1 totals broken): binary items with evidence pointers;
 // category scores and total are DERIVED by this rule, never typed by the
 // model. Changing items/points requires a rubricVersion bump — old

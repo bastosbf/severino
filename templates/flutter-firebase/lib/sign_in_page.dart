@@ -12,7 +12,9 @@ const _signInConnectionError =
     'Could not sign in. Check your connection and try again.';
 
 /// Email/password sign-in and sign-up. Free on the Spark plan.
-/// (Google sign-in can be added later; phone auth is Blaze-only.)
+/// (Provider sign-in, if added, follows the social-identity module:
+/// linked alternative identity, never a loose account; phone auth is
+/// Blaze-only.)
 class SignInPage extends StatefulWidget {
   const SignInPage({super.key});
 

@@ -505,6 +505,20 @@
       "regressionTest": "templates/flutter-firebase/tool/human_steps_gate.test.mjs",
       "status": "closed",
       "note": "Deploy-secret paste presented as direct links plus a manual step list while a prepared assisted surface was possible; owner had to name the core autonomy shape again (ask securely, do the rest, hand over control only to paste). Gate checked surfacePrepared but not presentation mode, so manual-as-primary passed. Closed 2026-12-27: presentation {mode, assistedSurfacePossible, takeoverOnlyForAct, manualFallbackDeclared} required fail-closed; manual_link primary with assisted surface possible fails; card default route is assisted-prepared. Owner addendum same day: the link accompanying an assisted ask opens the assisted surface/takeover card, not the destination page; destination URL as the only link fails the seeded test."
+    },
+    {
+      "id": "esc-2026-12-27-form-in-dialog",
+      "date": "2026-12-27",
+      "escapeClass": "form_in_dialog",
+      "severity": "hard-fail",
+      "foundBy": "owner",
+      "priorGate": null,
+      "ownerNamedBefore": true,
+      "repeatedForGate": false,
+      "repeatedForOwner": true,
+      "regressionTest": "templates/flutter-firebase/tool/feedback_gate.test.mjs",
+      "status": "closed",
+      "note": "Owner found data-entry forms shipped inside dialogs, where the mobile keyboard covers the surface and fields/errors/submit compete for the leftover strip; the template itself modeled the shape (single-field editor dialogs, two-field credential dialog). Dialog-only-for-blocking and mobile-first were already owner-named canon, but no executable check looked at controls inside a dialog, so prose/Judge carried the boundary alone. Closed 2026-12-27: a form is a mobile-first screen/page, dialogs/modal sheets only confirm (form_in_dialog hard fail in UX/Judge/boundaries, same feedback_system rubric item tightened); feedback gate scans dialog/modal-sheet content and builders, resolving same-file custom widgets/helpers/variables, seeded tests plus eval/ux cases 13/14 with real Dart source; template forms moved to pages."
     }
   ]
 }

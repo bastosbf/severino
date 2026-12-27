@@ -29,10 +29,8 @@ below the fold on mobile. Every stage had "reviewed UX". It passed because:
    impressions; there was no hard fail for chrome/notice domination, no
    required visual-evidence manifest, and a green checklist plus a correct
    final screen outweighed an unusable first viewport.
-5. **Copy rules existed but had no surface budget.** Meta/explanatory copy
-   was banned in principle, yet each banner was individually defensible
-   ("users should know this rule") — the aggregate wall was nobody's cell
-   in the completeness matrix.
+5. **Copy rules had no surface budget.** Each banner was individually
+   defensible; the aggregate wall was nobody's matrix cell.
 
 Fix shape: budgets with numbers, a feedback system with ceilings, mandatory
 visual evidence measured against the budgets, Judge hard fails, gate checks,
@@ -70,7 +68,8 @@ defect, not emphasis.
 | Transient error the user can retry | Snackbar with action, or inline at the failed object | Names what failed + retry; persists until dismissed or 8s max; never a persistent banner |
 | Field/form error | Inline under the field | Appears on submit/blur, announced to assistive tech, cleared on correction; summary only if >3 errors, capped at 3 lines |
 | Standing condition the user must act on (unverified contact, payment failing, quota near wall) | Slim notice bar | Max 1 visible, <= 72dp mobile, max 2 lines, dismissible unless it blocks the core journey, dismissal remembered; tapping goes to the fix; expires when condition clears |
-| Destructive/irreversible confirmation, blocking choice | Dialog | Only for decisions that cannot be undone or safely defaulted; never for information, success, or rationale |
+| Destructive/irreversible confirmation, blocking choice | Dialog | Only for decisions that cannot be undone or safely defaulted, with the information that decision needs; never for success or rationale, and never to collect data |
+| Data entry (create/edit, settings, credentials, filters) | Screen/page | A form is a mobile-first screen: one column, labels, inline errors, submit in thumb reach, room for the keyboard. Never a dialog or modal sheet, not even one field |
 | Progress | Inline/skeleton in final layout | No modal spinner for waits under ~10s; timeout + retry on every wait |
 | Rationale, rules, "how it works" | Docs / handover / institutional video | Never a banner, helper, or empty state. Objective copy only |
 
@@ -81,6 +80,15 @@ Banned shapes:
 - Notice with no dismissal, no expiry, and no action — if the user cannot
   act on it, delete it or make it transient.
 - Dialog for success/info; snackbar for a blocking decision.
+- Form in a dialog/modal sheet (`form_in_dialog`): any data-entry
+  control — text, search, dropdown, checkbox, radio, switch, slider,
+  segmented, choice chip — inside a dialog surface. The mobile
+  keyboard covers a dialog, fields/errors/submit compete for the
+  leftover strip, and multi-field entry becomes scroll-and-guess.
+  Gate-enforced in the template (`tool/feedback_gate.mjs`, wired into
+  `tool/severino_gate.mjs`): dialog/modal-sheet builders and content
+  are scanned, same-file custom widgets/helpers/variables resolved;
+  a form widget imported from another file is the Judge's live check.
 - Feedback that shifts layout (content jumps when a notice appears) on a
   core screen; reserve space or overlay transient feedback.
 - Raw exception/provider text as feedback copy.
@@ -145,10 +153,12 @@ number over ceiling is a Judge hard fail (`visual_evidence_missing`,
   only justification. The owner tests only when we say it is ready — partial
   is never presented as done — and an escaped defect is a FAIL of the
   process, recorded and regression-seeded, not owner feedback.
-- Forms: one column mobile, labels above fields, correct keyboard/autofill,
-  inline errors, submit shows progress and prevents double-submit, success
-  is transient feedback + visible result. Optional fields stay optional and
-  editable later; collected identifiers are first-class (see AGENTS.md).
+- Forms are screens, never dialogs/modal sheets (above): one column
+  mobile, labels above fields, correct keyboard/autofill, inline
+  errors, submit in thumb reach showing progress, no double-submit,
+  success = transient feedback + visible result. Optional fields stay
+  optional and editable later; collected identifiers are first-class
+  (see AGENTS.md).
 - Roles see their own product: navigation, home, and empty states differ by
   role where journeys differ; a role never sees a wall of disabled controls
   meant for another role.
@@ -192,19 +202,12 @@ interpolation — and enforces:
   unjustified or stale entries fail the gate. A guide the user opens on
   purpose is where explanation lives; a subtitle is not a guide.
 
-Why prose + hard fail was not enough (retro, 2026-12-21): the rule was
-written in four places and the Judge could hard-fail `meta_copy`, yet
-explanatory copy kept shipping. No CI check looked at strings, so nothing
-failed at commit time; "pervasive" was undefined, so each helper looked
-defensible alone and only the aggregate annoyed; and the seeded eval case
-asserted a self-reported boolean (`metaCopyPervasive: true` -> fail),
-proving the runner could read `true`, not that real copy was caught. The
-fix is the pattern this repo already uses elsewhere (context budget,
-feedback system): measure the artifact, fail closed, seed the escape with
-real strings (`eval/ux/` 03/11/12, judged by the same gate code). The
-Judge still reads copy live for what regexes cannot see — tone, a short
-but useless helper, explanation smuggled into an image or a server-driven
-string — but it no longer carries the whole boundary alone.
+Why prose + hard fail was not enough (retro, 2026-12-21): no CI check
+looked at strings, "pervasive" was undefined, and the seeded eval case
+asserted a self-reported boolean, not real copy. Fix, as elsewhere here:
+measure the artifact, fail closed, seed the escape with real strings
+(`eval/ux/` 03/11/12, same gate code). The Judge still reads copy live
+for what regexes cannot see, but no longer carries the boundary alone.
 
 ## Temporal UX and perceived performance
 

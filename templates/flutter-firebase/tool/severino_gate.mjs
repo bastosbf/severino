@@ -19,6 +19,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { checkCopyGate } from './copy_gate.mjs';
 import { checkAiAssistant } from './ai_assistant_gate.mjs';
+import { checkSocialIdentity } from './social_identity_gate.mjs';
 import { checkDataSafety } from './data_safety_gate.mjs';
 import { checkFeedbackGate } from './feedback_gate.mjs';
 import { checkReferenceData } from './reference_data_gate.mjs';
@@ -49,6 +50,7 @@ const SKIP_FILES = new Set([
   'tool/severino_gate.mjs', 'tool/severino_gate.test.mjs', // pattern definitions
   'tool/copy_gate.mjs', 'tool/copy_gate.test.mjs',
   'tool/ai_assistant_gate.mjs', 'tool/ai_assistant_gate.test.mjs',
+  'tool/social_identity_gate.mjs', 'tool/social_identity_gate.test.mjs',
   'tool/data_safety_gate.mjs', 'tool/data_safety_gate.test.mjs',
   'tool/feedback_gate.mjs', 'tool/feedback_gate.test.mjs',
   'tool/judge_score.mjs', 'tool/judge_score.test.mjs',
@@ -273,6 +275,14 @@ for (const f of checkCopyGate(root)) fail(f);
 // error; adversarial eval covering every required class. Enforced when
 // .severino/ai-assistant.json declares the capability.
 for (const f of checkAiAssistant(root)) fail(f);
+
+// --- 4b3b. Social identity (conditional module) --------------------------
+// A provider is an alternative identity linked to an existing account by
+// verified e-mail unique in scope, never a loose account: unmatched
+// sign-up waits approval with no access, system account never via
+// provider, credential login preserved. Provider code without
+// .severino/social-identity.json (or the reverse) fails closed.
+for (const f of checkSocialIdentity(root)) fail(f);
 
 // --- 4b4. Data safety (escaped-defect regressions, 2026-12-25) -----------
 // Error-as-empty, unbounded listeners, silent truncation, offline claims

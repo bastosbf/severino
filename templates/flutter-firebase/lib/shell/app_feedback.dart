@@ -11,7 +11,8 @@ import 'package:flutter/material.dart';
 /// - standing condition the user must fix -> [AppNoticeBar]: at most one
 ///   visible, capped height, max 2 lines, dismissible, tap goes to the fix;
 /// - field errors -> inline under the field (form code, not here);
-/// - dialog -> irreversible/blocking decisions only (call sites, sparingly).
+/// - dialog -> irreversible/blocking decisions only (call sites,
+///   sparingly); never a form — data entry is a screen/page.
 ///
 /// Direct `SnackBar(` construction outside this file and any
 /// `MaterialBanner` in lib/ fail the Severino gate: a persistent banner for

@@ -44,6 +44,19 @@
 //     in a handler-reachable method with neither a confirm dialog in
 //     the same method nor an Undo action on the feedback. (D won the
 //     feedback item partly on confirm-on-delete.)
+//   form_in_dialog — data entry inside a dialog or modal sheet:
+//     Form / text / search / dropdown / checkbox / radio / switch /
+//     slider / segmented / choice-chip controls in an AlertDialog,
+//     SimpleDialog, CupertinoAlertDialog, Dialog, or a
+//     showDialog/showGeneralDialog/showCupertinoDialog/
+//     showAdaptiveDialog/showModalBottomSheet builder (same-file
+//     custom widget, helper method, and variable content resolved).
+//     A form is a mobile-first screen/page — keyboard, labels,
+//     inline errors, thumb-reachable submit need a full surface;
+//     a dialog only confirms a blocking/irreversible decision (or
+//     shows the information that decision needs), never collects
+//     data, not even one field. Confirmation/info dialogs and
+//     forms on a Scaffold page pass.
 //   low_contrast_text — TextStyle color faded below 0.6 alpha, or a
 //     literal light-grey Color as text color (unknown background:
 //     scheme colors are the sanctioned door, literal greys are not).
@@ -62,8 +75,10 @@
 //   awaited through a same-file delegate still needs try/catch.
 //
 // Honest heuristic limits (declared, not hidden): same-file analysis
-// only — a handler tear-off to another file, a service method, or a
-// callback parameter is unknown and skipped; double-submit disabling
+// only — a handler tear-off to another file, a service method, a
+// callback parameter, or a form widget imported from another file
+// and placed in a dialog is unknown and skipped (the Judge walks
+// the live UI for what this cannot see); double-submit disabling
 // is not proven (busy guard OR snackbar/error feedback satisfies the
 // async rule); tap-target math only fires when padding and font size
 // are literals in the same subtree; semantics provided by a wrapper
@@ -263,6 +278,172 @@ export function analyzeFeedbackSource(source, file = 'lib/page.dart') {
     if (errorVar(path.split('.')[0]) || /\.(?:error|exception)$/.test(path))
       fail('raw_provider_error', m.index,
         `raw error interpolated into a returned string — map it with friendlyErrorMessage(...) first`);
+  }
+
+  // --- form_in_dialog -------------------------------------------------
+  // Strings masked (length preserved): 'TextField(' inside a string
+  // or comment is copy, not a control.
+  const code = (() => {
+    const out = text.split('');
+    let i = 0;
+    while (i < text.length) {
+      const c = text[i];
+      if (c === "'" || c === '"') {
+        const triple = text.startsWith(c.repeat(3), i);
+        const start = i;
+        i += triple ? 3 : 1;
+        while (i < text.length) {
+          if (triple && text.startsWith(c.repeat(3), i)) { i += 3; break; }
+          if (!triple && text[i] === '\\') { i += 2; continue; }
+          if (!triple && (text[i] === c || text[i] === '\n')) { i++; break; }
+          i++;
+        }
+        for (let j = start; j < i; j++) if (out[j] !== '\n') out[j] = ' ';
+        continue;
+      }
+      i++;
+    }
+    return out.join('');
+  })();
+  const INPUT_RE = /\b(Form|FormField|TextField|TextFormField|CupertinoTextField|CupertinoSearchTextField|EditableText|SearchBar|SearchAnchor|Autocomplete|DropdownButton|DropdownButtonFormField|DropdownMenu|Checkbox|CheckboxListTile|Radio|RadioListTile|Switch|SwitchListTile|Slider|RangeSlider|SegmentedButton|ChoiceChip|FilterChip|InputChip)\s*(?:<[^()]*>)?\s*\(/g;
+  const DIALOG_WIDGETS = ['AlertDialog', 'SimpleDialog',
+    'CupertinoAlertDialog', 'Dialog'];
+  // Value of a depth-1 named argument inside a constructor span, as
+  // {start, end} offsets into `code`; null when absent. Actions are
+  // excluded by scanning content/child/children only, so a confirm
+  // dialog whose action pushes a form page still passes.
+  const argValue = (spanStart, spanEnd, name) => {
+    let depth = 0;
+    for (let i = spanStart; i < spanEnd; i++) {
+      const c = code[i];
+      if ('({['.includes(c)) { depth++; continue; }
+      if (')}]'.includes(c)) { depth--; continue; }
+      if (depth !== 1) continue;
+      const m = code.slice(i, spanEnd).match(
+        new RegExp(`^${name}\\s*:`));
+      if (!m || (i > spanStart && /[\w$]/.test(code[i - 1]))) continue;
+      const start = i + m[0].length;
+      let d = 0;
+      for (let j = start; j < spanEnd; j++) {
+        const ch = code[j];
+        if ('({['.includes(ch)) d++;
+        else if (')}]'.includes(ch)) { if (d === 0) return { start, end: j }; d--; }
+        else if (ch === ',' && d === 0) return { start, end: j };
+      }
+      return { start, end: spanEnd };
+    }
+    return null;
+  };
+  // Same-file definition body for an identifier used as dialog
+  // content: widget class, helper method/function, or variable.
+  // Cross-file/imported widgets stay unknown (declared limit).
+  const definitionSpan = (name) => {
+    const cls = new RegExp(
+      String.raw`\bclass\s+${name}\b[^{]*\{`).exec(code);
+    if (cls) {
+      const open = code.indexOf('{', cls.index);
+      return { start: open, end: spanEnd(code, open) };
+    }
+    const fn = new RegExp(
+      String.raw`\b${name}\s*\((?:[^()]|\([^()]*\))*\)\s*(?:async\s*)?(\{|=>)`).exec(code);
+    if (fn && !/^\s*(?:if|for|while|switch|return)\b/.test(fn[0])) {
+      const at = fn.index + fn[0].length - fn[1].length;
+      if (fn[1] === '{') return { start: at, end: spanEnd(code, at) };
+      let d = 0;
+      for (let j = at + 2; j < code.length; j++) {
+        if ('({['.includes(code[j])) d++;
+        else if (')}]'.includes(code[j])) { if (d === 0) return { start: at, end: j }; d--; }
+        else if (code[j] === ';' && d === 0) return { start: at, end: j };
+      }
+      return { start: at, end: code.length };
+    }
+    const variable = new RegExp(
+      String.raw`\b(?:final|var|late|const)\s+(?:[\w<>?, ]+\s+)?${name}\s*=(?!=)`).exec(code);
+    if (variable) {
+      const start = variable.index + variable[0].length;
+      let d = 0;
+      for (let j = start; j < code.length; j++) {
+        if ('({['.includes(code[j])) d++;
+        else if (')}]'.includes(code[j])) { if (d === 0) return { start, end: j }; d--; }
+        else if (code[j] === ';' && d === 0) return { start, end: j };
+      }
+      return { start, end: code.length };
+    }
+    return null;
+  };
+  // Input controls in a region, following same-file references
+  // (custom field widget, helper, variable) two levels deep. A
+  // resolved definition that itself builds a dialog is left to the
+  // dialog-widget scan, so one defect reports once.
+  const inputsIn = (start, end, depth = 0, seen = new Set()) => {
+    const region = code.slice(start, end);
+    const found = [...region.matchAll(INPUT_RE)]
+      .map((m) => ({ name: m[1], index: start + m.index }));
+    if (depth >= 2) return found;
+    for (const m of region.matchAll(/\b([A-Za-z_]\w*)\b/g)) {
+      const name = m[1];
+      if (seen.has(name) || DIALOG_WIDGETS.includes(name)) continue;
+      seen.add(name);
+      const def = definitionSpan(name);
+      // Imported form widget: body invisible same-file, but a
+      // *Form/*FormField widget placed in a dialog names itself.
+      if (!def && depth === 0 && /(?:Form|FormFields?)$/.test(name) &&
+          !/^(?:Form|FormField|TextFormField|DropdownButtonFormField)$/.test(name) &&
+          new RegExp(String.raw`\b${name}\s*\(`).test(region))
+        found.push({ name, index: start + region.indexOf(name) });
+      if (!def || (def.start >= start && def.end <= end)) continue;
+      const body = code.slice(def.start, def.end);
+      // A definition that opens a dialog is a result/action, not
+      // dialog content; that inner dialog is scanned on its own.
+      if (/\b(?:showDialog|showAdaptiveDialog|showGeneralDialog|showCupertinoDialog|showModalBottomSheet)\s*(?:<[^()]*>)?\s*\(/.test(body))
+        continue;
+      if (new RegExp(String.raw`\b(?:${DIALOG_WIDGETS.join('|')})\s*\(`).test(body) &&
+          depth === 0 && /^[A-Z]/.test(name)) continue;
+      found.push(...inputsIn(def.start, def.end, depth + 1, seen));
+    }
+    return found;
+  };
+  const reportedInputs = new Set();
+  const checkDialogSurface = (surface, at, start, end) => {
+    const inputs = inputsIn(start, end)
+      .filter((x) => !reportedInputs.has(x.index));
+    if (!inputs.length) return;
+    for (const x of inputs) reportedInputs.add(x.index);
+    fail('form_in_dialog', at,
+      `${surface} collects data (${inputs.length} input control` +
+      `${inputs.length > 1 ? 's' : ''}, first ${inputs[0].name}) — a form ` +
+      'is a mobile-first screen/page, never a dialog or modal sheet; ' +
+      'dialogs only confirm a blocking/irreversible decision');
+  };
+  for (const m of code.matchAll(
+      /\b(AlertDialog|SimpleDialog|CupertinoAlertDialog|Dialog)\s*\(/g)) {
+    const open = code.indexOf('(', m.index);
+    const end = spanEnd(code, open);
+    const region = argValue(open, end, 'content') ??
+      argValue(open, end, 'child') ??
+      argValue(open, end, 'children') ?? { start: m.index, end };
+    checkDialogSurface(m[1], m.index, region.start, region.end);
+  }
+  for (const m of code.matchAll(
+      /\b(showDialog|showAdaptiveDialog|showGeneralDialog|showCupertinoDialog|showModalBottomSheet)\s*(?:<[^()]*>)?\s*\(/g)) {
+    const open = code.indexOf('(', m.index);
+    const end = spanEnd(code, open);
+    const builder = argValue(open, end, 'builder') ??
+      argValue(open, end, 'pageBuilder');
+    if (!builder) continue;
+    const region = code.slice(builder.start, builder.end);
+    // Builder tear-off (builder: _buildSheet): resolve the method.
+    const tearOff = region.trim().match(/^([A-Za-z_]\w*)$/);
+    if (tearOff) {
+      const def = definitionSpan(tearOff[1]);
+      if (def) checkDialogSurface(m[1], m.index, def.start, def.end);
+      continue;
+    }
+    // Builder returning a dialog widget: the widget scan above owns
+    // it (content only, actions excluded).
+    const root = region.match(/(?:=>|\breturn)\s*(?:const\s+)?([A-Za-z_]\w*)\s*(?:<[^()]*>)?\s*\(/);
+    if (root && DIALOG_WIDGETS.includes(root[1])) continue;
+    checkDialogSurface(m[1], m.index, builder.start, builder.end);
   }
 
   // --- async_without_feedback ---------------------------------------

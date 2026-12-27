@@ -4,6 +4,7 @@ import 'package:severino_app/shell/app_states.dart';
 import 'package:severino_app/shell/app_theme.dart';
 import 'package:severino_app/deep_link.dart';
 import 'package:severino_app/membership.dart';
+import 'package:severino_app/note_editor_page.dart';
 import 'package:severino_app/sign_in_page.dart';
 
 void main() {
@@ -39,6 +40,34 @@ void main() {
     ));
     expect(find.text('Try again'), findsOneWidget);
     expect(find.textContaining('Exception'), findsNothing);
+  });
+
+  testWidgets('note form is a page, not a dialog, and returns text',
+      (tester) async {
+    String? result;
+    await tester.pumpWidget(MaterialApp(
+      home: Builder(
+        builder: (context) => FilledButton(
+          onPressed: () async {
+            result = await Navigator.push<String>(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const NoteEditorPage(title: 'New note'),
+              ),
+            );
+          },
+          child: const Text('Open'),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byType(NoteEditorPage), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'hello');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(result, 'hello');
   });
 
   test('roles parse fail-closed and label objectively', () {

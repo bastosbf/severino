@@ -54,63 +54,16 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Future<void> _changePassword() async {
-    final current = TextEditingController();
-    final next = TextEditingController();
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Change password'),
-        content: AutofillGroup(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: current,
-                obscureText: true,
-                keyboardType: TextInputType.visiblePassword,
-                autofillHints: const [AutofillHints.password],
-                autocorrect: false,
-                enableSuggestions: false,
-                decoration: const InputDecoration(
-                    labelText: 'Current password',
-                    hintText: 'Current password'),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: next,
-                obscureText: true,
-                keyboardType: TextInputType.visiblePassword,
-                autofillHints: const [AutofillHints.newPassword],
-                autocorrect: false,
-                enableSuggestions: false,
-                decoration: const InputDecoration(
-                    labelText: 'New password', hintText: 'New password'),
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Change password'),
-          ),
-        ],
+    // A form is a screen, never a dialog (mobile keyboard).
+    final changed = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => _ChangePasswordPage(user: widget.user),
       ),
     );
-    if (confirmed != true) return;
-    final email = widget.user.email;
-    if (email == null || next.text.isEmpty) return;
-    await _run(() async {
-      final credential = EmailAuthProvider.credential(
-          email: email, password: current.text);
-      await widget.user.reauthenticateWithCredential(credential);
-      await widget.user.updatePassword(next.text);
-      TextInput.finishAutofillContext(shouldSave: true);
-    }, 'Password changed.');
+    if (changed == true && mounted) {
+      showAppFeedback(context, 'Password changed.');
+    }
   }
 
   Future<void> _export() async {
@@ -220,6 +173,127 @@ class _ProfilePageState extends State<ProfilePage> {
         ),
         if (_busy) const LinearProgressIndicator(),
       ],
+    );
+  }
+}
+
+/// Change-password form as a full screen, never a dialog: two
+/// password fields plus the mobile keyboard need a page surface
+/// (docs/ux-system.md in Severino — dialogs only confirm). Pops
+/// true after the password actually changes; errors stay inline.
+class _ChangePasswordPage extends StatefulWidget {
+  const _ChangePasswordPage({required this.user});
+
+  final User user;
+
+  @override
+  State<_ChangePasswordPage> createState() => _ChangePasswordPageState();
+}
+
+class _ChangePasswordPageState extends State<_ChangePasswordPage> {
+  final _current = TextEditingController();
+  final _next = TextEditingController();
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _current.dispose();
+    _next.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final email = widget.user.email;
+    if (email == null) return;
+    if (_current.text.isEmpty || _next.text.isEmpty) {
+      setState(() => _error = 'Enter your current and new password.');
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final credential =
+          EmailAuthProvider.credential(email: email, password: _current.text);
+      await widget.user.reauthenticateWithCredential(credential);
+      await widget.user.updatePassword(_next.text);
+      TextInput.finishAutofillContext(shouldSave: true);
+      if (mounted) Navigator.pop(context, true);
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _error = friendlyErrorMessage(e,
+              fallback: 'Could not change your password. Try again.');
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Change password')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          AutofillGroup(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextField(
+                  controller: _current,
+                  obscureText: true,
+                  keyboardType: TextInputType.visiblePassword,
+                  autofillHints: const [AutofillHints.password],
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  decoration: const InputDecoration(
+                    labelText: 'Current password',
+                    hintText: 'Current password',
+                  ),
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: _next,
+                  obscureText: true,
+                  keyboardType: TextInputType.visiblePassword,
+                  autofillHints: const [AutofillHints.newPassword],
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  decoration: const InputDecoration(
+                    labelText: 'New password',
+                    hintText: 'New password',
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (_error != null) ...[
+            const SizedBox(height: 16),
+            Text(
+              _error!,
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+          ],
+          if (_busy) ...[
+            const SizedBox(height: 16),
+            const LinearProgressIndicator(),
+          ],
+        ],
+      ),
+      bottomNavigationBar: SafeArea(
+        minimum: const EdgeInsets.all(16),
+        child: SizedBox(
+          width: double.infinity,
+          child: FilledButton(
+            onPressed: _busy ? null : _submit,
+            child: const Text('Change password'),
+          ),
+        ),
+      ),
     );
   }
 }

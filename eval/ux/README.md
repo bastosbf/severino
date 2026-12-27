@@ -19,11 +19,15 @@ Judge must reach:
 | `10-good-mobile-ai-first` | — (must pass) |
 | `11-objective-copy-good` | — (must pass: short slots, error + destructive-confirm explanation, justified guide allowlist) |
 | `12-repeated-explanatory-copy` | `meta_copy` (same long helper repeated across screens) |
+| `13-form-in-dialog` | `form_in_dialog` (real Dart: multi-field form in an `AlertDialog`) |
+| `14-form-on-page` | — (must pass: same form on a page, dialog only confirms) |
 
 Copy cases carry the actual `copyStrings` (slot + text) and are judged
 by `templates/flutter-firebase/tool/copy_gate.mjs` — the same code the
 template gate runs in CI/prepush. A self-reported
 `metaCopyPervasive` boolean is not evidence and is no longer read.
+Form cases likewise carry real `dartSource`, judged by
+`templates/flutter-firebase/tool/feedback_gate.mjs` (`form_in_dialog`).
 
 Run: `node eval/ux/run_ux_eval.mjs` (exit 1 on any mismatch).
 
