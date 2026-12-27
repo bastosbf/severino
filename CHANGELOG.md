@@ -5,6 +5,35 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ## [Unreleased]
 
+- Human-step presentation is part of the surface: a secret/auth ask
+  defaults to a prepared assisted surface (page open, name filled,
+  field focused, owner takes over only for the act) or secure capture;
+  manual links are a declared fallback, never the primary path while an
+  assisted surface is possible. Gate-enforced
+  (`presentation.mode/assistedSurfacePossible/takeoverOnlyForAct/
+  manualFallbackDeclared` in `human_steps_gate.mjs`, seeded tests);
+  Judge `human_surface_prepared` pass condition tightened, same
+  item/points, comparability caveat declared in `judge_score.mjs`.
+  Escape recorded in the ledger (repeated for gate and owner).
+
+- Social identity as a conditional capability module
+  (`docs/modules/social-identity.md`): an external provider (Google,
+  Apple, OAuth/OIDC) is an alternative identity linked to an existing
+  account by verified e-mail unique in scope, never a loose account —
+  unmatched provider sign-up waits in the approval queue with no access
+  to personal data, the system account never signs in via provider,
+  existing credential login is preserved, link/unlink happens in the
+  profile with confirmation, divergent e-mail never assumes another
+  account, and console enablement is a prepared human step when
+  irreducible, never claimed done before a live provider sign-in.
+  Gate-enforced in the template (`tool/social_identity_gate.mjs`, wired
+  into `severino_gate.mjs`, self-tests 20/20): provider sign-in code
+  without `.severino/social-identity.json` fails, as does a manifest
+  without provider code or with any contract value weakened. Index
+  pointers in `AGENTS.md`, `docs/boundaries.md`,
+  `docs/completeness-matrix.md`, Judge, and `docs/product-judge.md`,
+  paid for by trimming equivalent prose (caps unchanged).
+
 - Mutation protocol incorporated as Tester-owned boundary
   (`docs/mutation-protocol.md`): new/changed gate or Judge concern, or
   recurring escape class, earns a mutant round; surviving relevant

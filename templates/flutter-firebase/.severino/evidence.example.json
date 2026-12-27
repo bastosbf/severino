@@ -282,7 +282,13 @@
         "fieldNamed": "FIREBASE_SERVICE_ACCOUNT",
         "directLink": "https://github.com/owner/app/settings/secrets/actions/new"
       },
-      "status": "pending"
+      "status": "pending",
+      "presentation": {
+        "mode": "assisted_prepared",
+        "assistedSurfacePossible": true,
+        "takeoverOnlyForAct": true,
+        "linkInMessage": "assisted-surface:deploy-secret"
+      }
     }
   ]
 }

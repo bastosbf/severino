@@ -54,14 +54,15 @@ nothing surprises us mid-flight:
 4. **Authenticate when asked** — your password/2FA are only ever entered
    by you, in the provider's own page. Never in chat.
 
-**Two routes, your choice:**
-- **Guided self-service:** you click through the steps above; I give exact
-  links and verify each result by using it (CI run, API call) without ever
-  seeing secret values.
-- **Browser-assisted:** I open the consoles in a browser, you authenticate,
-  I do the clicking and read only public config (Firebase web
-  apiKey/projectId are public and safe to commit). Secrets still go
-  straight to GitHub Actions secrets — never through chat or me.
+**Default route — assisted, prepared:** I open the consoles in a browser
+with the page at the exact destination, name filled, field focused; you
+take over only for the irreducible act (paste the secret, authenticate),
+then I resume — and the message that mentions the assisted browser
+carries the card/link that opens that assisted surface in that same
+message, never the destination URL alone and never left to ask for. Secrets still go straight to GitHub Actions secrets —
+never through chat or me. A manual step list with direct links is a
+declared fallback for when no assisted surface is possible, never the
+primary path presented while one is.
 
 **What you get back:** a live URL, an initial admin account (credentials
 delivered here in chat — change the password after first login; recovery
@@ -103,9 +104,18 @@ approve_publication|speak_for_owner|product_decision` — anything else
 is doable work dumped on the owner), `whyIrreducible`,
 `destinationUrl` (exact https destination), one-line `instruction`
 (<=160 chars), `surfacePrepared: {preparedBeforeAsk: true, fieldNamed,
-directLink = destinationUrl}`, `status: pending|done`, and on `done`
-either `resumedWithoutNewOrder: true` or a declared blocker. Missing
-surface, vague destination, or waiting for a new order fails the gate
+directLink = destinationUrl}`, `presentation: {mode:
+assisted_prepared|secure_capture|manual_link, assistedSurfacePossible,
+takeoverOnlyForAct (required true for assisted secret/auth),
+linkInMessage naming the prepared assisted surface (required when
+assisted: every message mentioning the assisted browser carries the
+card/link that opens it in that same message; the destination URL
+alone is the manual path and fails),
+manualFallbackDeclared (required for manual_link)}`, `status:
+pending|done`, and on `done` either `resumedWithoutNewOrder: true` or a
+declared blocker. Missing surface, manual_link presented as primary
+while an assisted surface is possible, vague destination, or waiting
+for a new order fails the gate
 and the Judge autonomy items. Owner having to order doable work, an
 unprepared ask, or stopping without a blocker are burden escapes in
 the escape ledger (`owner_ordered_doable_steps`,

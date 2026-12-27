@@ -1,4 +1,9 @@
 // Atomic Judge rubric, version 2 (v1 + autonomy items; autonomy
+// human_surface_prepared pass condition tightened 2026-12-27 to include
+// presentation mode — assisted-prepared/secure-capture default, manual
+// link only as declared fallback. Same item/points/hard fail, so totals
+// stay comparable; a pre-2026-12-27 pass may not pass the tightened
+// condition, declared here rather than silently re-scored.
 // category reweighted, comparability with v1 totals broken): binary items with evidence pointers;
 // category scores and total are DERIVED by this rule, never typed by the
 // model. Changing items/points requires a rubricVersion bump — old

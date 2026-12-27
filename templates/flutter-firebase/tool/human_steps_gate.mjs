@@ -16,7 +16,20 @@ export const IRREDUCIBLE_ACTS = [
 // steps: array from .severino/human-steps.json or evidence.humanSteps.
 // Each step: {id, act, whyIrreducible, destinationUrl, instruction,
 //   surfacePrepared: {preparedBeforeAsk, fieldNamed, directLink},
+//   presentation: {mode, assistedSurfacePossible, takeoverOnlyForAct?,
+//     linkInMessage?, manualFallbackDeclared?},
 //   status: pending|done, resumedWithoutNewOrder?, blockerDeclared?}
+// Presentation is part of the surface (2026-12-27 escape): a prepared
+// page presented as a manual step list is not a prepared surface. The
+// default is assisted_prepared (page open, name filled, field focused,
+// owner takes over only for the irreducible act) or secure_capture;
+// manual_link is a declared fallback, never the primary path when an
+// assisted surface is possible.
+export const PRESENTATION_MODES = [
+  'assisted_prepared', // agent prepares, owner takes over only to act
+  'secure_capture',    // secret goes straight to its vault/destination
+  'manual_link',       // declared fallback only, never primary by default
+];
 export function validateHumanSteps(steps) {
   const failures = [];
   const fail = (m) => failures.push(m);
@@ -42,6 +55,22 @@ export function validateHumanSteps(steps) {
     if (sp.preparedBeforeAsk !== true || !sp.fieldNamed?.trim() ||
         sp.directLink !== s?.destinationUrl)
       fail(`${at}: surfacePrepared required before asking — page open at the exact destination, field named, directLink = destinationUrl (human_step_surface_not_prepared)`);
+    const pr = s?.presentation ?? {};
+    if (!PRESENTATION_MODES.includes(pr.mode) ||
+        typeof pr.assistedSurfacePossible !== 'boolean')
+      fail(`${at}: presentation {mode: ${PRESENTATION_MODES.join('|')}, assistedSurfacePossible} required — how the ask is presented is part of the surface (human_step_surface_not_prepared)`);
+    else if (pr.mode === 'manual_link' && pr.assistedSurfacePossible)
+      fail(`${at}: manual_link presented as primary while an assisted surface is possible — prepare the surface and hand over only for the act; a manual step list is a burden escape (human_step_surface_not_prepared)`);
+    else if (pr.mode === 'manual_link' &&
+        !(pr.manualFallbackDeclared?.trim().length >= 20))
+      fail(`${at}: manual_link requires manualFallbackDeclared stating why no assisted surface is possible (human_step_surface_not_prepared)`);
+    else if (pr.mode === 'assisted_prepared' &&
+        (!pr.linkInMessage?.trim() || pr.linkInMessage === s?.destinationUrl))
+      fail(`${at}: assisted_prepared requires presentation.linkInMessage naming the prepared assisted surface (takeover card/link that opens it) in the same message — the destination URL alone is the rejected manual path, never the link that accompanies an assisted ask (human_step_surface_not_prepared)`);
+    else if (pr.mode === 'assisted_prepared' &&
+        ['secret_paste', 'authenticate'].includes(s?.act) &&
+        pr.takeoverOnlyForAct !== true)
+      fail(`${at}: assisted_prepared secret/auth step requires takeoverOnlyForAct: true — owner controls only the paste/authenticate moment (human_step_surface_not_prepared)`);
     if (!['pending', 'done'].includes(s?.status))
       fail(`${at}: status must be pending|done`);
     if (s?.status === 'done' && s.resumedWithoutNewOrder !== true &&

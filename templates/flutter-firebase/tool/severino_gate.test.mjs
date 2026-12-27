@@ -108,6 +108,9 @@ const validEvidence = (judgeExtra = {}) => JSON.stringify({
     surfacePrepared: { preparedBeforeAsk: true,
       fieldNamed: 'FIREBASE_SERVICE_ACCOUNT',
       directLink: 'https://github.com/owner/app/settings/secrets/actions/new' },
+    presentation: { mode: 'assisted_prepared', assistedSurfacePossible: true,
+      takeoverOnlyForAct: true,
+      linkInMessage: 'assisted-surface:deploy-secret' },
     status: 'done', resumedWithoutNewOrder: true }],
   adminDelivered: true,
   analyticsCollecting: true,
@@ -258,6 +261,9 @@ test('prepared human step passes evidence gate', () => {
     surfacePrepared: { preparedBeforeAsk: true,
       fieldNamed: 'FIREBASE_SERVICE_ACCOUNT',
       directLink: 'https://github.com/owner/app/settings/secrets/actions/new' },
+    presentation: { mode: 'assisted_prepared', assistedSurfacePossible: true,
+      takeoverOnlyForAct: true,
+      linkInMessage: 'assisted-surface:deploy-secret' },
     status: 'done', resumedWithoutNewOrder: true }];
   assert.equal(run(fixture({ '.severino/evidence.json': JSON.stringify(ev) }),
     ['--evidence']).code, 0);

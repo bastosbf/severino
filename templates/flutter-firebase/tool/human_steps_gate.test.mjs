@@ -14,6 +14,12 @@ const good = () => [{
     fieldNamed: 'FIREBASE_SERVICE_ACCOUNT',
     directLink: 'https://github.com/owner/app/settings/secrets/actions/new',
   },
+  presentation: {
+    mode: 'assisted_prepared',
+    assistedSurfacePossible: true,
+    takeoverOnlyForAct: true,
+    linkInMessage: 'assisted-surface:deploy-secret',
+  },
   status: 'done',
   resumedWithoutNewOrder: true,
 }];
@@ -56,4 +62,45 @@ test('done without resume or declared blocker fails; blocker passes', () => {
   assert.ok(validateHumanSteps(s).some((f) => /waiting_for_order/.test(f)));
   s[0].blockerDeclared = 'Waiting on provider quota reset, declared to owner.';
   assert.deepEqual(validateHumanSteps(s), []);
+});
+
+test('manual step list as primary with assisted surface possible fails', () => {
+  // 2026-12-27 escape: deploy-secret paste presented as direct links +
+  // manual steps while a prepared assisted surface existed.
+  const s = good();
+  s[0].presentation = { mode: 'manual_link', assistedSurfacePossible: true };
+  assert.ok(validateHumanSteps(s)
+    .some((f) => /manual_link presented as primary/.test(f)));
+});
+
+test('manual link passes only as declared fallback; secure capture passes', () => {
+  let s = good();
+  s[0].presentation = { mode: 'manual_link', assistedSurfacePossible: false };
+  assert.ok(validateHumanSteps(s)
+    .some((f) => /manualFallbackDeclared/.test(f)));
+  s[0].presentation.manualFallbackDeclared =
+    'Provider page blocks assisted browsers; owner device only.';
+  assert.deepEqual(validateHumanSteps(s), []);
+  s = good();
+  s[0].presentation = { mode: 'secure_capture', assistedSurfacePossible: true };
+  assert.deepEqual(validateHumanSteps(s), []);
+});
+
+test('missing presentation, assisted without takeover-only fail', () => {
+  let s = good(); delete s[0].presentation;
+  assert.ok(validateHumanSteps(s).some((f) => /presentation/.test(f)));
+  s = good(); s[0].presentation.takeoverOnlyForAct = false;
+  assert.ok(validateHumanSteps(s).some((f) => /takeoverOnlyForAct/.test(f)));
+});
+
+test('assisted card without assisted-surface link in message fails', () => {
+  // Owner rule 2026-12-27: whenever the assisted browser is mentioned,
+  // the same message carries the link/card that opens the assisted
+  // surface — the destination URL alone is the manual path, rejected.
+  let s = good(); delete s[0].presentation.linkInMessage;
+  assert.ok(validateHumanSteps(s).some((f) => /linkInMessage/.test(f)));
+  s = good();
+  s[0].presentation.linkInMessage =
+    'https://github.com/owner/app/settings/secrets/actions/new';
+  assert.ok(validateHumanSteps(s).some((f) => /linkInMessage/.test(f)));
 });
