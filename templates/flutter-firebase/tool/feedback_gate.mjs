@@ -72,6 +72,19 @@
 //     feedback only after completion: no busy/loading state set
 //     before the await (snackbar-after does not stop double-submit
 //     or tell the user anything while it runs).
+//   duplicate_navigation — a tap handler opening a route/dialog with
+//     no re-entry guard: double-tap pushes the screen twice, stacks
+//     dialogs, or re-pushes the route already on top. Guard shapes:
+//     openOnce(...) helper, busy/opening flag checked or disabling
+//     the control, ModalRoute.isCurrent check, debounce/throttle.
+//   placeholder_as_value / placeholder_without_label — a hint that
+//     reads as real data (email/phone/date/name/amount with no
+//     example marker), a controller/initialValue prefilled with
+//     example text indistinguishable from entered data, or a hint
+//     doing the label's job (vanishes on typing, field becomes
+//     anonymous). Honest shapes: persistent labelText + example
+//     hint marked Ex./e.g./example domain, format pattern hint
+//     (DD/MM/YYYY), search hint naming the action.
 //   feedback_kind_mismatch / feedback_kind_ignored — success copy
 //     rendered with error kind/styling or error copy with success
 //     kind; and the showAppFeedback definition ignoring `kind`
@@ -539,6 +552,92 @@ export function analyzeFeedbackSource(source, file = 'lib/page.dart') {
         checkAsyncBody(target.body, m.index, id[1]);
       }
     }
+  }
+
+
+  // --- duplicate_navigation / placeholder semantics -------------------
+  // Owner escape 2026-12-28 (second UX verdict, same day as the state
+  // captures): state evidence proved selected/error/loading/success
+  // but never the trajectory — a double-tap opened the screen twice —
+  // and never field semantics — a placeholder read as a real value,
+  // neither label nor data. Both are detail the UX agent must look at.
+  const NAV_OPEN = /\b(?:Navigator\.(?:push|pushNamed|pushReplacement|pushReplacementNamed|restorablePush\w*)|showDialog|showGeneralDialog|showCupertinoDialog|showAdaptiveDialog|showModalBottomSheet|showCupertinoModalPopup|context\.(?:push|pushNamed|go|goNamed))\s*(?:<[^;(){}]*>)?\s*\(/g;
+  const navGuarded = (expr, body) =>
+    /\bopenOnce\s*\(/.test(body) ||
+    /\?\s*null\s*:/.test(expr) && /\b\w*(?:[Bb]usy|[Oo]pening|[Nn]avigating|[Ll]oading|[Pp]ending)\w*\b/.test(expr) ||
+    /if\s*\([^)]*\b\w*(?:[Bb]usy|[Oo]pening|[Nn]avigating|[Ll]oading|[Pp]ending)\w*\b[^)]*\)\s*(?:return|\{[^}]*return)/.test(body) ||
+    /ModalRoute\.of\([^)]*\)\??\.isCurrent/.test(body) ||
+    /\b(?:debounce|throttle)\w*\s*\(/i.test(body);
+  const navChecked = new Set();
+  for (const m of text.matchAll(
+      /\b(onPressed|onTap|onSelected|onAction|onLongPress)\s*:/g)) {
+    let i = m.index + m[0].length;
+    const start = i;
+    while (i < text.length) {
+      const c = text[i];
+      if ('({['.includes(c)) { i = spanEnd(text, i); continue; }
+      if (c === ',' || c === ')') break;
+      i++;
+    }
+    const expr = text.slice(start, i);
+    const bodies = [{ body: expr, label: `${m[1]} closure` }];
+    for (const id of expr.matchAll(/\b([A-Za-z_]\w*)\b/g)) {
+      const target = methods.get(id[1]);
+      if (target && !navChecked.has(id[1])) {
+        navChecked.add(id[1]);
+        bodies.push({ body: target.body, label: id[1] });
+      }
+    }
+    for (const { body, label } of bodies) {
+      // Blank openOnce(...) spans: navigation inside the guard helper
+      // is the sanctioned shape, not an unguarded open.
+      let scrubbed = body;
+      for (const om of [...body.matchAll(/\bopenOnce\s*(?:<[^;(){}]*>)?\s*\(/g)]) {
+        const open = body.indexOf('(', om.index);
+        const end = spanEnd(body, open);
+        scrubbed = scrubbed.slice(0, om.index) +
+          ' '.repeat(end - om.index) + scrubbed.slice(end);
+      }
+      if (NAV_OPEN.test(scrubbed) && !navGuarded(expr, body))
+        fail('duplicate_navigation', m.index,
+          `${label} opens a route/dialog with no re-entry guard — double-tap opens it twice; wrap in openOnce, disable while opening, or check ModalRoute.isCurrent`);
+      NAV_OPEN.lastIndex = 0;
+    }
+  }
+  // Placeholder semantics: hint is not a label and not a value.
+  const EXAMPLE_MARKER = /^(?:ex\.?|e\.g\.?|example|exemplo)\b|@example\.|example\.com/i;
+  const FORMAT_PATTERN = /^[A-Z0-9][A-Z0-9 ./:_-]*$/;
+  const looksLikeValue = (hint) =>
+    /[\w.+-]+@[\w-]+\.[\w.]+/.test(hint) ||            // email
+    /\+?\d[\d\s().-]{7,}\d/.test(hint) ||              // phone/date/amount digits
+    /[$€£R]\s?\d/.test(hint) ||                        // money
+    /^[A-ZÀ-Þ][a-zà-ÿ]+(?:\s+[A-ZÀ-Þ][a-zà-ÿ]+)+$/.test(hint); // person name
+  for (const m of text.matchAll(/\bhintText\s*:\s*'([^']*)'|\bhintText\s*:\s*"([^"]*)"/g)) {
+    const hint = (m[1] ?? m[2] ?? '').trim();
+    if (!hint) continue;
+    // Decoration window: the enclosing InputDecoration(...) if any.
+    const decoAt = text.lastIndexOf('InputDecoration', m.index);
+    const deco = decoAt >= 0 && m.index - decoAt < 400
+      ? text.slice(decoAt, spanEnd(text, text.indexOf('(', decoAt))) : '';
+    const label = deco.match(/\blabelText\s*:\s*'([^']*)'/)?.[1];
+    if (label && label.trim().toLowerCase() === hint.toLowerCase())
+      fail('placeholder_as_value', m.index,
+        `hintText "${hint}" duplicates the label — placeholder is neither label nor example; drop it or show a marked example`);
+    else if (looksLikeValue(hint) && !EXAMPLE_MARKER.test(hint) &&
+        !FORMAT_PATTERN.test(hint))
+      fail('placeholder_as_value', m.index,
+        `hintText "${hint}" reads as real data with no example marker — mark it (Ex.: ...) or use a format pattern, never fake a value`);
+    else if (!label && !/^(?:search|filter|buscar|filtrar)\b/i.test(hint) &&
+        deco)
+      fail('placeholder_without_label', m.index,
+        `hintText "${hint}" with no labelText — the hint vanishes on typing and the field becomes anonymous; label persists, hint only exemplifies`);
+  }
+  for (const m of text.matchAll(
+      /\bTextEditingController\s*\(\s*text\s*:\s*'([^']+)'|\binitialValue\s*:\s*'([^']+)'/g)) {
+    const value = (m[1] ?? m[2] ?? '').trim();
+    if (value && (looksLikeValue(value) || EXAMPLE_MARKER.test(value)))
+      fail('placeholder_as_value', m.index,
+        `field prefilled with "${value}" — example text in the value is indistinguishable from entered data; empty value + label + marked example hint`);
   }
 
   // --- unlabeled_control --------------------------------------------

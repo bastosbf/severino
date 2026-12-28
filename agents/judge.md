@@ -59,10 +59,13 @@ UX budgets/evidence contract: `docs/ux-system.md`. Rubric and hard fails:
   tab/segment label breaking a word or truncated title
   (`truncated_label`), error rendering off-screen (`error_offscreen`),
   async button with no loading/disabled state (`async_without_loading`),
-  success shown as error or vice versa (`feedback_kind_mismatch`) —
+  success shown as error or vice versa (`feedback_kind_mismatch`),
+  double-tap opening a route/dialog twice (`duplicate_navigation`),
+  placeholder reading as real value or replacing the label
+  (`placeholder_as_value`) —
   gate-enforced shapes, hard fail live when the gate cannot see them.
 - **Visual evidence or zero:** manifest covers every core screen/role,
-  mobile + desktop, first viewport, selected/error/loading/success
+  mobile + desktop, first viewport, selected/error/loading/success/doubleTap/fieldEmpty/fieldFilled
   state captures at 390px (`stateCaptures`, gate-required for
   feedback/loading/first-viewport pass), populated/empty states,
   feedback in place, temporal boot/auth, chrome per variant, measured

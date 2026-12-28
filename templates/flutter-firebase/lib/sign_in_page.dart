@@ -1,4 +1,3 @@
-
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -92,8 +91,8 @@ class _SignInPageState extends State<SignInPage> {
       }
       TextInput.finishAutofillContext(shouldSave: true);
     } on FirebaseAuthException catch (e) {
-      setState(() => _error =
-          friendlyErrorMessage(e, fallback: _signInConnectionError));
+      setState(() =>
+          _error = friendlyErrorMessage(e, fallback: _signInConnectionError));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -105,7 +104,10 @@ class _SignInPageState extends State<SignInPage> {
       setState(() => _error = 'Enter your email first, then request recovery.');
       return;
     }
-    setState(() { _busy = true; _error = null; });
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
     try {
       await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
       await AppAnalytics.current.passwordRecoveryRequested();
@@ -128,12 +130,17 @@ class _SignInPageState extends State<SignInPage> {
     if (_useDomLogin) {
       return Scaffold(
         appBar: AppBar(title: const Text('Severino App')),
-        body: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+        body: Center(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
           const Text('Use the sign-in form to continue.'),
           const SizedBox(height: 16),
-          FilledButton(onPressed: showDomLogin, child: const Text('Show sign-in form')),
+          FilledButton(
+              onPressed: showDomLogin, child: const Text('Show sign-in form')),
           TextButton(
-              onPressed: () { setState(() => _useDomLogin = false); hideDomLogin(); },
+              onPressed: () {
+                setState(() => _useDomLogin = false);
+                hideDomLogin();
+              },
               child: const Text('Create account / forgot password')),
         ])),
       );
@@ -148,49 +155,59 @@ class _SignInPageState extends State<SignInPage> {
             child: AutofillGroup(
               onDisposeAction: AutofillContextAction.cancel,
               child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                TextField(
-                  controller: _email,
-                  keyboardType: TextInputType.emailAddress,
-                  autofillHints: const [AutofillHints.username],
-                  autocorrect: false,
-                  enableSuggestions: false,
-                  textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(labelText: 'Email', hintText: 'Email'),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: _password,
-                  obscureText: true,
-                  keyboardType: TextInputType.visiblePassword,
-                  autofillHints: [_isSignUp ? AutofillHints.newPassword : AutofillHints.password],
-                  autocorrect: false,
-                  enableSuggestions: false,
-                  textInputAction: TextInputAction.done,
-                  decoration: const InputDecoration(labelText: 'Password', hintText: 'Password'),
-                  onSubmitted: (_) => _busy ? null : _submit(),
-                ),
-                if (_error != null) ...[
-                  const SizedBox(height: 12),
-                  Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-                ],
-                const SizedBox(height: 20),
-                FilledButton(
-                  onPressed: _busy ? null : _submit,
-                  child: Text(_isSignUp ? 'Create account' : 'Sign in'),
-                ),
-                if (!_isSignUp)
-                  TextButton(
-                    onPressed: _busy ? null : _recover,
-                    child: const Text('Forgot password?'),
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  TextField(
+                    controller: _email,
+                    keyboardType: TextInputType.emailAddress,
+                    autofillHints: const [AutofillHints.username],
+                    autocorrect: false,
+                    enableSuggestions: false,
+                    textInputAction: TextInputAction.next,
+                    decoration: const InputDecoration(labelText: 'Email'),
                   ),
-                TextButton(
-                  onPressed: _busy ? null : () => setState(() => _isSignUp = !_isSignUp),
-                  child: Text(_isSignUp ? 'I already have an account' : 'Create an account'),
-                ),
-              ],
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _password,
+                    obscureText: true,
+                    keyboardType: TextInputType.visiblePassword,
+                    autofillHints: [
+                      _isSignUp
+                          ? AutofillHints.newPassword
+                          : AutofillHints.password
+                    ],
+                    autocorrect: false,
+                    enableSuggestions: false,
+                    textInputAction: TextInputAction.done,
+                    decoration: const InputDecoration(labelText: 'Password'),
+                    onSubmitted: (_) => _busy ? null : _submit(),
+                  ),
+                  if (_error != null) ...[
+                    const SizedBox(height: 12),
+                    Text(_error!,
+                        style: TextStyle(
+                            color: Theme.of(context).colorScheme.error)),
+                  ],
+                  const SizedBox(height: 20),
+                  FilledButton(
+                    onPressed: _busy ? null : _submit,
+                    child: Text(_isSignUp ? 'Create account' : 'Sign in'),
+                  ),
+                  if (!_isSignUp)
+                    TextButton(
+                      onPressed: _busy ? null : _recover,
+                      child: const Text('Forgot password?'),
+                    ),
+                  TextButton(
+                    onPressed: _busy
+                        ? null
+                        : () => setState(() => _isSignUp = !_isSignUp),
+                    child: Text(_isSignUp
+                        ? 'I already have an account'
+                        : 'Create an account'),
+                  ),
+                ],
               ),
             ),
           ),

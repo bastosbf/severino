@@ -7,6 +7,7 @@ import 'deep_link.dart';
 import 'note_editor_page.dart';
 import 'shell/app_feedback.dart';
 import 'shell/app_states.dart';
+import 'shell/navigation_guard.dart';
 
 enum _NoteSort { newest, oldest, alphabetical }
 
@@ -84,23 +85,25 @@ class _NotesPageState extends State<NotesPage> {
   }
 
   Future<void> _delete(QueryDocumentSnapshot<Map<String, dynamic>> doc) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Delete this note?'),
-        content: const Text('You can undo right after deleting.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
-    );
+    final confirmed = await openOnce<bool>(
+        'delete-note:${doc.id}',
+        () => showDialog<bool>(
+              context: context,
+              builder: (context) => AlertDialog(
+                title: const Text('Delete this note?'),
+                content: const Text('You can undo right after deleting.'),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(context, false),
+                    child: const Text('Cancel'),
+                  ),
+                  FilledButton(
+                    onPressed: () => Navigator.pop(context, true),
+                    child: const Text('Delete'),
+                  ),
+                ],
+              ),
+            ));
     if (confirmed != true) return;
     final data = doc.data();
     setState(() => _busy = true);
@@ -237,8 +240,10 @@ class _NotesPageState extends State<NotesPage> {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        onTap: () =>
-                            Navigator.pushNamed(context, noteRoute(doc.id)),
+                        onTap: () => openOnce(
+                            'note:${doc.id}',
+                            () => Navigator.pushNamed(
+                                context, noteRoute(doc.id))),
                         trailing: PopupMenuButton<String>(
                           tooltip: 'Note actions',
                           onSelected: (value) {

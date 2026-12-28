@@ -63,6 +63,18 @@
         "success": {
           "screenshotPath": "evidence/state-success.png",
           "sha256": ""
+        },
+        "doubleTap": {
+          "screenshotPath": "evidence/state-double-tap.png",
+          "sha256": ""
+        },
+        "fieldEmpty": {
+          "screenshotPath": "evidence/state-field-empty.png",
+          "sha256": ""
+        },
+        "fieldFilled": {
+          "screenshotPath": "evidence/state-field-filled.png",
+          "sha256": ""
         }
       }
     }

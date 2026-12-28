@@ -74,7 +74,7 @@ test('async with busy guard, try/catch and feedback passes', () => {
   // Dialog-first flow: busy set before the write passes.
   assert.deepEqual(kinds(`
     Future<void> _add() async {
-      final text = await showDialog<String>(context: context, builder: b);
+      final text = await openOnce<String>('add', () => showDialog<String>(context: context, builder: b));
       if (text == null) return;
       setState(() => _busy = true);
       try { await notes.add({'t': text}); showAppFeedback(context, 'Saved.'); }
@@ -209,7 +209,7 @@ test('delete without confirm or undo fails; confirm passes', () => {
   `).includes('destructive_without_confirm'));
   assert.deepEqual(kinds(`
     Future<void> _delete() async {
-      final ok = await showDialog<bool>(context: context, builder: b);
+      final ok = await openOnce<bool>('delete', () => showDialog<bool>(context: context, builder: b));
       if (ok != true) return;
       setState(() => _busy = true);
       try { await doc.reference.delete();
@@ -465,4 +465,49 @@ test('success/error feedback semantics must match copy and kind', () => {
   `).includes('feedback_kind_ignored'));
   assert.deepEqual(kinds(
     `void f() => showAppFeedback(c, 'Saved.');`), []);
+});
+
+test('double-tap navigation without re-entry guard fails', () => {
+  for (const src of [
+    `Widget b(c) => ListTile(onTap: () => Navigator.pushNamed(c, '/note/1'));`,
+    `Widget b(c) => FilledButton(onPressed: () => showDialog(context: c, builder: x), child: Text('Open'));`,
+    `Future<void> _open() async { await Navigator.push(c, route); }
+     Widget b(c) => ListTile(onTap: _open);`,
+    `Widget b(c) => ListTile(onTap: () => context.push('/note/1'));`,
+    `Widget b(c) => FilledButton(onPressed: () => showModalBottomSheet(context: c, builder: x), child: Text('More'));`,
+  ]) assert.ok(kinds(src).includes('duplicate_navigation'), src);
+});
+
+test('guarded navigation passes: openOnce, busy-disable, isCurrent', () => {
+  for (const src of [
+    `Widget b(c) => ListTile(onTap: () => openOnce('note:1', () => Navigator.pushNamed(c, '/note/1')));`,
+    `Widget b(c) => FilledButton(onPressed: _busy ? null : _open, child: Text('Open'));
+     Future<void> _open() async { await Navigator.push(c, route); }`,
+    `Widget b(c) => ListTile(onTap: () { if (_opening) return; _opening = true; Navigator.pushNamed(c, '/x'); });`,
+    `Widget b(c) => ListTile(onTap: () { if (!(ModalRoute.of(c)?.isCurrent ?? false)) return; Navigator.pushNamed(c, '/x'); });`,
+  ]) assert.ok(!kinds(src).includes('duplicate_navigation'), src);
+});
+
+test('placeholder reading as real value fails', () => {
+  for (const src of [
+    `Widget b(c) => TextField(decoration: InputDecoration(labelText: 'Email', hintText: 'maria@empresa.com'));`,
+    `Widget b(c) => TextField(decoration: InputDecoration(labelText: 'Name', hintText: 'Maria Silva'));`,
+    `Widget b(c) => TextField(decoration: InputDecoration(labelText: 'Phone', hintText: '+55 21 99999-0000'));`,
+    `Widget b(c) => TextField(decoration: InputDecoration(labelText: 'Email', hintText: 'Email'));`,
+    `final _c = TextEditingController(text: 'maria@empresa.com');`,
+    `Widget b(c) => TextFormField(initialValue: 'Maria Silva');`,
+  ]) assert.ok(kinds(src).includes('placeholder_as_value'), src);
+});
+
+test('hint doing the label job fails; honest placeholder passes', () => {
+  assert.ok(kinds(
+    `Widget b(c) => TextField(decoration: InputDecoration(hintText: 'Full name'));`,
+  ).includes('placeholder_without_label'));
+  for (const src of [
+    `Widget b(c) => TextField(decoration: InputDecoration(labelText: 'Email', hintText: 'Ex.: name@example.com'));`,
+    `Widget b(c) => TextField(decoration: InputDecoration(labelText: 'Email', hintText: 'name@example.com'));`,
+    `Widget b(c) => TextField(decoration: InputDecoration(labelText: 'Date', hintText: 'DD/MM/YYYY'));`,
+    `Widget b(c) => TextField(decoration: InputDecoration(hintText: 'Search notes'));`,
+    `Widget b(c) => TextField(decoration: InputDecoration(labelText: 'Note', hintText: 'Write something...'));`,
+  ]) assert.deepEqual(kinds(src).filter((k) => k.startsWith('placeholder')), [], src);
 });

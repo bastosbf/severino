@@ -532,7 +532,7 @@
    "repeatedForOwner": true,
    "regressionTest": "templates/flutter-firebase/tool/preservation_gate.test.mjs",
    "status": "closed",
-   "note": "Overwriting operations (deploy/seed/reset) could drop owner-registered config/bindings or delete/rotate credentials with no declaration or post-check; owner had already named never-rotate-on-reset, but no executable check read the operation. Closed 2026-12-28: preservation boundary + gate — expected config/bindings declared, post-check fail-closed with missing list, deletes/rotatesCredentials must be false, real login smoke after (not-applicable only declared, never with a credential expected); seeded binding-drop and credential-delete cases fail."
+   "note": "Overwriting operations (deploy/seed/reset) could drop owner-registered config/bindings or delete/rotate credentials with no declaration or post-check; owner had already named never-rotate-on-reset, but no executable check read the operation. Closed 2026-12-28: preservation boundary + gate \u2014 expected config/bindings declared, post-check fail-closed with missing list, deletes/rotatesCredentials must be false, real login smoke after (not-applicable only declared, never with a credential expected); seeded binding-drop and credential-delete cases fail."
   },
   {
    "id": "esc-2026-12-28-ux-state-defects-pass-judge",
@@ -546,7 +546,21 @@
    "repeatedForOwner": true,
    "regressionTest": "templates/flutter-firebase/tool/feedback_gate.test.mjs",
    "status": "closed",
-   "note": "Owner verdict: UX agent lets too much through — selected tab breaks a word, truncated title, form in dialog, error off-screen, button without loading, success snackbar as error. Diagnosis: evidence proved one happy state (manifest numbers self-declared, screenshot existence/hash only, no per-state captures); no gate checked label fit, error visibility/scroll-to, busy-before-await (snackbar-after satisfied async rule), or feedback kind rendering (template showAppFeedback ignored kind visually); form_in_dialog gate existed but missed showBottomSheet/showCupertinoModalPopup/Dialog.fullscreen/adaptive variants and cross-file shapes stay Judge-live. Closed 2026-12-28: truncated_label/error_offscreen/async_without_loading/feedback_kind_mismatch+ignored gates with seeded mutants, widened dialog surfaces, template kind rendering + busy states, browserProof.stateCaptures (selected/error/loading/success at 390px) required for feedback/loading/first-viewport pass, eval/ux cases 15-19, Judge items tightened same points."
+   "note": "Owner verdict: UX agent lets too much through \u2014 selected tab breaks a word, truncated title, form in dialog, error off-screen, button without loading, success snackbar as error. Diagnosis: evidence proved one happy state (manifest numbers self-declared, screenshot existence/hash only, no per-state captures); no gate checked label fit, error visibility/scroll-to, busy-before-await (snackbar-after satisfied async rule), or feedback kind rendering (template showAppFeedback ignored kind visually); form_in_dialog gate existed but missed showBottomSheet/showCupertinoModalPopup/Dialog.fullscreen/adaptive variants and cross-file shapes stay Judge-live. Closed 2026-12-28: truncated_label/error_offscreen/async_without_loading/feedback_kind_mismatch+ignored gates with seeded mutants, widened dialog surfaces, template kind rendering + busy states, browserProof.stateCaptures (selected/error/loading/success at 390px) required for feedback/loading/first-viewport pass, eval/ux cases 15-19, Judge items tightened same points."
+  },
+  {
+   "id": "esc-2026-12-28-ux-trajectory-placeholder-detail",
+   "date": "2026-12-28",
+   "escapeClass": "ux_trajectory_field_detail_missing",
+   "severity": "high",
+   "foundBy": "owner",
+   "priorGate": "stateCaptures selected/error/loading/success + feedback gate (same-day UX lot)",
+   "ownerNamedBefore": true,
+   "repeatedForGate": true,
+   "repeatedForOwner": true,
+   "regressionTest": "templates/flutter-firebase/tool/feedback_gate.test.mjs",
+   "status": "closed",
+   "note": "Second owner UX verdict same day as the state-capture lot: UX does not look at details, is not a UX agent \u2014 an action opens the screen more than once (double-tap duplicate route/dialog), and a placeholder reads as neither real value nor label. Diagnosis: per-state evidence covered selected/error/loading/success but never navigation trajectory or field semantics; no gate checked re-entry guard on route/dialog opens or hint-vs-label-vs-value, and the template modeled both (unguarded pushNamed on tile tap, hintText duplicating labelText). Closed 2026-12-28: duplicate_navigation gate (openOnce helper in template shell, busy-disable/isCurrent/debounce shapes pass), placeholder_as_value/placeholder_without_label gates (example-marked/format/search hints pass, fake-value and label-duplicate hints and example-prefilled controllers fail), stateCaptures extended with doubleTap/fieldEmpty/fieldFilled at 390px, eval/ux cases 20-21, UX/Judge detail duty tightened same points comparability declared."
   }
  ]
 }

@@ -136,7 +136,7 @@ const validEvidence = (judgeExtra = {}) => JSON.stringify({
       screenshotPath: 'evidence/home-mobile.png', sha256: sha256('png'),
       measuredAt: new Date().toISOString() },
     stateCaptures: { width: 390, measuredAt: new Date().toISOString(),
-      states: Object.fromEntries(['selected', 'error', 'loading', 'success']
+      states: Object.fromEntries(['selected', 'error', 'loading', 'success', 'doubleTap', 'fieldEmpty', 'fieldFilled']
         .map((state) => [state, {
           screenshotPath: 'evidence/home-mobile.png', sha256: sha256('png'),
         }])) },

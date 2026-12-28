@@ -5,6 +5,19 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ## [Unreleased]
 
+- UX trajectory/field detail: second owner verdict the same day as
+  the state-capture lot — double-tap opened a screen more than once
+  and a placeholder read as neither real value nor label. Feedback
+  gate now fails `duplicate_navigation` (route/dialog open with no
+  re-entry guard; template ships `openOnce` in
+  `lib/shell/navigation_guard.dart`) and
+  `placeholder_as_value`/`placeholder_without_label` (fake-value or
+  label-duplicate hints, example-prefilled fields; marked example,
+  format-pattern, and search hints pass). `stateCaptures` extended
+  with doubleTap/fieldEmpty/fieldFilled at 390px. Seeded tests +
+  `eval/ux/` cases 20-21. Judge items tightened, same points,
+  comparability declared.
+
 - UX state evidence + label/error/loading/feedback-kind gates: the
   UX Designer/Judge let selected-tab word-breaking, truncated titles,
   off-screen errors, buttons without loading, and success-as-error

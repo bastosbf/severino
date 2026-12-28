@@ -17,6 +17,10 @@
 // without loading, and success/error kind mismatch fail feedback.
 // Same items/points/hard fails, totals comparable; a pre-2026-12-28
 // pass without state captures may not pass now, declared here.
+// Tightened again 2026-12-28 (second owner UX verdict same day):
+// stateCaptures also requires doubleTap + fieldEmpty/fieldFilled;
+// duplicate_navigation and placeholder_as_value/without_label fail
+// feedback_system. Same items/points; earlier pass may not pass now.
 // category reweighted, comparability with v1 totals broken): binary items with evidence pointers;
 // category scores and total are DERIVED by this rule, never typed by the
 // model. Changing items/points requires a rubricVersion bump — old

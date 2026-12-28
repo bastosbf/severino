@@ -28,6 +28,9 @@ function root() {
     'evidence/state-error.png': 'png-error',
     'evidence/state-loading.png': 'png-loading',
     'evidence/state-success.png': 'png-success',
+    'evidence/state-double-tap.png': 'png-double-tap',
+    'evidence/state-field-empty.png': 'png-field-empty',
+    'evidence/state-field-filled.png': 'png-field-filled',
   };
   for (const [name, content] of Object.entries(files)) {
     mkdirSync(join(dir, dirname(name)), { recursive: true });
@@ -62,6 +65,9 @@ const good = () => ({
       error: { screenshotPath: 'evidence/state-error.png', sha256: sha('png-error') },
       loading: { screenshotPath: 'evidence/state-loading.png', sha256: sha('png-loading') },
       success: { screenshotPath: 'evidence/state-success.png', sha256: sha('png-success') },
+      doubleTap: { screenshotPath: 'evidence/state-double-tap.png', sha256: sha('png-double-tap') },
+      fieldEmpty: { screenshotPath: 'evidence/state-field-empty.png', sha256: sha('png-field-empty') },
+      fieldFilled: { screenshotPath: 'evidence/state-field-filled.png', sha256: sha('png-field-filled') },
     },
   },
   trajectory: {

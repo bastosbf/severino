@@ -19,12 +19,17 @@
 //   exportTriggered: {fileName, bytes, sha256, measuredAt}
 //   viewport390:     {width: 390, height?, screenshotPath, sha256, measuredAt}
 //   stateCaptures:   {width: 390, measuredAt, states: {selected, error,
-//                     loading, success}} — each state a screenshotPath
+//                     loading, success, doubleTap, fieldEmpty,
+//                     fieldFilled}} — each state a screenshotPath
 //                     or declared observationPath + sha256 (+ source
 //                     for observations), captured in the first mobile
 //                     viewport. Selected-tab truncation, off-screen
 //                     errors, missing loading and success-as-error
-//                     shipped because evidence proved one happy state.
+//                     shipped because evidence proved one happy state;
+//                     doubleTap (same action tapped twice opens once)
+//                     and fieldEmpty/fieldFilled (label persists, hint
+//                     exemplifies, value is real) shipped the same day
+//                     because trajectory/field semantics were unproven.
 //   trajectory:      {measuredAt, steps: [{name: boot|login|home,
 //                      durationMs, screenshotPath, sha256}]}
 // fileName/screenshotPath are repo-relative; absolute paths and paths
@@ -41,7 +46,8 @@ export const BROWSER_PROOF_SECTIONS = [
   'bootSignedOut', 'smokeSignedIn', 'exportTriggered', 'viewport390',
   'stateCaptures', 'trajectory',
 ];
-export const STATE_CAPTURE_STATES = ['selected', 'error', 'loading', 'success'];
+export const STATE_CAPTURE_STATES = ['selected', 'error', 'loading', 'success',
+  'doubleTap', 'fieldEmpty', 'fieldFilled'];
 export const HOME_INTERACTIVE_BUDGET_MS = 10_000;
 export const DEFAULT_MAX_AGE_DAYS = 7;
 
@@ -203,7 +209,7 @@ export function validateBrowserProof(proof, {
       const cap = sc.states?.[state];
       const sat = `${at}.states.${state}`;
       if (cap == null) {
-        fail(`${sat} missing — selected/error/loading/success states are each proven, not inferred from the happy path (state_evidence_missing)`);
+        fail(`${sat} missing — selected/error/loading/success/doubleTap/fieldEmpty/fieldFilled states are each proven, not inferred from the happy path (state_evidence_missing)`);
         continue;
       }
       if (cap.screenshotPath != null) checkFile(sat, cap.screenshotPath, cap.sha256);

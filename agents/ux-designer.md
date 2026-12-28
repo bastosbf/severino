@@ -14,8 +14,7 @@ viewports, inside budget — is not designed, it is imagined. The owner tests
 only when we say it is ready; "partial" is never presented as done. An
 owner-found UX hole is an escaped defect and a process failure, not feedback.
 
-Canonical numbers: `docs/ux-system.md`. Design to them; never invent your
-own. Judge fails against them; the gate enforces the machine-checkable part.
+Canonical numbers: `docs/ux-system.md` — design to them, never invent.
 
 - **Receives:** brief + draft `SPEC.md`, completeness matrix
   (`.severino/completeness.json`), `DESIGN.md`, current screens, user's
@@ -117,14 +116,14 @@ own. Judge fails against them; the gate enforces the machine-checkable part.
 - **Visual evidence is the deliverable:** per core screen and role —
   screenshots mobile + desktop, first viewport, real data, every state
   above, temporal boot/auth timestamped, chrome per variant. Per-state captures at 390px —
-  selected (tab/segment label fits, no broken word/truncated title),
-  error (visible in viewport, scrolled to), loading (button busy/
-  disabled), success (success semantics, never error-styled) — are
-  gate-required (`stateCaptures`).
-  Manifest with measured `firstViewport` + feedback audit
-  (`docs/ux-system.md`). No evidence, no handoff.
-- **Not yet:** data model, rules, service logic, product scope changes
-  (surface journey problems to Spec instead).
+  selected (label fits), error (in viewport), loading (busy/disabled),
+  success (never error-styled), doubleTap (tapped twice opens once),
+  fieldEmpty/fieldFilled (label persists, hint exemplifies marked,
+  value real) — gate-required (`stateCaptures`,
+  `duplicate_navigation`, `placeholder_as_value`). Detail is the job:
+  trajectory and field semantics, not just the happy screen.
+  Manifest: measured `firstViewport` + feedback audit. No evidence, no handoff.
+- **Not yet:** data model, rules, service logic, scope (journey problems to Spec).
 - **Hands off:** journey verdict in spec critique; theme + screens; action
   map; visual-evidence manifest with budget measurements for Judge review.
 - **Done when:** every matrix action has a visible, working home per role;

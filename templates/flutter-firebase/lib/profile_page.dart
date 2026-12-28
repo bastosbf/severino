@@ -113,7 +113,8 @@ class _ProfilePageState extends State<ProfilePage> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Sign out?'),
-        content: const Text('You can sign in again with your email and password.'),
+        content:
+            const Text('You can sign in again with your email and password.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -252,7 +253,6 @@ class _ChangePasswordPageState extends State<_ChangePasswordPage> {
                   enableSuggestions: false,
                   decoration: const InputDecoration(
                     labelText: 'Current password',
-                    hintText: 'Current password',
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -265,7 +265,6 @@ class _ChangePasswordPageState extends State<_ChangePasswordPage> {
                   enableSuggestions: false,
                   decoration: const InputDecoration(
                     labelText: 'New password',
-                    hintText: 'New password',
                   ),
                 ),
               ],

@@ -54,7 +54,9 @@ export function judgeScreen(s) {
   if (typeof s.dartSource === 'string')
     for (const kind of ['form_in_dialog', 'truncated_label',
         'error_offscreen', 'async_without_loading',
-        'feedback_kind_mismatch', 'feedback_kind_ignored'])
+        'feedback_kind_mismatch', 'feedback_kind_ignored',
+        'duplicate_navigation', 'placeholder_as_value',
+        'placeholder_without_label'])
       if (analyzeFeedbackSource(s.dartSource)
           .some((f) => f.includes(kind)))
         fails.add(kind);
