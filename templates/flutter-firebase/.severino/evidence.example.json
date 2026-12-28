@@ -290,5 +290,39 @@
         "linkInMessage": "assisted-surface:deploy-secret"
       }
     }
-  ]
+  ],
+  "preservation": {
+    "operations": [
+      {
+        "id": "live-deploy",
+        "kind": "deploy",
+        "expected": [
+          {
+            "name": "OWNER_BINDING",
+            "kind": "binding",
+            "source": "owner"
+          },
+          {
+            "name": "admin-login",
+            "kind": "credential",
+            "source": "owner"
+          }
+        ],
+        "preserved": [
+          "OWNER_BINDING",
+          "admin-login"
+        ],
+        "deletesCredentials": false,
+        "rotatesCredentials": false,
+        "postCheck": {
+          "checkedAt": "",
+          "result": "unverified",
+          "missing": [],
+          "loginSmoke": {
+            "result": "unverified"
+          }
+        }
+      }
+    ]
+  }
 }

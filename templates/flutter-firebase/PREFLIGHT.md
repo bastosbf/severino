@@ -107,7 +107,8 @@ grep -rn -e YOUR_FIREBASE_PROJECT_ID -e REPLACE_ME -e severino_app -e "Severino 
       homeInteractiveMs, routeTimings (interactiveMs per touched route;
       budget `routeBudgetMs`, default 10000, per-route `budgetMs`
       override — any route over budget fails the evidence gate),
-      Judge verdict/total/category scores/hard fails/
+      preservation declaration (expected config/bindings post-checked,
+      login smoke after overwrite), Judge verdict/total/category scores/hard fails/
       journey evidence/escaped defects — never a password/token. Then
       `node tool/severino_gate.mjs --evidence` must pass; CI validates
       the file whenever it is committed (freshness: 7 days).

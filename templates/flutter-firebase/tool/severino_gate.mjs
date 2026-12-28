@@ -25,6 +25,7 @@ import { checkFeedbackGate } from './feedback_gate.mjs';
 import { checkReferenceData } from './reference_data_gate.mjs';
 import { deriveJudgeScore, RUBRIC_VERSION } from './judge_score.mjs';
 import { validateHumanSteps } from './human_steps_gate.mjs';
+import { validatePreservation } from './preservation_gate.mjs';
 import {
   validateBrowserProof, requiredBrowserProof, BROWSER_PROOF_SECTIONS,
   checkClassicScriptModules,
@@ -55,6 +56,7 @@ const SKIP_FILES = new Set([
   'tool/feedback_gate.mjs', 'tool/feedback_gate.test.mjs',
   'tool/judge_score.mjs', 'tool/judge_score.test.mjs',
   'tool/human_steps_gate.mjs', 'tool/human_steps_gate.test.mjs',
+  'tool/preservation_gate.mjs', 'tool/preservation_gate.test.mjs',
   'tool/browser_evidence_gate.mjs', 'tool/browser_evidence_gate.test.mjs',
   'tool/reference_data_gate.mjs', 'tool/reference_data_gate.test.mjs',
   'tool/collect_reference_data.mjs', 'tool/collect_reference_data.test.mjs',
@@ -747,6 +749,19 @@ if (existsSync(humanStepsPath)) {
     fail(`humanSteps: ${f}`);
 }
 
+// --- 5d. Preservation: an overwriting operation preserves ------------------
+// .severino/preservation.json (or evidence.preservation below): deploy/
+// seed/reset/migration declares expected config/bindings, checks them
+// after landing fail-closed, and never deletes/rotates owner-registered
+// credentials or config (overwrite_drops_binding / seed_deletes_credential).
+const preservationPath = join(root, '.severino/preservation.json');
+if (existsSync(preservationPath)) {
+  let pr;
+  try { pr = JSON.parse(read(preservationPath)); }
+  catch { fail('preservation: .severino/preservation.json is not valid JSON'); }
+  if (pr) for (const f of validatePreservation(pr)) fail(f);
+}
+
 // --- 6. Evidence (smoke/admin/analytics) — no passwords, ever ----------------
 const evidencePath = join(root, '.severino/evidence.json');
 if (wantEvidence || wantBrowserProof ||
@@ -809,6 +824,10 @@ if (wantEvidence || wantBrowserProof ||
         fail(`evidence: smoke timestamp older than ${maxEvidenceAgeDays} days — re-run smoke or pass --max-evidence-age-days`);
       if ('humanSteps' in ev)
         for (const f of validateHumanSteps(ev.humanSteps)) fail(`evidence: ${f}`);
+      if (!('preservation' in ev) && !existsSync(preservationPath))
+        fail('evidence: preservation declaration missing — overwriting operations declare expected config/bindings and post-check them (overwrite_drops_binding)');
+      else if ('preservation' in ev)
+        for (const f of validatePreservation(ev.preservation)) fail(`evidence: ${f}`);
       const judge = ev.judge ?? {};
       // Autonomy items judged pass need the recorded steps behind them:
       // a prepared-surface/resume pass with no humanSteps record is a claim.

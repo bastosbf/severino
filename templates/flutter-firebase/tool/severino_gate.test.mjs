@@ -112,6 +112,13 @@ const validEvidence = (judgeExtra = {}) => JSON.stringify({
       takeoverOnlyForAct: true,
       linkInMessage: 'assisted-surface:deploy-secret' },
     status: 'done', resumedWithoutNewOrder: true }],
+  preservation: { operations: [{ id: 'live-deploy', kind: 'deploy',
+    expected: [{ name: 'API_BINDING', kind: 'binding', source: 'owner' },
+      { name: 'admin-login', kind: 'credential', source: 'owner' }],
+    preserved: ['API_BINDING', 'admin-login'],
+    deletesCredentials: false, rotatesCredentials: false,
+    postCheck: { checkedAt: new Date().toISOString(), result: 'pass',
+      missing: [], loginSmoke: { result: 'pass' } } }] },
   adminDelivered: true,
   analyticsCollecting: true,
   browserProof: {
@@ -920,4 +927,17 @@ test('mutation protocol: analytics present but collection disabled fails', () =>
     ].join('\n'),
   }));
   assert.equal(ok.code, 0, ok.out);
+});
+
+test('evidence without preservation declaration fails; dropped binding fails', () => {
+  const ev = JSON.parse(validEvidence());
+  delete ev.preservation;
+  const r = run(fixture({ '.severino/evidence.json': JSON.stringify(ev) }), ['--evidence']);
+  assert.notEqual(r.code, 0);
+  assert.match(r.out, /overwrite_drops_binding/);
+  const ev2 = JSON.parse(validEvidence());
+  ev2.preservation.operations[0].postCheck.missing = ['API_BINDING'];
+  const r2 = run(fixture({ '.severino/evidence.json': JSON.stringify(ev2) }), ['--evidence']);
+  assert.notEqual(r2.code, 0);
+  assert.match(r2.out, /overwrite_drops_binding/);
 });

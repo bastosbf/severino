@@ -5,6 +5,17 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ## [Unreleased]
 
+- Preservation boundary: an overwriting operation (deploy/seed/reset/
+  migration) preserves what the owner registered — expected
+  config/bindings declared before, checked after landing fail-closed,
+  seed/reset never deletes or rotates an owner-registered credential
+  or config, real login smoke after (not-applicable only declared,
+  never with a credential expected). Gate-enforced in the template
+  (`tool/preservation_gate.mjs`, wired into `severino_gate.mjs`;
+  `--evidence` requires the declaration, seeded binding-drop and
+  credential-delete cases fail). Escape recorded in the ledger
+  (repeated for owner; no prior executable check).
+
 - A form is a screen, never a dialog: data entry (create/edit,
   settings, credentials, filters) is a mobile-first page with keyboard
   room, labels, inline errors, and a thumb-reachable submit; dialogs
