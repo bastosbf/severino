@@ -18,6 +18,13 @@
 //   smokeSignedIn:   {url, accountRole, homeInteractiveMs, measuredAt}
 //   exportTriggered: {fileName, bytes, sha256, measuredAt}
 //   viewport390:     {width: 390, height?, screenshotPath, sha256, measuredAt}
+//   stateCaptures:   {width: 390, measuredAt, states: {selected, error,
+//                     loading, success}} — each state a screenshotPath
+//                     or declared observationPath + sha256 (+ source
+//                     for observations), captured in the first mobile
+//                     viewport. Selected-tab truncation, off-screen
+//                     errors, missing loading and success-as-error
+//                     shipped because evidence proved one happy state.
 //   trajectory:      {measuredAt, steps: [{name: boot|login|home,
 //                      durationMs, screenshotPath, sha256}]}
 // fileName/screenshotPath are repo-relative; absolute paths and paths
@@ -32,8 +39,9 @@ import { fileURLToPath } from 'node:url';
 
 export const BROWSER_PROOF_SECTIONS = [
   'bootSignedOut', 'smokeSignedIn', 'exportTriggered', 'viewport390',
-  'trajectory',
+  'stateCaptures', 'trajectory',
 ];
+export const STATE_CAPTURE_STATES = ['selected', 'error', 'loading', 'success'];
 export const HOME_INTERACTIVE_BUDGET_MS = 10_000;
 export const DEFAULT_MAX_AGE_DAYS = 7;
 
@@ -49,7 +57,9 @@ export const JUDGE_ITEM_PROOF = {
   smoke_signed_in: ['bootSignedOut', 'smokeSignedIn', 'trajectory'],
   home_interactive_measured: ['bootSignedOut', 'smokeSignedIn'],
   export_triggered: ['exportTriggered'],
-  first_viewport_budget: ['bootSignedOut', 'viewport390'],
+  first_viewport_budget: ['bootSignedOut', 'viewport390', 'stateCaptures'],
+  feedback_system: ['stateCaptures'],
+  loading_error_retry: ['stateCaptures'],
 };
 
 export function requiredBrowserProof(judgeItems) {
@@ -181,6 +191,32 @@ export function validateBrowserProof(proof, {
       fail(`${at}: height must be a positive number when declared (first_viewport_budget)`);
     checkFile(at, v.screenshotPath, v.sha256);
     checkFresh(at, v.measuredAt);
+  }
+
+  const sc = proof.stateCaptures;
+  if (sc != null) {
+    const at = 'browserProof.stateCaptures';
+    if (sc.width !== 390)
+      fail(`${at}: width ${sc.width} !== 390 — state evidence is captured in the first mobile viewport (state_evidence_missing)`);
+    checkFresh(at, sc.measuredAt);
+    for (const state of STATE_CAPTURE_STATES) {
+      const cap = sc.states?.[state];
+      const sat = `${at}.states.${state}`;
+      if (cap == null) {
+        fail(`${sat} missing — selected/error/loading/success states are each proven, not inferred from the happy path (state_evidence_missing)`);
+        continue;
+      }
+      if (cap.screenshotPath != null) checkFile(sat, cap.screenshotPath, cap.sha256);
+      else if (cap.observationPath != null) {
+        if (typeof cap.source !== 'string' || !cap.source.trim())
+          fail(`${sat}: observation evidence needs a named source (state_evidence_missing)`);
+        checkFile(sat, cap.observationPath, cap.sha256);
+      } else
+        fail(`${sat}: screenshotPath or observationPath required (state_evidence_missing)`);
+    }
+    for (const key of Object.keys(sc.states ?? {}))
+      if (!STATE_CAPTURE_STATES.includes(key))
+        fail(`${at}.states.${key} unknown state — typo means a required state is unverified (state_evidence_missing)`);
   }
 
   const tr = proof.trajectory;

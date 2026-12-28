@@ -115,12 +115,14 @@ own. Judge fails against them; the gate enforces the machine-checkable part.
   Decorative AI — a chat bubble that cannot act, no fallback, no handoff —
   is a defect you refuse to ship.
 - **Visual evidence is the deliverable:** per core screen and role —
-  screenshots mobile + desktop, first viewport, real data; every state
-  above; feedback types captured in place with notices active; temporal
-  boot/auth sequence timestamped; browser chrome per variant. Manifest with
-  measured `firstViewport` (chromePct, noticePct, primaryContentPct,
-  primaryActionVisible) + feedback audit, per `docs/ux-system.md`. No
-  evidence, no handoff: "reviewed from code" is not a review.
+  screenshots mobile + desktop, first viewport, real data, every state
+  above, temporal boot/auth timestamped, chrome per variant. Per-state captures at 390px —
+  selected (tab/segment label fits, no broken word/truncated title),
+  error (visible in viewport, scrolled to), loading (button busy/
+  disabled), success (success semantics, never error-styled) — are
+  gate-required (`stateCaptures`).
+  Manifest with measured `firstViewport` + feedback audit
+  (`docs/ux-system.md`). No evidence, no handoff.
 - **Not yet:** data model, rules, service logic, product scope changes
   (surface journey problems to Spec instead).
 - **Hands off:** journey verdict in spec critique; theme + screens; action

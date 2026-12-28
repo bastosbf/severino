@@ -90,9 +90,37 @@ void showAppFeedback(
   final messenger = ScaffoldMessenger.of(context);
   // Replace, never stack: the newest message wins, queue depth stays 1.
   messenger.hideCurrentSnackBar();
+  final scheme = Theme.of(context).colorScheme;
+  final isError = kind == AppFeedbackKind.error;
   messenger.showSnackBar(
     SnackBar(
-      content: Text(message, maxLines: 2, overflow: TextOverflow.ellipsis),
+      backgroundColor: isError ? scheme.errorContainer : scheme.inverseSurface,
+      content: Semantics(
+        liveRegion: true,
+        label: isError ? 'Error: $message' : 'Done: $message',
+        child: Row(
+          children: [
+            Icon(
+              isError ? Icons.error_outline : Icons.check_circle_outline,
+              color: isError ? scheme.onErrorContainer : scheme.onInverseSurface,
+              size: 20,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                message,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: isError
+                      ? scheme.onErrorContainer
+                      : scheme.onInverseSurface,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
       behavior: SnackBarBehavior.floating,
       showCloseIcon: true,
       duration: Duration(

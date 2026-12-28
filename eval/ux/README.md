@@ -21,13 +21,19 @@ Judge must reach:
 | `12-repeated-explanatory-copy` | `meta_copy` (same long helper repeated across screens) |
 | `13-form-in-dialog` | `form_in_dialog` (real Dart: multi-field form in an `AlertDialog`) |
 | `14-form-on-page` | — (must pass: same form on a page, dialog only confirms) |
+| `15-tab-label-breaks` | `truncated_label` (real Dart) |
+| `16-error-offscreen` | `error_offscreen` (real Dart) |
+| `17-button-no-loading` | `async_without_loading` (real Dart) |
+| `18-success-as-error` | `feedback_kind_mismatch` (real Dart) |
+| `19-form-bottom-sheet` | `form_in_dialog` (real Dart: `showBottomSheet` variant) |
 
 Copy cases carry the actual `copyStrings` (slot + text) and are judged
 by `templates/flutter-firebase/tool/copy_gate.mjs` — the same code the
 template gate runs in CI/prepush. A self-reported
 `metaCopyPervasive` boolean is not evidence and is no longer read.
 Form cases likewise carry real `dartSource`, judged by
-`templates/flutter-firebase/tool/feedback_gate.mjs` (`form_in_dialog`).
+`templates/flutter-firebase/tool/feedback_gate.mjs` (form, label fit,
+error visibility, loading, feedback-kind shapes).
 
 Run: `node eval/ux/run_ux_eval.mjs` (exit 1 on any mismatch).
 

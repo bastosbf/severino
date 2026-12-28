@@ -532,7 +532,21 @@
    "repeatedForOwner": true,
    "regressionTest": "templates/flutter-firebase/tool/preservation_gate.test.mjs",
    "status": "closed",
-   "note": "Overwriting operations (deploy/seed/reset) could drop owner-registered config/bindings or delete/rotate credentials with no declaration or post-check; owner had already named never-rotate-on-reset, but no executable check read the operation. Closed 2026-12-28: preservation boundary + gate \u2014 expected config/bindings declared, post-check fail-closed with missing list, deletes/rotatesCredentials must be false, real login smoke after (not-applicable only declared, never with a credential expected); seeded binding-drop and credential-delete cases fail."
+   "note": "Overwriting operations (deploy/seed/reset) could drop owner-registered config/bindings or delete/rotate credentials with no declaration or post-check; owner had already named never-rotate-on-reset, but no executable check read the operation. Closed 2026-12-28: preservation boundary + gate — expected config/bindings declared, post-check fail-closed with missing list, deletes/rotatesCredentials must be false, real login smoke after (not-applicable only declared, never with a credential expected); seeded binding-drop and credential-delete cases fail."
+  },
+  {
+   "id": "esc-2026-12-28-ux-state-defects-pass-judge",
+   "date": "2026-12-28",
+   "escapeClass": "ux_state_evidence_missing",
+   "severity": "high",
+   "foundBy": "owner",
+   "priorGate": "visual evidence manifest + feedback gate (happy-state only)",
+   "ownerNamedBefore": true,
+   "repeatedForGate": true,
+   "repeatedForOwner": true,
+   "regressionTest": "templates/flutter-firebase/tool/feedback_gate.test.mjs",
+   "status": "closed",
+   "note": "Owner verdict: UX agent lets too much through — selected tab breaks a word, truncated title, form in dialog, error off-screen, button without loading, success snackbar as error. Diagnosis: evidence proved one happy state (manifest numbers self-declared, screenshot existence/hash only, no per-state captures); no gate checked label fit, error visibility/scroll-to, busy-before-await (snackbar-after satisfied async rule), or feedback kind rendering (template showAppFeedback ignored kind visually); form_in_dialog gate existed but missed showBottomSheet/showCupertinoModalPopup/Dialog.fullscreen/adaptive variants and cross-file shapes stay Judge-live. Closed 2026-12-28: truncated_label/error_offscreen/async_without_loading/feedback_kind_mismatch+ignored gates with seeded mutants, widened dialog surfaces, template kind rendering + busy states, browserProof.stateCaptures (selected/error/loading/success at 390px) required for feedback/loading/first-viewport pass, eval/ux cases 15-19, Judge items tightened same points."
   }
  ]
 }

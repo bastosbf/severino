@@ -26,6 +26,7 @@ class _NotesPageState extends State<NotesPage> {
   final _search = TextEditingController();
   _NoteSort _sort = _NoteSort.newest;
   String _query = '';
+  bool _busy = false;
 
   CollectionReference<Map<String, dynamic>> get _notes =>
       FirebaseFirestore.instance
@@ -52,6 +53,7 @@ class _NotesPageState extends State<NotesPage> {
   Future<void> _add() async {
     final text = await _editText(title: 'New note');
     if (text == null || text.isEmpty) return;
+    setState(() => _busy = true);
     try {
       await _notes
           .add({'text': text, 'createdAt': FieldValue.serverTimestamp()});
@@ -59,6 +61,8 @@ class _NotesPageState extends State<NotesPage> {
       if (mounted) showAppFeedback(context, 'Note saved.');
     } catch (e) {
       if (mounted) showAppError(context, e);
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -68,11 +72,14 @@ class _NotesPageState extends State<NotesPage> {
       initial: doc.data()['text'] as String? ?? '',
     );
     if (text == null || text.isEmpty) return;
+    setState(() => _busy = true);
     try {
       await doc.reference.update({'text': text});
       if (mounted) showAppFeedback(context, 'Note saved.');
     } catch (e) {
       if (mounted) showAppError(context, e);
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -96,11 +103,14 @@ class _NotesPageState extends State<NotesPage> {
     );
     if (confirmed != true) return;
     final data = doc.data();
+    setState(() => _busy = true);
     try {
       await doc.reference.delete();
     } catch (e) {
       if (mounted) showAppError(context, e);
       return;
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
     await AppAnalytics.current.noteDeleted();
     if (!mounted) return;
@@ -109,6 +119,7 @@ class _NotesPageState extends State<NotesPage> {
       'Note deleted.',
       actionLabel: 'Undo',
       onAction: () async {
+        setState(() => _busy = true);
         try {
           await _notes.add({
             'text': data['text'],
@@ -117,6 +128,8 @@ class _NotesPageState extends State<NotesPage> {
           if (mounted) showAppFeedback(context, 'Note restored.');
         } catch (e) {
           if (mounted) showAppError(context, e);
+        } finally {
+          if (mounted) setState(() => _busy = false);
         }
       },
     );
@@ -146,7 +159,7 @@ class _NotesPageState extends State<NotesPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: _add,
+        onPressed: _busy ? null : _add,
         icon: const Icon(Icons.add),
         label: const Text('New note'),
       ),

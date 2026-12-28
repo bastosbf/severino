@@ -24,6 +24,10 @@ function root() {
     'evidence/boot-signed-out.png': 'png-boot-signed-out',
     'evidence/login.png': 'png-login',
     'evidence/home.png': 'png-home',
+    'evidence/state-selected.png': 'png-selected',
+    'evidence/state-error.png': 'png-error',
+    'evidence/state-loading.png': 'png-loading',
+    'evidence/state-success.png': 'png-success',
   };
   for (const [name, content] of Object.entries(files)) {
     mkdirSync(join(dir, dirname(name)), { recursive: true });
@@ -51,6 +55,15 @@ const good = () => ({
     width: 390, height: 844, screenshotPath: 'evidence/viewport-390.png',
     sha256: sha('png-390'), measuredAt: fresh,
   },
+  stateCaptures: {
+    width: 390, measuredAt: fresh,
+    states: {
+      selected: { screenshotPath: 'evidence/state-selected.png', sha256: sha('png-selected') },
+      error: { screenshotPath: 'evidence/state-error.png', sha256: sha('png-error') },
+      loading: { screenshotPath: 'evidence/state-loading.png', sha256: sha('png-loading') },
+      success: { screenshotPath: 'evidence/state-success.png', sha256: sha('png-success') },
+    },
+  },
   trajectory: {
     measuredAt: fresh,
     steps: [
@@ -70,7 +83,7 @@ test('complete fresh browser proof passes', () => {
 
 test('declared pass without evidence fails; nothing required + absent passes', () => {
   assert.ok(check(undefined).every((f) => /browser_proof_missing/.test(f)));
-  assert.equal(check(undefined).length, 5);
+  assert.equal(check(undefined).length, 6);
   assert.deepEqual(
     validateBrowserProof(undefined, { root: root(), required: new Set(), now }), []);
   const partial = good(); delete partial.exportTriggered;
@@ -83,7 +96,7 @@ test('declared pass without evidence fails; nothing required + absent passes', (
     { id: 'first_viewport_budget', result: 'pass' },
   ]);
   assert.deepEqual([...req].sort(),
-    ['bootSignedOut', 'smokeSignedIn', 'trajectory', 'viewport390']);
+    ['bootSignedOut', 'smokeSignedIn', 'stateCaptures', 'trajectory', 'viewport390']);
   assert.deepEqual(validateBrowserProof(partial,
     { root: root(), required: req, now }), []);
 });
@@ -221,4 +234,17 @@ test('mutation round 2: missing flutter_bootstrap.js (build-generated) passes, o
     '<script src="config.js"></script>');
   assert.ok(checkClassicScriptModules(dir, 'web/index.html')
     .some((f) => f.includes('boot_error_overlay')));
+});
+
+
+test('feedback/loading pass requires per-state captures at 390px', () => {
+  const req = requiredBrowserProof([
+    { id: 'feedback_system', result: 'pass' },
+    { id: 'loading_error_retry', result: 'pass' },
+  ]);
+  assert.deepEqual([...req], ['stateCaptures']);
+  const missing = good(); delete missing.stateCaptures.states.error;
+  assert.ok(check(missing).some((f) => /state_evidence_missing/.test(f)));
+  const wide = good(); wide.stateCaptures.width = 1280;
+  assert.ok(check(wide).some((f) => /state_evidence_missing/.test(f)));
 });

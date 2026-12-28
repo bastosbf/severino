@@ -57,6 +57,25 @@
 //     shows the information that decision needs), never collects
 //     data, not even one field. Confirmation/info dialogs and
 //     forms on a Scaffold page pass.
+//   truncated_label — a tab/segmented/nav/chip label or AppBar title
+//     that can break a word or ellipsize with no accessible full text:
+//     explicit softWrap/maxLines>1 in a fixed-width label slot, or
+//     TextOverflow.ellipsis / a long literal label with no Semantics
+//     label or tooltip alternative in the same subtree. Selected tab
+//     breaking a word and truncated titles shipped while no gate
+//     looked at label fit at 390px.
+//   error_offscreen — a form validation failure or inline error state
+//     set in a scrollable page with no Scrollable.ensureVisible /
+//     scroll-to-error and no transient feedback: the error renders
+//     where the user is not looking.
+//   async_without_loading — a handler awaiting a write/action with
+//     feedback only after completion: no busy/loading state set
+//     before the await (snackbar-after does not stop double-submit
+//     or tell the user anything while it runs).
+//   feedback_kind_mismatch / feedback_kind_ignored — success copy
+//     rendered with error kind/styling or error copy with success
+//     kind; and the showAppFeedback definition ignoring `kind`
+//     visually (same snackbar for success and error).
 //   low_contrast_text — TextStyle color faded below 0.6 alpha, or a
 //     literal light-grey Color as text color (unknown background:
 //     scheme colors are the sanctioned door, literal greys are not).
@@ -307,7 +326,7 @@ export function analyzeFeedbackSource(source, file = 'lib/page.dart') {
   })();
   const INPUT_RE = /\b(Form|FormField|TextField|TextFormField|CupertinoTextField|CupertinoSearchTextField|EditableText|SearchBar|SearchAnchor|Autocomplete|DropdownButton|DropdownButtonFormField|DropdownMenu|Checkbox|CheckboxListTile|Radio|RadioListTile|Switch|SwitchListTile|Slider|RangeSlider|SegmentedButton|ChoiceChip|FilterChip|InputChip)\s*(?:<[^()]*>)?\s*\(/g;
   const DIALOG_WIDGETS = ['AlertDialog', 'SimpleDialog',
-    'CupertinoAlertDialog', 'Dialog'];
+    'CupertinoAlertDialog', 'Dialog', 'DraggableScrollableSheet'];
   // Value of a depth-1 named argument inside a constructor span, as
   // {start, end} offsets into `code`; null when absent. Actions are
   // excluded by scanning content/child/children only, so a confirm
@@ -395,7 +414,7 @@ export function analyzeFeedbackSource(source, file = 'lib/page.dart') {
       const body = code.slice(def.start, def.end);
       // A definition that opens a dialog is a result/action, not
       // dialog content; that inner dialog is scanned on its own.
-      if (/\b(?:showDialog|showAdaptiveDialog|showGeneralDialog|showCupertinoDialog|showModalBottomSheet)\s*(?:<[^()]*>)?\s*\(/.test(body))
+      if (/\b(?:showDialog|showAdaptiveDialog|showGeneralDialog|showCupertinoDialog|showModalBottomSheet|showBottomSheet|showCupertinoModalPopup)\s*(?:<[^()]*>)?\s*\(/.test(body))
         continue;
       if (new RegExp(String.raw`\b(?:${DIALOG_WIDGETS.join('|')})\s*\(`).test(body) &&
           depth === 0 && /^[A-Z]/.test(name)) continue;
@@ -416,7 +435,7 @@ export function analyzeFeedbackSource(source, file = 'lib/page.dart') {
       'dialogs only confirm a blocking/irreversible decision');
   };
   for (const m of code.matchAll(
-      /\b(AlertDialog|SimpleDialog|CupertinoAlertDialog|Dialog)\s*\(/g)) {
+      /\b(AlertDialog|SimpleDialog|CupertinoAlertDialog|Dialog|DraggableScrollableSheet)(?:\.\w+)?\s*\(/g)) {
     const open = code.indexOf('(', m.index);
     const end = spanEnd(code, open);
     const region = argValue(open, end, 'content') ??
@@ -425,7 +444,7 @@ export function analyzeFeedbackSource(source, file = 'lib/page.dart') {
     checkDialogSurface(m[1], m.index, region.start, region.end);
   }
   for (const m of code.matchAll(
-      /\b(showDialog|showAdaptiveDialog|showGeneralDialog|showCupertinoDialog|showModalBottomSheet)\s*(?:<[^()]*>)?\s*\(/g)) {
+      /\b(showDialog|showAdaptiveDialog|showGeneralDialog|showCupertinoDialog|showModalBottomSheet|showBottomSheet|showCupertinoModalPopup)\s*(?:<[^()]*>)?\s*\(/g)) {
     const open = code.indexOf('(', m.index);
     const end = spanEnd(code, open);
     const builder = argValue(open, end, 'builder') ??
@@ -481,6 +500,14 @@ export function analyzeFeedbackSource(source, file = 'lib/page.dart') {
         !/actionLabel\s*:\s*['"]Undo['"]/.test(body))
       fail('destructive_without_confirm', idx,
         `${label} deletes with no confirm dialog and no Undo — confirm first or offer undo`);
+    const busyBeforeAwait = /\b\w*(?:[Bb]usy|[Ll]oading|[Ss]aving|[Ss]ubmitting|[Pp]ending)\w*\s*=\s*true/.test(
+      body.slice(0, Math.max(0, body.search(/\bawait\b[^;]*(?:\.(?:add|update|delete|set|commit)\s*\(|\b(?:signIn\w*|createUser\w*|sendPassword\w*|sendEmail\w*|invite\w*|setRole|setStatus|revoke\w*)\s*\()/)))) ||
+      [...methods].some(([name, mm]) => name !== label &&
+        new RegExp(String.raw`\b${name}\s*\(`).test(body) &&
+        /\b\w*(?:[Bb]usy|[Ll]oading|[Ss]aving|[Ss]ubmitting)\w*\s*=\s*true/.test(mm.body));
+    if (writeAwait && !busyBeforeAwait)
+      fail('async_without_loading', idx,
+        `${label} awaits a write/action with no busy/loading state set before the await — button shows nothing and double-submit is open`);
     if (writeAwait && !hasTry && !callsFeedbackHelper(body, label))
       fail('async_without_feedback', idx,
         `${label} awaits a write with no try/catch — failure is a silent crash, not feedback`);
@@ -657,6 +684,90 @@ export function analyzeFeedbackSource(source, file = 'lib/page.dart') {
         /\b(?:FilledButton|ElevatedButton|OutlinedButton|TextButton|IconButton|ChoiceChip|FilterChip|InputChip|ActionChip|SegmentedButton)\b/.test(span))
       fail('small_tap_target', m.index,
         `SizedBox height ${h[1]} squeezes a control under the 48dp tap target`);
+  }
+
+
+  // --- truncated_label / title -------------------------------------
+  // Fixed-width label slots: Tab, NavigationDestination, ButtonSegment,
+  // chips, AppBar title. Word-breaking (softWrap with maxLines>1 or no
+  // maxLines in a tab) and silent ellipsis without an accessible full
+  // text are the shipped shapes.
+  const labelSlots = [
+    ...text.matchAll(/\b(Tab|NavigationDestination|ButtonSegment(?:<[^>]*>)?|ChoiceChip|FilterChip|InputChip|ActionChip)\s*\(/g),
+  ];
+  for (const m of labelSlots) {
+    const open = text.indexOf('(', m.index);
+    const span = text.slice(m.index, spanEnd(text, open));
+    const hasAlt = /\b(?:Semantics|semanticsLabel|tooltip)\b/.test(span);
+    const literal = span.match(/\b(?:text|label)\s*:\s*(?:const\s+)?(?:Text\s*\(\s*)?['"]([^'"]+)['"]/);
+    const breaksWord = /softWrap\s*:\s*true/.test(span) ||
+      (/maxLines\s*:\s*([2-9]|\d{2,})/.test(span) && /\bText\s*\(/.test(span));
+    if (breaksWord && !hasAlt)
+      fail('truncated_label', m.index,
+        `${m[1]} label can wrap/break a word in its fixed slot — single line, short label, Semantics with the full text`);
+    else if (/TextOverflow\.ellipsis/.test(span) && !hasAlt)
+      fail('truncated_label', m.index,
+        `${m[1]} label ellipsizes with no Semantics/tooltip alternative — full label must stay reachable`);
+    else if (literal && literal[1].length > 18 && !hasAlt &&
+        /^(?:Tab|ButtonSegment|ChoiceChip|FilterChip)/.test(m[1]))
+      fail('truncated_label', m.index,
+        `${m[1]} label "${literal[1]}" (${literal[1].length} chars) will truncate/break at 390px — shorten it or add Semantics with the full text`);
+  }
+  for (const m of text.matchAll(/\bAppBar\s*\(/g)) {
+    const open = text.indexOf('(', m.index);
+    const span = text.slice(m.index, spanEnd(text, open));
+    const titleAt = span.search(/\btitle\s*:/);
+    if (titleAt < 0) continue;
+    const title = span.slice(titleAt, titleAt + 400);
+    if (/TextOverflow\.ellipsis/.test(title) &&
+        !/\b(?:Semantics|semanticsLabel|tooltip)\b/.test(title))
+      fail('truncated_label', m.index,
+        'AppBar title ellipsizes with no Semantics/tooltip alternative — truncated title hides what screen this is');
+  }
+
+  // --- error_offscreen ----------------------------------------------
+  const scrollable = /\b(?:ListView|SingleChildScrollView|CustomScrollView|GridView)\s*\(/.test(text);
+  const scrollsToError = /\bensureVisible\s*\(/.test(text) ||
+    /\b\w*[Ss]croll\w*\.(?:animateTo|jumpTo)\s*\(/.test(text);
+  if (scrollable && !scrollsToError) {
+    if (/\.validate\s*\(\s*\)/.test(text) &&
+        !/\b(?:showAppFeedback|showAppError|showSnackBar)\b/.test(text))
+      fail('error_offscreen', text.search(/\.validate\s*\(/),
+        'form validation in a scrollable page with no ensureVisible/scroll-to-error and no transient feedback — first error can render off-screen');
+    for (const m of text.matchAll(/\b_\w*[Ee]rror\w*\s*=\s*(?!null\b)[^;\n]+/g)) {
+      if (!/\b(?:showAppFeedback|showAppError|showSnackBar)\b/.test(text))
+        fail('error_offscreen', m.index,
+          'inline error state set in a scrollable page with no ensureVisible/scroll-to-error — error can render outside the viewport');
+      break;
+    }
+  }
+
+  // --- feedback kind semantics ---------------------------------------
+  const SUCCESS_COPY = /\b(?:saved|created|deleted|removed|updated|sent|done|success|complete[d]?|added|invited|approved|exported|downloaded|copied)\b/i;
+  const ERROR_COPY = /\b(?:could not|couldn't|failed|failure|error|unable|try again|invalid|denied)\b/i;
+  for (const m of text.matchAll(/\bshowAppFeedback\s*\(/g)) {
+    const open = text.indexOf('(', m.index);
+    const span = text.slice(m.index, spanEnd(text, open));
+    const copy = span.match(/showAppFeedback\s*\(\s*[^,]+,\s*['"]([^'"]+)['"]/)?.[1] ?? '';
+    const isErrorKind = /kind\s*:\s*AppFeedbackKind\.error/.test(span);
+    const errorStyled = /backgroundColor\s*:[^,)]*(?:error|red)/i.test(span);
+    if ((isErrorKind || errorStyled) && SUCCESS_COPY.test(copy) && !ERROR_COPY.test(copy))
+      fail('feedback_kind_mismatch', m.index,
+        `success copy "${copy}" rendered with error kind/styling — success must not look like an error`);
+    if (!isErrorKind && ERROR_COPY.test(copy) && !SUCCESS_COPY.test(copy))
+      fail('feedback_kind_mismatch', m.index,
+        `error copy "${copy}" rendered as success feedback — pass kind: AppFeedbackKind.error (or showAppError)`);
+  }
+  // The definition must render kind, not just accept it: success and
+  // error snackbars differing only in duration read as the same event.
+  if (/void\s+showAppFeedback\s*\([^)]*\bkind\b/s.test(text)) {
+    const at = text.search(/void\s+showAppFeedback\s*\(/);
+    const brace = text.indexOf('{', spanEnd(text, text.indexOf('(', at)));
+    const body = text.slice(brace, spanEnd(text, brace));
+    const rendersKind = /backgroundColor\s*:[^,]*\b(?:kind|isError)\b/.test(body) && /Icons\.(?:error|check)/.test(body) || /Semantics\([^)]*liveRegion[^)]*\b(?:kind|isError)\b/.test(body);
+    if (!rendersKind)
+      fail('feedback_kind_ignored', at,
+        'showAppFeedback accepts kind but renders success and error identically — branch icon/color/semantics on kind');
   }
 
   // One failure per kind+line: sink and assignment rules can both see

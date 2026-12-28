@@ -135,6 +135,11 @@ const validEvidence = (judgeExtra = {}) => JSON.stringify({
     viewport390: { width: 390, height: 844,
       screenshotPath: 'evidence/home-mobile.png', sha256: sha256('png'),
       measuredAt: new Date().toISOString() },
+    stateCaptures: { width: 390, measuredAt: new Date().toISOString(),
+      states: Object.fromEntries(['selected', 'error', 'loading', 'success']
+        .map((state) => [state, {
+          screenshotPath: 'evidence/home-mobile.png', sha256: sha256('png'),
+        }])) },
     trajectory: { measuredAt: new Date().toISOString(), steps: [
       { name: 'boot', durationMs: 800,
         screenshotPath: 'evidence/home-loading.png', sha256: sha256('png') },

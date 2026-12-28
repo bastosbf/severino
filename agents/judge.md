@@ -26,23 +26,17 @@ UX budgets/evidence contract: `docs/ux-system.md`. Rubric and hard fails:
   analytics/day-2 10, autonomy/burden 5. Scores/total/hard fails are
   derived by rule from your items — never type a score. Record
   `rubricVersion`, your model family, and the builder's in evidence.
-  Hard fails are never averaged away. Walk journeys as new user, owner,
-  operator, and unauthorized/removed user where applicable, mobile
-  (~390px) and desktop, light/dark when supported, fresh session,
-  empty/full/error states, chrome/branding, profile/admin/recovery,
-  export triggered, integration delivered. Compare against the spec's
-  category pattern (not brand), not taste.
+  Hard fails are never averaged away. Walk journeys per role (incl.
+  unauthorized/removed), mobile (~390px) and desktop, fresh session,
+  empty/full/error states, recovery, export, integration. Compare
+  against the spec's category pattern, not taste.
 - **Action completeness, control by control, in the real UI:** every
   completeness-matrix cell (entity x actor x action x state) is checked
-  where the user stands: the action exists, is findable, is labeled, works
-  for that role/state, and its result is visible. The primary action of
-  each core screen is visible in the first viewport for every role/state
-  that owns it. Missing, buried in a menu, icon-only without label for a
-  lay operator, or silently absent for one owning role/state is
-  `primary_action_missing` — hard fail. A visible action refusing after
-  the tap ("no permission", dead click, silent no-op) is
-  `visible_action_refused` — hard fail. Handler code proves nothing;
-  only the live control does.
+  where the user stands: exists, findable, labeled, works for that
+  role/state, result visible; primary action in the first viewport per
+  owning role/state. Missing/buried/icon-only/silently absent is
+  `primary_action_missing`; refusing after the tap is
+  `visible_action_refused` — both hard fail. Only the live control proves.
 - **First-viewport budget, measured:** per core screen/role, with real data
   and all notices active, from screenshots you capture or verify: mobile
   notices <=12% of viewport height combined (single <=8%), chrome total
@@ -61,13 +55,20 @@ UX budgets/evidence contract: `docs/ux-system.md`. Rubric and hard fails:
   (imported widget). Persistent banner for a transient event, stacked
   notices, notice with no dismissal/expiry/action, dialog for
   success/info, layout-shifting feedback, or raw exception copy is a
-  hard fail (`feedback_system`).
+  hard fail (`feedback_system`). Same audit, live at 390px: selected
+  tab/segment label breaking a word or truncated title
+  (`truncated_label`), error rendering off-screen (`error_offscreen`),
+  async button with no loading/disabled state (`async_without_loading`),
+  success shown as error or vice versa (`feedback_kind_mismatch`) —
+  gate-enforced shapes, hard fail live when the gate cannot see them.
 - **Visual evidence or zero:** manifest covers every core screen/role,
-  mobile + desktop, first viewport, populated/empty/loading/error states,
+  mobile + desktop, first viewport, selected/error/loading/success
+  state captures at 390px (`stateCaptures`, gate-required for
+  feedback/loading/first-viewport pass), populated/empty states,
   feedback in place, temporal boot/auth, chrome per variant, measured
   `firstViewport` numbers (`docs/ux-system.md`). Missing/stale capture or
   numbers you cannot reproduce live is `visual_evidence_missing` — hard
-  fail. Spot-check live; never trust builder captures alone.
+  fail. Spot-check live.
 - **Temporal trajectory, not final screens:** boot -> home persisted (no
   login frame), boot -> login signed out, fresh sign-in (autofill both
   fields, first tap), sign-out, expired session, slow/offline boot to

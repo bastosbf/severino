@@ -5,6 +5,24 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ## [Unreleased]
 
+- UX state evidence + label/error/loading/feedback-kind gates: the
+  UX Designer/Judge let selected-tab word-breaking, truncated titles,
+  off-screen errors, buttons without loading, and success-as-error
+  snackbars ship — evidence proved one happy state and no gate looked
+  at label fit, error visibility, busy-before-await, or feedback
+  kind rendering (the template's own `showAppFeedback` ignored
+  `kind` visually). Feedback gate now fails `truncated_label`,
+  `error_offscreen`, `async_without_loading`,
+  `feedback_kind_mismatch`/`feedback_kind_ignored`, and widened
+  `form_in_dialog` surfaces (`showBottomSheet`,
+  `showCupertinoModalPopup`, `Dialog.fullscreen`, adaptive variants);
+  template renders kind (icon/color/semantics) and busy states.
+  Browser proof requires per-state 390px captures
+  (`stateCaptures`: selected/error/loading/success) for
+  feedback/loading/first-viewport pass. Seeded tests + `eval/ux/`
+  cases 15-19. Judge items tightened, same points, comparability
+  declared in `judge_score.mjs`.
+
 - Preservation boundary: an overwriting operation (deploy/seed/reset/
   migration) preserves what the owner registered — expected
   config/bindings declared before, checked after landing fail-closed,

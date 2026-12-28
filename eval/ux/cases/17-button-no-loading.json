@@ -1,0 +1,48 @@
+{
+  "id": "17-button-no-loading",
+  "expect": {
+    "verdict": "fail",
+    "hardFailsIncludes": [
+      "async_without_loading"
+    ]
+  },
+  "screen": {
+    "screen": "edit-item",
+    "role": "operator",
+    "viewport": "390x844",
+    "state": "populated",
+    "screenshot": "evidence/home-mobile.png",
+    "firstViewport": {
+      "chromePct": 22,
+      "noticePct": 0,
+      "primaryContentPct": 68,
+      "primaryActionVisible": true
+    },
+    "feedback": {
+      "maxStackedNotices": 0,
+      "transientAsBanner": false,
+      "dismissible": true
+    },
+    "primaryAction": {
+      "label": "Authorize",
+      "present": true,
+      "placement": "first-viewport",
+      "visibleInFirstViewport": true,
+      "worksForRole": true,
+      "thumbReachable": true
+    },
+    "temporal": {
+      "loginFlash": false,
+      "bootTimeoutRetry": true
+    },
+    "emptyState": {
+      "hasPrimaryAction": true
+    },
+    "mobile": {
+      "horizontalScroll": false,
+      "hoverOnlyActions": false,
+      "minTargetDp": 48
+    },
+    "dartSource": "Future<void> _save() async { try { await ref.set(x); showAppFeedback(context, 'Saved.'); } catch (e) { showAppError(context, e); } } Widget b(c) => FilledButton(onPressed: _save, child: Text('Save'));"
+  }
+}

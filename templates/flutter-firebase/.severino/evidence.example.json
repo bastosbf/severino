@@ -43,6 +43,28 @@
           "sha256": ""
         }
       ]
+    },
+    "stateCaptures": {
+      "width": 390,
+      "measuredAt": "",
+      "states": {
+        "selected": {
+          "screenshotPath": "evidence/state-selected.png",
+          "sha256": ""
+        },
+        "error": {
+          "screenshotPath": "evidence/state-error.png",
+          "sha256": ""
+        },
+        "loading": {
+          "screenshotPath": "evidence/state-loading.png",
+          "sha256": ""
+        },
+        "success": {
+          "screenshotPath": "evidence/state-success.png",
+          "sha256": ""
+        }
+      }
     }
   },
   "smoke": {

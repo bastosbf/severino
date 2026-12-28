@@ -10,6 +10,13 @@
 // mobile-first screen/page, dialogs only confirm. Same item/points/
 // hard fail, totals comparable; a pre-2026-12-27 pass with a dialog
 // form may not pass now, declared here.
+// feedback_system/loading_error_retry/first_viewport_budget pass
+// conditions tightened 2026-12-28: per-state 390px captures
+// (selected/error/loading/success, browserProof.stateCaptures) are
+// gate-required; truncated labels, off-screen errors, async buttons
+// without loading, and success/error kind mismatch fail feedback.
+// Same items/points/hard fails, totals comparable; a pre-2026-12-28
+// pass without state captures may not pass now, declared here.
 // category reweighted, comparability with v1 totals broken): binary items with evidence pointers;
 // category scores and total are DERIVED by this rule, never typed by the
 // model. Changing items/points requires a rubricVersion bump — old

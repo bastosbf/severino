@@ -11,18 +11,25 @@ import 'shell/app_states.dart';
 /// document is read by ID, never picked from a loaded list, so a
 /// reloaded or shared link lands on the same note. A missing or
 /// deleted ID is an honest not-found state, not a redirect home.
-class NoteDetailPage extends StatelessWidget {
+class NoteDetailPage extends StatefulWidget {
   const NoteDetailPage({super.key, required this.user, required this.noteId});
 
   final User user;
   final String noteId;
 
+  @override
+  State<NoteDetailPage> createState() => _NoteDetailPageState();
+}
+
+class _NoteDetailPageState extends State<NoteDetailPage> {
+  bool _busy = false;
+
   DocumentReference<Map<String, dynamic>> get _note =>
       FirebaseFirestore.instance
           .collection('users')
-          .doc(user.uid)
+          .doc(widget.user.uid)
           .collection('notes')
-          .doc(noteId);
+          .doc(widget.noteId);
 
   void _back(BuildContext context) {
     if (Navigator.canPop(context)) {
@@ -41,12 +48,15 @@ class NoteDetailPage extends StatelessWidget {
         builder: (_) => NoteEditorPage(title: 'Edit note', initial: initial),
       ),
     );
-    if (text == null || text.isEmpty) return;
+    if (text == null || text.isEmpty || !mounted) return;
+    setState(() => _busy = true);
     try {
       await _note.update({'text': text});
       if (context.mounted) showAppFeedback(context, 'Note saved.');
     } catch (e) {
       if (context.mounted) showAppError(context, e);
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -72,11 +82,14 @@ class NoteDetailPage extends StatelessWidget {
       ),
     );
     if (confirmed != true || !context.mounted) return;
+    setState(() => _busy = true);
     try {
       await _note.delete();
     } catch (e) {
       if (context.mounted) showAppError(context, e);
       return;
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
     await AppAnalytics.current.noteDeleted();
     if (!context.mounted) return;
@@ -86,11 +99,14 @@ class NoteDetailPage extends StatelessWidget {
       actionLabel: 'Undo',
       // Restore under the same ID: links to this note keep working.
       onAction: () async {
+        setState(() => _busy = true);
         try {
           await _note.set(data);
           if (context.mounted) showAppFeedback(context, 'Note restored.');
         } catch (e) {
           if (context.mounted) showAppError(context, e);
+        } finally {
+          if (mounted) setState(() => _busy = false);
         }
       },
     );
@@ -111,9 +127,9 @@ class NoteDetailPage extends StatelessWidget {
         // Single-document listener, resolved by the route ID.
         stream: FirebaseFirestore.instance
             .collection('users')
-            .doc(user.uid)
+            .doc(widget.user.uid)
             .collection('notes')
-            .doc(noteId)
+            .doc(widget.noteId)
             .snapshots(),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
@@ -147,13 +163,13 @@ class NoteDetailPage extends StatelessWidget {
               Row(
                 children: [
                   FilledButton.icon(
-                    onPressed: () => _edit(context, text),
+                    onPressed: _busy ? null : () => _edit(context, text),
                     icon: const Icon(Icons.edit_outlined),
                     label: const Text('Edit'),
                   ),
                   const SizedBox(width: 12),
                   OutlinedButton.icon(
-                    onPressed: () => _delete(context, data),
+                    onPressed: _busy ? null : () => _delete(context, data),
                     icon: const Icon(Icons.delete_outline),
                     label: const Text('Delete'),
                   ),

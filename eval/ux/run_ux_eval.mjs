@@ -51,10 +51,13 @@ export function judgeScreen(s) {
     fails.add('meta_copy');
   // Form cases carry real Dart source, judged by the same feedback
   // gate CI runs: a form is a screen, never a dialog/modal sheet.
-  if (typeof s.dartSource === 'string' &&
-      analyzeFeedbackSource(s.dartSource)
-        .some((f) => f.includes('form_in_dialog')))
-    fails.add('form_in_dialog');
+  if (typeof s.dartSource === 'string')
+    for (const kind of ['form_in_dialog', 'truncated_label',
+        'error_offscreen', 'async_without_loading',
+        'feedback_kind_mismatch', 'feedback_kind_ignored'])
+      if (analyzeFeedbackSource(s.dartSource)
+          .some((f) => f.includes(kind)))
+        fails.add(kind);
   if (s.state === 'empty' && s.emptyState?.hasPrimaryAction !== true)
     fails.add('dead_empty_state');
   const m = s.mobile ?? {};

@@ -71,11 +71,12 @@ test('async with busy guard, try/catch and feedback passes', () => {
     Widget build(c) => FilledButton(
       onPressed: _busy ? null : _save, child: Text('Save'));
   `), []);
-  // Dialog-first flow with error feedback (no busy state) passes.
+  // Dialog-first flow: busy set before the write passes.
   assert.deepEqual(kinds(`
     Future<void> _add() async {
       final text = await showDialog<String>(context: context, builder: b);
       if (text == null) return;
+      setState(() => _busy = true);
       try { await notes.add({'t': text}); showAppFeedback(context, 'Saved.'); }
       catch (e) { showAppError(context, e); }
     }
@@ -210,6 +211,7 @@ test('delete without confirm or undo fails; confirm passes', () => {
     Future<void> _delete() async {
       final ok = await showDialog<bool>(context: context, builder: b);
       if (ok != true) return;
+      setState(() => _busy = true);
       try { await doc.reference.delete();
             showAppFeedback(context, 'Deleted.', actionLabel: 'Undo',
                 onAction: restore); }
@@ -372,4 +374,95 @@ test('confirm/info dialog and form on a page pass', () => {
     // Never put a TextField() in an AlertDialog.
     Widget b(c) => AlertDialog(content: Text('Use the edit screen.'));
   `).includes('form_in_dialog'));
+});
+
+
+// UX escapes 2026-12-28: selected tab breaking a word, truncated
+// title, form in dialog variants, error off-screen, button without
+// loading, success snackbar with error semantics.
+test('tab/segmented label breaking or truncating without alternative fails', () => {
+  for (const src of [
+    `Widget b(c) => Tab(child: Text('Encomendas', softWrap: true, maxLines: 2));`,
+    `Widget b(c) => SegmentedButton(segments: [ButtonSegment(value: 1,
+       label: Text('Configurações', overflow: TextOverflow.ellipsis))]);`,
+    `Widget b(c) => Tab(text: 'Acompanhamento detalhado');`,
+    `Widget b(c) => AppBar(title: Text('Relatório mensal completo',
+       maxLines: 1, overflow: TextOverflow.ellipsis));`,
+  ]) assert.ok(kinds(src).includes('truncated_label'), src);
+  assert.deepEqual(kinds(`
+    Widget b(c) => Tab(child: Semantics(label: 'Acompanhamento detalhado',
+      child: Text('Acompanhamento', maxLines: 1,
+        overflow: TextOverflow.ellipsis)));
+    Widget t(c) => AppBar(title: Text('Notes'));
+  `), []);
+});
+
+test('form in bottom-sheet/fullscreen-dialog variants fails', () => {
+  for (const src of [
+    `Future<void> f() => showBottomSheet(context: c,
+       builder: (c) => TextField(controller: a));`,
+    `Widget b(c) => Dialog.fullscreen(child: TextFormField());`,
+    `Future<void> f() => showCupertinoModalPopup(context: c,
+       builder: (c) => CupertinoTextField());`,
+  ]) assert.ok(kinds(src).includes('form_in_dialog'), src);
+});
+
+test('error rendered off-screen in scrollable form fails', () => {
+  assert.ok(kinds(`
+    Widget b(c) => Scaffold(body: ListView(children: [
+      Form(key: _formKey, child: TextField()),
+      FilledButton(onPressed: () {
+        if (!_formKey.currentState!.validate()) return;
+      }, child: Text('Save'))]));
+  `).includes('error_offscreen'));
+  assert.ok(!kinds(`
+    Widget b(c) => Scaffold(body: ListView(children: [
+      Form(key: _formKey, child: TextField(key: _firstErrorKey)),
+      FilledButton(onPressed: () {
+        if (!_formKey.currentState!.validate()) {
+          Scrollable.ensureVisible(_firstErrorKey.currentContext!);
+          return;
+        }
+      }, child: Text('Save'))]));
+  `).includes('error_offscreen'));
+});
+
+test('async write with only after-the-fact snackbar fails loading', () => {
+  assert.ok(kinds(`
+    Future<void> _save() async {
+      try { await ref.set(x); showAppFeedback(context, 'Saved.'); }
+      catch (e) { showAppError(context, e); }
+    }
+    Widget b(c) => FilledButton(onPressed: _save, child: Text('Save'));
+  `).includes('async_without_loading'));
+  assert.deepEqual(kinds(`
+    Future<void> _save() async {
+      setState(() => _busy = true);
+      try { await ref.set(x); showAppFeedback(context, 'Saved.'); }
+      catch (e) { showAppError(context, e); }
+      finally { setState(() => _busy = false); }
+    }
+    Widget b(c) => FilledButton(onPressed: _busy ? null : _save,
+      child: Text('Save'));
+  `), []);
+});
+
+test('success/error feedback semantics must match copy and kind', () => {
+  assert.ok(kinds(
+    `void f() => showAppFeedback(c, 'Saved.', kind: AppFeedbackKind.error);`,
+  ).includes('feedback_kind_mismatch'));
+  assert.ok(kinds(
+    `void f() => showAppFeedback(c, 'Could not save. Try again.');`,
+  ).includes('feedback_kind_mismatch'));
+  assert.ok(kinds(`
+    void showAppFeedback(BuildContext context, String message,
+        {AppFeedbackKind kind = AppFeedbackKind.success}) {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(message), showCloseIcon: true,
+        duration: Duration(seconds: kind == AppFeedbackKind.error ? 8 : 4)));
+    }
+  `).includes('feedback_kind_ignored'));
+  assert.deepEqual(kinds(
+    `void f() => showAppFeedback(c, 'Saved.');`), []);
 });
