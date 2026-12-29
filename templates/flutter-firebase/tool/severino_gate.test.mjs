@@ -16,6 +16,7 @@ const atomicItems = ITEMS.map((d) => ({ id: d.id, result: 'pass', evidence: 'evi
 function fixture(overrides = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'severino-gate-'));
   const files = {
+    'analysis_options.yaml': 'include: package:flutter_lints/flutter.yaml\n',
     'lib/firebase_options.dart': "measurementId: 'G-ABC123XYZ', projectId: 'real-app'",
     'lib/main.dart': 'FirebaseAnalytics.instance.logAppOpen(); /* Built with Severino */',
     // Clean app = theme pins 48dp for every control family
@@ -826,7 +827,8 @@ test('mutation round 2: deploy workflow mutants fail closed', () => {
     '  firestore:', '    steps:', firestoreSteps,
   ].join('\n');
   const gate = '      - name: Severino gate\n        run: node tool/severino_gate.mjs --evidence-if-present';
-  const hostingOk = [gate, '      - run: flutter test',
+  const hostingOk = [gate, '      - run: dart format --output=none --set-exit-if-changed .',
+    '      - run: flutter analyze', '      - run: flutter test',
     '      - uses: FirebaseExtended/action-hosting-deploy@v0',
     '        with:', '          channelId: live',
     '      - run: node tool/verify_live_deploy.mjs --url https://app.web.app/version.json --expect abc'].join('\n');
@@ -849,6 +851,8 @@ test('mutation round 2: deploy workflow mutants fail closed', () => {
   }
   const preview = run(fixture({ '.github/workflows/deploy-preview.yml': [
     'on:', '  pull_request:', 'jobs:', '  preview:', '    steps:', gate,
+    '      - run: dart format --output=none --set-exit-if-changed .',
+    '      - run: flutter analyze',
     '      - run: flutter test',
     '      - uses: FirebaseExtended/action-hosting-deploy@v0',
     '        with:', '          channelId: live',

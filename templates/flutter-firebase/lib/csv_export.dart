@@ -15,4 +15,5 @@ String csvSafeCell(Object? value) {
   return cell;
 }
 
-String csvSafeRow(Iterable<Object?> values) => values.map(csvSafeCell).join(',');
+String csvSafeRow(Iterable<Object?> values) =>
+    values.map(csvSafeCell).join(',');

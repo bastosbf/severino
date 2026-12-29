@@ -23,6 +23,7 @@ import { checkSocialIdentity } from './social_identity_gate.mjs';
 import { checkDataSafety } from './data_safety_gate.mjs';
 import { checkFeedbackGate } from './feedback_gate.mjs';
 import { checkReferenceData } from './reference_data_gate.mjs';
+import { checkAgentBoundaries } from './agent_boundary_gate.mjs';
 import { deriveJudgeScore, RUBRIC_VERSION } from './judge_score.mjs';
 import { validateHumanSteps } from './human_steps_gate.mjs';
 import { validatePreservation } from './preservation_gate.mjs';
@@ -59,6 +60,7 @@ const SKIP_FILES = new Set([
   'tool/preservation_gate.mjs', 'tool/preservation_gate.test.mjs',
   'tool/browser_evidence_gate.mjs', 'tool/browser_evidence_gate.test.mjs',
   'tool/reference_data_gate.mjs', 'tool/reference_data_gate.test.mjs',
+  'tool/agent_boundary_gate.mjs', 'tool/agent_boundary_gate.test.mjs',
   'tool/collect_reference_data.mjs', 'tool/collect_reference_data.test.mjs',
 ]);
 const TEXT_EXT = /\.(dart|ya?ml|json|md|html|js|mjs|ts|txt|rules|gradle|properties)$/i;
@@ -306,6 +308,14 @@ for (const f of checkFeedbackGate(root)) fail(f);
 // tool/collect_reference_data.mjs generates the manifest at collection
 // time (collected derived from items) and refuses failing datasets.
 for (const f of checkReferenceData(root)) fail(f);
+
+// --- 4b7. Agent boundaries (quality vs correctness, credential scope,
+// model-pin review) -------------------------------------------------------
+// Green tests never proved conventions held; a secret in the agent
+// sandbox is a secret on a third-party machine; a pinned model ID
+// expires on the vendor's schedule. Declared by name in
+// .severino/credentials.json / .severino/model-pins.json, fail-closed.
+for (const f of checkAgentBoundaries(root)) fail(f);
 
 // --- 4b5. Deep link by stable ID (addressable entity route) ----------------
 // Stable-ID links failed in every condition of the 2026-12-25 evals:

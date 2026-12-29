@@ -131,9 +131,10 @@ class MembershipService {
   DocumentReference<Map<String, dynamic>> get _bootstrap =>
       _db.collection('setup').doc('bootstrap');
 
-  Stream<Membership?> watchOwn(String uid) => _memberships.doc(uid).snapshots().map(
-        (doc) => doc.exists ? Membership.fromDoc(doc) : null,
-      );
+  Stream<Membership?> watchOwn(String uid) =>
+      _memberships.doc(uid).snapshots().map(
+            (doc) => doc.exists ? Membership.fromDoc(doc) : null,
+          );
 
   Future<bool> isClaimed() async => (await _bootstrap.get()).exists;
 
@@ -144,15 +145,15 @@ class MembershipService {
 
   Stream<List<Membership>> watchMembers({int limit = 200}) =>
       _memberships.limit(limit).snapshots().map(
-        (snap) => snap.docs.map(Membership.fromDoc).toList()
-          ..sort((a, b) => a.email.compareTo(b.email)),
-      );
+            (snap) => snap.docs.map(Membership.fromDoc).toList()
+              ..sort((a, b) => a.email.compareTo(b.email)),
+          );
 
   Stream<List<Invite>> watchInvites({int limit = 200}) =>
       _invites.limit(limit).snapshots().map(
-        (snap) => snap.docs.map(Invite.fromDoc).toList()
-          ..sort((a, b) => a.email.compareTo(b.email)),
-      );
+            (snap) => snap.docs.map(Invite.fromDoc).toList()
+              ..sort((a, b) => a.email.compareTo(b.email)),
+          );
 
   Stream<List<AuditEntry>> watchAudit({int limit = 50}) => _auditLogs
       .orderBy('createdAt', descending: true)

@@ -102,7 +102,8 @@ void showAppFeedback(
           children: [
             Icon(
               isError ? Icons.error_outline : Icons.check_circle_outline,
-              color: isError ? scheme.onErrorContainer : scheme.onInverseSurface,
+              color:
+                  isError ? scheme.onErrorContainer : scheme.onInverseSurface,
               size: 20,
             ),
             const SizedBox(width: 8),

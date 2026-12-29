@@ -116,10 +116,10 @@ void main() {
     expect(theme.chipTheme.padding?.vertical, 28);
     expect(theme.checkboxTheme.materialTapTargetSize,
         MaterialTapTargetSize.padded);
-    expect(theme.radioTheme.materialTapTargetSize,
-        MaterialTapTargetSize.padded);
-    expect(theme.switchTheme.materialTapTargetSize,
-        MaterialTapTargetSize.padded);
+    expect(
+        theme.radioTheme.materialTapTargetSize, MaterialTapTargetSize.padded);
+    expect(
+        theme.switchTheme.materialTapTargetSize, MaterialTapTargetSize.padded);
   });
 
   test('deep link route resolves the stable ID, rejects the rest', () {

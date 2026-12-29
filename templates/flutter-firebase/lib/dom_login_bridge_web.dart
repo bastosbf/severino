@@ -1,7 +1,8 @@
 import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 
-typedef DomLoginHandler = Future<String?> Function(String identifier, String password);
+typedef DomLoginHandler = Future<String?> Function(
+    String identifier, String password);
 
 JSObject? get _bridge {
   final value = globalContext.getProperty('__severinoDomLogin'.toJS);
@@ -19,10 +20,9 @@ void _call(String method, [List<JSAny?> args = const []]) {
 void installDomLoginBridge({required DomLoginHandler onLogin}) {
   _call('ready', [
     ((JSString identifier, JSString password) =>
-            onLogin(identifier.toDart, password.toDart)
-                .then((error) => error?.toJS)
-                .toJS)
-        .toJS,
+        onLogin(identifier.toDart, password.toDart)
+            .then((error) => error?.toJS)
+            .toJS).toJS,
   ]);
 }
 

@@ -5,6 +5,25 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ## [Unreleased]
 
+- Agent boundaries from external evidence, validated before adoption
+  (2026-12-29): correctness and convention/quality are separate
+  verdicts, a sandbox secret is a third-party-machine secret, and
+  model pins expire on vendor schedules. New template gate
+  `tool/agent_boundary_gate.mjs`, wired into `severino_gate.mjs`:
+  `quality_convention` (lint include intact, no blanket
+  `ignore_for_file`, analyze + format check in build/deploy
+  workflows; template workflows now run the format check),
+  `credential_scope` (every workflow secret declared by name in
+  `.severino/credentials.json` with least-privilege scope and home;
+  agent access none/ephemeral, permanent production access fails;
+  template ships its declaration), `model_pin_review` (hardcoded
+  model ID needs `.severino/model-pins.json` with `reviewBy` within
+  180 days and non-introductory `priceBasis`). Seeded mutants fail;
+  record in `benchmark/results/2026-12-29-briefing-validation.md`.
+  Managed-harness and desktop-module items from the same briefing
+  were rejected with reasons there — no architecture change, no
+  prose-only lesson, no new skill.
+
 - UX trajectory/field detail: second owner verdict the same day as
   the state-capture lot — double-tap opened a screen more than once
   and a placeholder read as neither real value nor label. Feedback
