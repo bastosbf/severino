@@ -216,6 +216,101 @@ test('hosting without index rewrite fails (cold deep link 404s)', () => {
   assert.match(r.out, /deep-link: firebase\.json hosting has no rewrite/);
 });
 
+
+// Public-app exception (2026-12-29): declared optional-login public app
+// with simple admin passes the full gate — including localized
+// not-found copy and multi-site hosting array (shape false positives).
+const publicAppFiles = {
+  'lib/membership.dart': "collection('admins'); collection('items');",
+  'lib/routes.dart': [
+    'MaterialApp(onGenerateRoute: (settings) {',
+    '  final segments = Uri.parse(settings.name).pathSegments;',
+    '  final id = segments[1];',
+    "  return MaterialPageRoute(builder: (_) => Detail(doc: items.doc(id)));",
+    '});',
+    "Navigator.pushNamed(context, '/items/${doc.id}');",
+    "if (!snapshot.exists) return Text('Item não encontrado');",
+  ].join('\n'),
+  'firestore.rules': [
+    'service cloud.firestore {',
+    '  match /databases/{database}/documents {',
+    '    function isAdmin() {',
+    '      return request.auth != null &&',
+    '        exists(/databases/$(database)/documents/admins/$(request.auth.uid));',
+    '    }',
+    '    match /items/{id} {',
+    '      allow get, list: if true;',
+    '      allow create, update: if isAdmin() &&',
+    "        request.resource.data.keys().hasOnly(['name', 'price']);",
+    '      allow delete: if isAdmin();',
+    '    }',
+    '    match /admins/{uid} {',
+    '      allow get: if isAdmin();',
+    '      allow create: if isAdmin() ||',
+    '        !exists(/databases/$(database)/documents/setup/bootstrap);',
+    '      allow update, delete: if isAdmin() && uid != request.auth.uid;',
+    '    }',
+    '    match /setup/bootstrap {',
+    '      allow get: if request.auth != null;',
+    '      allow create: if !exists(/databases/$(database)/documents/setup/bootstrap);',
+    '    }',
+    '  }',
+    '}',
+  ].join('\n'),
+  'test/rules.test.mjs': [
+    'await assertFails(getDoc(ref));',
+    "test('anonymous cannot write items', () => {});",
+    "test('member cannot become admin', () => {});",
+    "test('last admin cannot remove themselves', () => {});",
+  ].join('\n'),
+  '.severino/public-app.json': JSON.stringify({
+    publicApp: true, login: 'optional', adminModel: 'simple',
+    anonymousWrite: false, decidedBy: 'owner', date: '2026-12-29',
+    reason: 'Public catalog; account only for contributing and admin.',
+    publicCollections: [{ name: 'items', fields: ['name', 'price'],
+      personalData: false,
+      justification: 'Catalog data published for everyone, no personal data.' }],
+  }),
+  'pubspec.yaml': 'name: app\n',
+  'firebase.json': JSON.stringify({ hosting: [
+    { target: 'app', public: 'build/web',
+      rewrites: [{ source: '**', destination: '/index.html' }] },
+    { target: 'static', public: 'public' },
+  ] }),
+};
+
+test('declared public app passes full gate (localized not-found, hosting array)', () => {
+  const r = run(fixture(publicAppFiles));
+  assert.equal(r.code, 0, r.out);
+});
+
+test('public read without declaration fails (exception is declared, not assumed)', () => {
+  const { ['.severino/public-app.json']: _decl, ...undeclared } = publicAppFiles;
+  const r = run(fixture(undeclared));
+  assert.equal(r.code, 1);
+  assert.match(r.out, /open_rules_path/);
+  assert.match(r.out, /no memberships/);
+});
+
+test('hosting array without any index rewrite still fails', () => {
+  const r = run(fixture({ 'firebase.json': JSON.stringify({ hosting: [
+    { target: 'app', public: 'build/web' },
+    { target: 'static', public: 'public' },
+  ] }) }));
+  assert.equal(r.code, 1);
+  assert.match(r.out, /hosting has no rewrite/);
+});
+
+test('hosting array with no build/web site still fails', () => {
+  const r = run(fixture({ 'pubspec.yaml': 'name: app\n',
+    'firebase.json': JSON.stringify({ hosting: [
+    { target: 'app', public: 'web',
+      rewrites: [{ source: '**', destination: '/index.html' }] },
+  ] }) }));
+  assert.equal(r.code, 1);
+  assert.match(r.out, /hosting_public_not_build/);
+});
+
 test('placeholder measurementId fails', () => {
   const r = run(fixture({ 'lib/firebase_options.dart': "measurementId: 'REPLACE_ME'" }));
   assert.equal(r.code, 1);

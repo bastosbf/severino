@@ -5,6 +5,21 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ## [Unreleased]
 
+- Public-app exception, declared and gate-enforced (2026-12-29). Owner
+  decision after revalidation: a public optional-login app with public
+  data and a simple admin model failed the membership-model gate, plus
+  shape false positives (localized not-found copy, multi-site hosting
+  array). New template gate `tool/public_app_gate.mjs`: with
+  `.severino/public-app.json` (owner-decided, public collections with
+  fields + justification, never personal data) public read passes only
+  on declared collections, simple admin needs last-admin guard + closed
+  one-time claim, writes stay admin or authenticated-and-validated;
+  public/anonymous write, undeclared public read, reopenable claim,
+  escalation, and declaration/rules drift still fail. No declaration =
+  full accounts model unchanged. Localized not-found (pt/es/fr/de/it)
+  and hosting-as-array accepted with seeded cases. Judge
+  `auth_matches_data` clarified, same points.
+
 - Autonomy: authorized/doable work is executed, never confirmed
   (2026-12-29). Owner verdict: the agent asked confirmation for work
   it could already do with existing credentials/access and returned

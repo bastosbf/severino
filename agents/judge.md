@@ -97,9 +97,9 @@ UX budgets/evidence contract: `docs/ux-system.md`. Rubric and hard fails:
   chat glued on, or AI with no fallback/handoff is `ai_decorative` — hard
   fail. Manifest `aiUx` audit false/missing hard-fails the same way.
 - **Other hard fails:** core journey missing or core entity unreachable (>2
-  taps or prerequisite wall); login wall in front of public value or PII
-  exposed; destructive action without confirmation/undo/recovery; initial
-  admin or recovery absent/unverified when applicable; collected login
+  taps or prerequisite wall); login wall in front of public value, PII
+  exposed, or undeclared public access; destructive action without confirmation/undo/recovery; initial
+  admin/recovery absent/unverified; collected login
   identifier not unique/editable/working; analytics instrumented but not
   collecting; signed-in smoke missing/failed; export/share/print/message
   claimed but not delivered; integration proven only in sandbox while

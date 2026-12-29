@@ -575,6 +575,20 @@
       "regressionTest": "templates/flutter-firebase/tool/human_steps_gate.test.mjs",
       "status": "closed",
       "note": "Owner verdict: when the agent can already act (credentials/access exist, action authorized) it still asks confirmation, and returns human steps without first trying browser/console/API routes. Diagnosis: autonomy canon said do the doable unordered, but the human-steps gate checked act type, prepared surface, presentation, and resume \u2014 never whether the act was already authorized, doable with existing access, or attempted at all, so an approve_publication card for authorized work and an unattempted human step both passed. Closed 2026-12-29: authorization {alreadyAuthorized:false, gap} and attempts {existingAccessChecked, doableWithExistingAccess:false, routesTried with concrete blocker per route} required fail-closed; already-authorized or existing-access-doable fails as asking_confirmation_for_authorized_action/owner_ordered_doable_steps, missing/vague attempts fail attempts_not_exhausted; seeded mutants in the gate test; Judge doable_without_order tightened same points, comparability declared."
+    },
+    {
+      "id": "esc-2026-12-29-public-app-gate-no-exception",
+      "date": "2026-12-29",
+      "escapeClass": "gate_rejects_declared_public_app",
+      "severity": "high",
+      "foundBy": "owner",
+      "priorGate": "templates/flutter-firebase/tool/severino_gate.mjs accounts model + login-optional boundary (docs/boundaries.md)",
+      "ownerNamedBefore": true,
+      "repeatedForGate": true,
+      "repeatedForOwner": true,
+      "regressionTest": "templates/flutter-firebase/tool/public_app_gate.test.mjs",
+      "status": "closed",
+      "note": "Owner decision after revalidation with main gates: a public optional-login app with public data and a simple admin (last-admin guard) failed the membership-model accounts checks and public-read open-rules check, plus shape false positives (localized not-found copy, multi-site hosting array). Login-optional/public was already canon, but the gate had no declared exception shape, so a legitimate app could not enter CI. Closed 2026-12-29: .severino/public-app.json declared exception gate-enforced in tool/public_app_gate.mjs (public read only on declared collections with fields/justification and no personal data, simple admin with last-admin guard + closed claim, writes admin/validated; public/anonymous write, undeclared public read, reopenable claim, escalation, drift fail; no declaration = full model), localized not-found and hosting-array shapes accepted with seeded cases, Judge auth_matches_data clarified same points."
     }
   ]
 }

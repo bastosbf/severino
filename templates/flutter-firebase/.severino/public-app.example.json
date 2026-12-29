@@ -1,0 +1,1 @@
+{"adminModel":"simple","anonymousWrite":false,"date":"2026-12-29","decidedBy":"owner","login":"optional","publicApp":true,"publicCollections":[{"fields":["name","price"],"justification":"Catalog data published for everyone, no personal data.","name":"items","personalData":false}],"reason":"Public catalog; account only for contributing and admin."}

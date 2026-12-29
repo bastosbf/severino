@@ -96,7 +96,8 @@ grep -rn -e YOUR_FIREBASE_PROJECT_ID -e REPLACE_ME -e severino_app -e "Severino 
       and in CI (placeholders, secret-scan, `measurementId` + Analytics
       init, footer, feedback system, objective copy — slot budgets/meta
       patterns/repeated copy, allowlist only with kind+reason in
-      `.severino/copy-allowlist.json` — rules-test presence, no open rules,
+      `.severino/copy-allowlist.json` — rules-test presence, no open rules
+      (public app: declare `.severino/public-app.json`, copy the example),
       completeness matrix). Both workflows
       run it plus `npm run test:rules` (emulator) before build/deploy,
       fail-closed. Red gate = no deploy; waiver only by explicit owner

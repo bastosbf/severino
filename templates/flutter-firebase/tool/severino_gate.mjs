@@ -24,6 +24,7 @@ import { checkDataSafety } from './data_safety_gate.mjs';
 import { checkFeedbackGate } from './feedback_gate.mjs';
 import { checkReferenceData } from './reference_data_gate.mjs';
 import { checkAgentBoundaries } from './agent_boundary_gate.mjs';
+import { checkPublicApp } from './public_app_gate.mjs';
 import { deriveJudgeScore, RUBRIC_VERSION } from './judge_score.mjs';
 import { validateHumanSteps } from './human_steps_gate.mjs';
 import { validatePreservation } from './preservation_gate.mjs';
@@ -61,6 +62,7 @@ const SKIP_FILES = new Set([
   'tool/browser_evidence_gate.mjs', 'tool/browser_evidence_gate.test.mjs',
   'tool/reference_data_gate.mjs', 'tool/reference_data_gate.test.mjs',
   'tool/agent_boundary_gate.mjs', 'tool/agent_boundary_gate.test.mjs',
+  'tool/public_app_gate.mjs', 'tool/public_app_gate.test.mjs',
   'tool/collect_reference_data.mjs', 'tool/collect_reference_data.test.mjs',
 ]);
 const TEXT_EXT = /\.(dart|ya?ml|json|md|html|js|mjs|ts|txt|rules|gradle|properties)$/i;
@@ -317,6 +319,15 @@ for (const f of checkReferenceData(root)) fail(f);
 // .severino/credentials.json / .severino/model-pins.json, fail-closed.
 for (const f of checkAgentBoundaries(root)) fail(f);
 
+// --- 4b7b. Public-app exception (declared, narrow) -------------------------
+// Optional login + public data + simple admin, declared in
+// .severino/public-app.json: public read only on declared collections,
+// writes stay admin/validated, claim closed, last-admin guard. A valid
+// declaration replaces the membership-model checks in 5/5a below; no
+// declaration (or an invalid one) changes nothing.
+const publicApp = checkPublicApp(root);
+for (const f of publicApp.failures) fail(f);
+
 // --- 4b5. Deep link by stable ID (addressable entity route) ----------------
 // Stable-ID links failed in every condition of the 2026-12-25 evals:
 // detail lived in a dialog/list selection, so no URL opened an entity
@@ -339,16 +350,24 @@ for (const f of checkAgentBoundaries(root)) fail(f);
     if (!/pushNamed\s*\([^)]*(\$\{?\w*\.id\b|Route\s*\(\s*\w+\.id\s*\))/.test(libText) &&
         !/\.go\s*\([^)]*\$\{?\w*\.id\b/.test(libText))
       fail('deep-link: in-app navigation never names the entity route with its ID (pushNamed(..., \'/<entity>/${doc.id}\')) — detail is not addressable (deep_link_missing)');
-    if (!/not found/i.test(libText) || !/\.exists\b/.test(libText))
-      fail('deep-link: no honest not-found state — a missing/deleted ID must render "not found" (exists check), never a silent redirect home (deep_link_not_found_missing)');
+    // Localized not-found copy is the same honest state (app UI ships
+    // in the user's language): pt/es/fr/de/it shapes count, the
+    // exists check is still required.
+    const NOT_FOUND = /not found|n[aã]o encontrad|no encontrado|introuvable|nicht gefunden|non trovato|n[aã]o existe|does ?n[o']t exist/i;
+    if (!NOT_FOUND.test(libText) || !/\.exists\b/.test(libText))
+      fail('deep-link: no honest not-found state — a missing/deleted ID must render "not found" in the app language (exists check), never a silent redirect home (deep_link_not_found_missing)');
     // Path deep links only boot if hosting rewrites unknown paths to
     // the app entry; without it /<entity>/<id> is a hosting 404.
     const firebaseJson = join(root, 'firebase.json');
     if (existsSync(firebaseJson)) {
       let cfg;
       try { cfg = JSON.parse(read(firebaseJson)); } catch { /* invalid JSON fails elsewhere */ }
-      const rewrites = cfg?.hosting?.rewrites ?? [];
-      if (cfg?.hosting && !rewrites.some((r) => r?.destination === '/index.html'))
+      // hosting may be an array (multi-site): any site rewriting to
+      // the app entry boots path deep links.
+      const sites = Array.isArray(cfg?.hosting) ? cfg.hosting
+        : cfg?.hosting ? [cfg.hosting] : [];
+      const rewrites = sites.flatMap((h) => h?.rewrites ?? []);
+      if (sites.length && !rewrites.some((r) => r?.destination === '/index.html'))
         fail('deep-link: firebase.json hosting has no rewrite to /index.html — /<entity>/<id> cold-loads as a hosting 404 (deep_link_missing)');
     }
   }
@@ -552,9 +571,13 @@ for (const f of checkAgentBoundaries(root)) fail(f);
   if (existsSync(firebaseJsonPath) && existsSync(join(root, 'pubspec.yaml'))) {
     let cfg;
     try { cfg = JSON.parse(read(firebaseJsonPath)); } catch { /* elsewhere */ }
-    const pub = cfg?.hosting?.public;
-    if (pub && pub !== 'build/web')
-      fail(`deploy: firebase.json hosting.public '${pub}' is not build/web — hosting would serve the source shell, not the Flutter build (hosting_public_not_build)`);
+    // Multi-site array: one site must serve the Flutter build; extra
+    // sites may serve other dirs. No build/web site at all fails.
+    const sites = Array.isArray(cfg?.hosting) ? cfg.hosting
+      : cfg?.hosting ? [cfg.hosting] : [];
+    const pubs = sites.map((h) => h?.public).filter(Boolean);
+    if (pubs.length && !pubs.includes('build/web'))
+      fail(`deploy: firebase.json hosting.public '${pubs.join(', ')}' is not build/web — hosting would serve the source shell, not the Flutter build (hosting_public_not_build)`);
   }
 }
 
@@ -585,10 +608,14 @@ if (existsSync(join(root, 'firestore.rules'))) {
   const rules = read(join(root, 'firestore.rules'));
   // Any unconditional allow, any verb set, any path (mutation
   // 2026-12-26: `allow read: if true` on one collection survived the
-  // exact-shape regex). Public-by-design data needs a declared
-  // exception, not an open rule.
-  for (const m of rules.matchAll(/\ballow\s+[\w,\s]+:\s*if\s+true\s*;/g))
-    fail(`rules: firestore.rules has an unconditional allow (${m[0].trim()}) — deny-by-default, test mode must never ship (open_rules_path)`);
+  // exact-shape regex). Public-by-design data needs the declared
+  // public-app exception (tool/public_app_gate.mjs), not an open rule.
+  // With a valid public-app declaration, public_app_gate judges each
+  // unconditional allow in context (declared public read passes, the
+  // rest fails there); without one, any unconditional allow is open.
+  if (!publicApp.applies)
+    for (const m of rules.matchAll(/\ballow\s+[\w,\s]+:\s*if\s+true\s*;/g))
+      fail(`rules: firestore.rules has an unconditional allow (${m[0].trim()}) — deny-by-default, test mode must never ship (open_rules_path)`);
   // A match segment is a literal OR one wildcard ({id} / {rest=**}),
   // never a mix: /foo_{id=**} does not compile, and rules that do not
   // compile must fail here, not silently hold back a deploy in CI.
@@ -611,7 +638,10 @@ if (existsSync(join(root, 'firestore.rules'))) {
 // present in rules + lib, and the rules tests name the negative cases
 // (member escalation, revoked access, last-admin guard). The emulator
 // run in CI proves the behavior; this gate proves it was not deleted.
-if (existsSync(join(root, 'firestore.rules'))) {
+// A valid public-app declaration replaces this model with the simple-
+// admin checks in public_app_gate.mjs (last-admin guard, closed claim,
+// escalation negatives still required).
+if (!publicApp.applies && existsSync(join(root, 'firestore.rules'))) {
   const rules = read(join(root, 'firestore.rules'));
   for (const [re, msg] of [
     [/match \/memberships\//, 'accounts: firestore.rules has no memberships/{uid} role model'],
