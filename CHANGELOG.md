@@ -5,6 +5,20 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ## [Unreleased]
 
+- Autonomy: authorized/doable work is executed, never confirmed
+  (2026-12-29). Owner verdict: the agent asked confirmation for work
+  it could already do with existing credentials/access and returned
+  human steps without exhausting browser/console/API routes. The
+  human-steps gate checked act/surface/presentation/resume but never
+  authorization or attempts. Now each recorded step requires
+  `authorization {alreadyAuthorized: false, gap}` and `attempts
+  {existingAccessChecked, doableWithExistingAccess: false,
+  routesTried: [{route, concrete blocker}]}` fail-closed;
+  already-authorized or existing-access-doable fails
+  `asking_confirmation_for_authorized_action`, unattempted/vague
+  fails `attempts_not_exhausted`. Seeded mutants fail; Judge
+  `doable_without_order` tightened, same points.
+
 - Agent boundaries from external evidence, validated before adoption
   (2026-12-29): correctness and convention/quality are separate
   verdicts, a sandbox secret is a third-party-machine secret, and

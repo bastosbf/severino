@@ -322,6 +322,20 @@
         "assistedSurfacePossible": true,
         "takeoverOnlyForAct": true,
         "linkInMessage": "assisted-surface:deploy-secret"
+      },
+      "authorization": {
+        "alreadyAuthorized": false,
+        "gap": "No deploy credential exists yet; creating one is not covered by prior authorization."
+      },
+      "attempts": {
+        "existingAccessChecked": true,
+        "doableWithExistingAccess": false,
+        "routesTried": [
+          {
+            "route": "existing_credential",
+            "blocker": "Checked the destination secret store: no deploy credential is registered there yet."
+          }
+        ]
       }
     }
   ],

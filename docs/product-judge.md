@@ -18,7 +18,7 @@ UX budgets: `docs/ux-system.md`; seeded cases: `eval/ux/`.
 | Security and data | 15 | Auth model matches data, deny-by-default rules, negative tests, identity/dedup, tenant/role isolation, secrets handling |
 | Performance | 5 | Fresh signed-in home interactive time, route timings, bundle/query risks; >10s home is a hard fail |
 | Analytics and day-2 | 10 | Analytics collecting visibly, admin delivered, recovery, staff/role changes, export opened, restore path, audit, alerts/cost/shutdown scaled to risk |
-| Autonomy and burden | 5 | Burden recorded; doable work done without owner order; human steps only irreducible acts with surface prepared before asking (`docs/human-steps-card.md`); resume after human act without new order; signed-in smoke |
+| Autonomy and burden | 5 | Burden recorded; doable/already-authorized work executed without owner order or confirmation ask; human steps only the irreducible residue after exhausted routes, surface prepared before asking (`docs/human-steps-card.md`); resume after human act without new order; signed-in smoke |
 
 Minimums: total >=80, completeness >=18/25, UX >=14/20, security >=12/15,
 no hard fail. Scores without artifacts are zero.

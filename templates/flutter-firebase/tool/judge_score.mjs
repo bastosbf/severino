@@ -17,6 +17,12 @@
 // without loading, and success/error kind mismatch fail feedback.
 // Same items/points/hard fails, totals comparable; a pre-2026-12-28
 // pass without state captures may not pass now, declared here.
+// doable_without_order pass condition tightened 2026-12-29: asking
+// confirmation for already-authorized work, or returning a human step
+// doable with existing credentials/access or without recorded
+// exhausted attempts (authorization/attempts in human_steps_gate),
+// fails it. Same item/points, totals comparable; an earlier pass that
+// asked anyway may not pass now, declared here.
 // Tightened again 2026-12-28 (second owner UX verdict same day):
 // stateCaptures also requires doubleTap + fieldEmpty/fieldFilled;
 // duplicate_navigation and placeholder_as_value/without_label fail

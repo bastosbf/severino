@@ -46,7 +46,7 @@ Severino helps people build their own software with AI, free by default. The ben
 
 - Warn before the key exists, not after: the same message that asks the user to generate a secret must say, explicitly, "do not paste or upload it here" and name its exact destination (secret name + where). If a secret arrives in chat anyway: do not read it, delete the upload, tell the user to revoke/rotate it and generate a fresh one straight into the destination. (2026-12-12: service-account JSON uploaded despite prior guidance.)
 - Anticipate platform-integration limits instead of discovering them mid-flight: this GitHub integration cannot create repositories and cannot push `.github/workflows/*` (403). Plan for it up front - user creates the private repo and selects it in the app installation (direct link: https://github.com/settings/installations), workflows are created browser-assisted via the web editor after the user authenticates, or the user grants workflows permission.
-- Human steps are the bottleneck: batch them, give direct links, offer the browser-assisted route, one clear ask at a time. Never make the user guess where a setting lives.
+- Human steps are the residue: authorized/existing-access-doable work executes unasked; before asking, exhaust API/connector/CLI/console/CI routes, record concrete blockers (gate: `authorization`+`attempts`). Batch remains, assisted surface first.
 - Firestore test mode is a live risk, not a setup detail: if a project has open test-mode rules, flag it with its expiry date and make replacing them part of the first deploy, before sharing the URL.
 - App UI speaks the user's language; Severino core (agents/skills/docs) stays English. Every app ships a short description in README, pubspec, and web meta.
 

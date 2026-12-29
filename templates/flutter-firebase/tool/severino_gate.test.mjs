@@ -112,6 +112,11 @@ const validEvidence = (judgeExtra = {}) => JSON.stringify({
     presentation: { mode: 'assisted_prepared', assistedSurfacePossible: true,
       takeoverOnlyForAct: true,
       linkInMessage: 'assisted-surface:deploy-secret' },
+    authorization: { alreadyAuthorized: false,
+      gap: 'No deploy credential exists yet; creating one is not already authorized.' },
+    attempts: { existingAccessChecked: true, doableWithExistingAccess: false,
+      routesTried: [{ route: 'existing_credential',
+        blocker: 'Checked the destination secret store: no deploy credential registered yet.' }] },
     status: 'done', resumedWithoutNewOrder: true }],
   preservation: { operations: [{ id: 'live-deploy', kind: 'deploy',
     expected: [{ name: 'API_BINDING', kind: 'binding', source: 'owner' },
@@ -277,6 +282,11 @@ test('prepared human step passes evidence gate', () => {
     presentation: { mode: 'assisted_prepared', assistedSurfacePossible: true,
       takeoverOnlyForAct: true,
       linkInMessage: 'assisted-surface:deploy-secret' },
+    authorization: { alreadyAuthorized: false,
+      gap: 'No deploy credential exists yet; creating one is not already authorized.' },
+    attempts: { existingAccessChecked: true, doableWithExistingAccess: false,
+      routesTried: [{ route: 'existing_credential',
+        blocker: 'Checked the destination secret store: no deploy credential registered yet.' }] },
     status: 'done', resumedWithoutNewOrder: true }];
   assert.equal(run(fixture({ '.severino/evidence.json': JSON.stringify(ev) }),
     ['--evidence']).code, 0);

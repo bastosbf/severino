@@ -20,6 +20,16 @@ const good = () => [{
     takeoverOnlyForAct: true,
     linkInMessage: 'assisted-surface:deploy-secret',
   },
+  authorization: {
+    alreadyAuthorized: false,
+    gap: 'No deploy credential exists yet; creating one is not covered by any prior authorization.',
+  },
+  attempts: {
+    existingAccessChecked: true,
+    doableWithExistingAccess: false,
+    routesTried: [{ route: 'existing_credential',
+      blocker: 'Checked the destination secret store: no deploy credential is registered there yet.' }],
+  },
   status: 'done',
   resumedWithoutNewOrder: true,
 }];
@@ -103,4 +113,45 @@ test('assisted card without assisted-surface link in message fails', () => {
   s[0].presentation.linkInMessage =
     'https://github.com/owner/app/settings/secrets/actions/new';
   assert.ok(validateHumanSteps(s).some((f) => /linkInMessage/.test(f)));
+});
+
+test('confirmation ask for already-authorized work fails', () => {
+  // 2026-12-29 escape: agent could already act (credentials/access
+  // existed, action authorized) and asked anyway.
+  for (const mutate of [
+    (s) => { s[0].act = 'approve_publication';
+             s[0].authorization.alreadyAuthorized = true; },
+    (s) => { s[0].attempts.doableWithExistingAccess = true; },
+    (s) => { delete s[0].authorization; },
+    (s) => { s[0].authorization.gap = 'needed'; },
+  ]) {
+    const s = good(); mutate(s);
+    assert.ok(validateHumanSteps(s).some((f) =>
+      /asking_confirmation_for_authorized_action|owner_ordered_doable_steps/.test(f)),
+      JSON.stringify(validateHumanSteps(s)));
+  }
+});
+
+test('human step without exhausted attempts fails', () => {
+  for (const mutate of [
+    (s) => { delete s[0].attempts; },
+    (s) => { s[0].attempts.routesTried = []; },
+    (s) => { s[0].attempts.existingAccessChecked = false; },
+    (s) => { s[0].attempts.routesTried =
+      [{ route: 'browser_console', blocker: 'failed' }]; },
+    (s) => { s[0].attempts.routesTried =
+      [{ route: 'asked_owner', blocker: 'Owner has not replied to the confirmation question yet.' }]; },
+  ]) {
+    const s = good(); mutate(s);
+    assert.ok(validateHumanSteps(s)
+      .some((f) => /attempts_not_exhausted/.test(f)),
+      JSON.stringify(validateHumanSteps(s)));
+  }
+  // Concrete exhausted routes pass: API 403 + console needs owner auth.
+  const s = good();
+  s[0].attempts.routesTried = [
+    { route: 'api', blocker: 'Provider API returned 403: token lacks the scope to create this credential.' },
+    { route: 'browser_console', blocker: 'Console session is signed out; only the owner password/2FA can sign in.' },
+  ];
+  assert.deepEqual(validateHumanSteps(s), []);
 });

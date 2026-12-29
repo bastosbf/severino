@@ -82,6 +82,11 @@ costing money.
 
 ## Rules for the agent sending this card
 
+- Before the card: check existing credentials/access and try the routes
+  you have (API, connector, CLI, browser console, CI). Already-authorized
+  work and anything doable with existing access is executed without
+  asking confirmation — never carded. The card is only the irreducible
+  residue, each step with its exhausted routes and concrete blockers.
 - Send it **before** generating code, once, complete. One clear ask at a
   time afterwards; never make the user guess where a setting lives.
 - The secret warning ("do not paste it here") rides in the **same message**
@@ -101,7 +106,14 @@ Every step asked of the owner is recorded in `.severino/human-steps.json`
 template `tool/human_steps_gate.mjs` in `severino_gate.mjs`. Each step:
 `id`, `act` (only `secret_paste|authenticate|approve_spend|
 approve_publication|speak_for_owner|product_decision` — anything else
-is doable work dumped on the owner), `whyIrreducible`,
+is doable work dumped on the owner), `authorization:
+{alreadyAuthorized: false, gap}` (already authorized = execute, never
+ask confirmation; `gap` states what prior authorization does not
+cover), `attempts: {existingAccessChecked: true,
+doableWithExistingAccess: false, routesTried: [{route:
+api|connector|cli|browser_console|ci|existing_credential, blocker}]}`
+(concrete blocker per route; no attempt recorded or vague blocker
+fails), `whyIrreducible`,
 `destinationUrl` (exact https destination), one-line `instruction`
 (<=160 chars), `surfacePrepared: {preparedBeforeAsk: true, fieldNamed,
 directLink = destinationUrl}`, `presentation: {mode:
@@ -113,7 +125,7 @@ card/link that opens it in that same message; the destination URL
 alone is the manual path and fails),
 manualFallbackDeclared (required for manual_link)}`, `status:
 pending|done`, and on `done` either `resumedWithoutNewOrder: true` or a
-declared blocker. Missing surface, manual_link presented as primary
+declared blocker. Confirmation ask for authorized/existing-access-doable work, unattempted ask, missing surface, manual_link presented as primary
 while an assisted surface is possible, vague destination, or waiting
 for a new order fails the gate
 and the Judge autonomy items. Owner having to order doable work, an

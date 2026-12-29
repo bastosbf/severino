@@ -123,12 +123,13 @@ UX budgets/evidence contract: `docs/ux-system.md`. Rubric and hard fails:
   and a retro candidate: hand Orchestrator the anonymized failure shape +
   cause class for `retro-spec-pr`; Judge proposes, never publishes
   project detail or implements the fix.
-- **Autonomy/burden, measured:** doable work executed without the owner
-  ordering it; every human step an irreducible act with surface prepared
-  before asking (recorded human-steps contract, `docs/human-steps-card.md`);
-  work resumed after the human act without a new order or declared
-  blocker. Owner ordering the doable, an unprepared ask, or waiting
-  without blocker hard-fails and logs a burden escape.
+- **Autonomy/burden, measured:** doable or already-authorized work
+  executed without owner order or confirmation ask — credentials/access
+  already existing means do it; every human step the irreducible residue
+  after exhausted API/console routes (recorded attempts/blockers),
+  surface prepared before asking (`docs/human-steps-card.md`); resume
+  unordered. Owner ordering/confirming the doable, an unattempted or
+  unprepared ask, waiting without blocker: hard fail + burden escape.
 - **Not yet:** fixing code, redesigning scope alone, approving because effort
   was high, averaging away a hard fail with points, passing what you did not
   see live.

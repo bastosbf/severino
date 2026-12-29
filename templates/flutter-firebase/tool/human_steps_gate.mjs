@@ -13,8 +13,26 @@ export const IRREDUCIBLE_ACTS = [
   'product_decision',    // a decision only the owner can own
 ];
 
+// 2026-12-29 escape: the agent asked confirmation for work it could
+// already do with existing credentials/access, and returned human steps
+// without first exhausting API/connector/CLI/browser-console routes.
+// A card is now valid only as the residue of exhausted attempts:
+// authorization {alreadyAuthorized: false, gap} and attempts
+// {existingAccessChecked: true, doableWithExistingAccess: false,
+// routesTried: [{route, blocker}]} are required fail-closed. Already
+// authorized or doable-with-existing-access means execute, never ask
+// (asking_confirmation_for_authorized_action /
+// owner_ordered_doable_steps); no recorded attempt means the ask came
+// before the work (attempts_not_exhausted).
+export const ATTEMPT_ROUTES = [
+  'api', 'connector', 'cli', 'browser_console', 'ci',
+  'existing_credential',
+];
+const VAGUE_BLOCKER = /^(failed|not possible|no access|could ?n[o']t|unable|error|blocked|n\/a|none)[.! ]*$/i;
+
 // steps: array from .severino/human-steps.json or evidence.humanSteps.
 // Each step: {id, act, whyIrreducible, destinationUrl, instruction,
+//   authorization, attempts,
 //   surfacePrepared: {preparedBeforeAsk, fieldNamed, directLink},
 //   presentation: {mode, assistedSurfacePossible, takeoverOnlyForAct?,
 //     linkInMessage?, manualFallbackDeclared?},
@@ -46,6 +64,25 @@ export function validateHumanSteps(steps) {
       fail(`${at}: act must be one of ${IRREDUCIBLE_ACTS.join('|')} — a doable step asked of the owner is a burden escape (owner_ordered_doable_steps), not a human step`);
     if (typeof s?.whyIrreducible !== 'string' || s.whyIrreducible.trim().length < 20)
       fail(`${at}: whyIrreducible must state why only the owner can do this act`);
+    const az = s?.authorization ?? {};
+    if (az.alreadyAuthorized === true)
+      fail(`${at}: asking_confirmation_for_authorized_action — this act is already authorized; execute it without asking, a confirmation card for authorized work is burden (owner_ordered_doable_steps)`);
+    else if (az.alreadyAuthorized !== false ||
+        typeof az.gap !== 'string' || az.gap.trim().length < 20)
+      fail(`${at}: authorization {alreadyAuthorized: false, gap} required — state concretely what existing authorization does not cover, or execute under it without asking (owner_ordered_doable_steps)`);
+    const at2 = s?.attempts ?? {};
+    if (at2.doableWithExistingAccess === true)
+      fail(`${at}: doableWithExistingAccess is true — credentials/access already exist, so do it without asking; returning it as a human step is burden (owner_ordered_doable_steps)`);
+    else if (at2.existingAccessChecked !== true ||
+        at2.doableWithExistingAccess !== false ||
+        !Array.isArray(at2.routesTried) || at2.routesTried.length === 0)
+      fail(`${at}: attempts_not_exhausted — before asking, check existing credentials/access and record routesTried (api|connector|cli|browser_console|ci|existing_credential); a human step with no attempt recorded came before the work (owner_ordered_doable_steps)`);
+    else for (const r of at2.routesTried) {
+      if (!ATTEMPT_ROUTES.includes(r?.route) ||
+          typeof r?.blocker !== 'string' || r.blocker.trim().length < 30 ||
+          VAGUE_BLOCKER.test(r.blocker.trim()))
+        fail(`${at}: attempts_not_exhausted — each routesTried entry needs route (${ATTEMPT_ROUTES.join('|')}) and a concrete blocker (>=30 chars, not "failed"/"no access"); vague exhaustion is no exhaustion (owner_ordered_doable_steps)`);
+    }
     if (!/^https:\/\//.test(s?.destinationUrl ?? ''))
       fail(`${at}: destinationUrl must be the exact https destination, not a homepage`);
     if (typeof s?.instruction !== 'string' || !s.instruction.trim() ||
