@@ -119,6 +119,17 @@ export function checkAiAssistant(root) {
     fail('ai-assistant: grounding.topicsSource must be "enabled-only" — disabled/other-tenant topics are absent');
   if (m.sessionIsolation !== true)
     fail('ai-assistant: sessionIsolation must be true — new session, clean context, server-side');
+  // Interactive UI (cards/widgets/buttons) is an enhancement, never the
+  // only path: text-only channels and assistive tech need the same
+  // content and action as text. Undeclared interactive UI is how a
+  // channel silently loses the answer.
+  const iui = m.interactiveUi;
+  if (!iui || typeof iui.enabled !== 'boolean')
+    fail('ai-assistant: interactiveUi {enabled} must be declared — interactive cards/widgets are declared, never assumed');
+  else if (iui.enabled && iui.textFallback !== true)
+    fail('ai-assistant: interactiveUi enabled without textFallback — every card/widget needs a text equivalent with the same content and action (interactive_without_text_fallback)');
+  else if (iui.enabled && iui.manualEquivalent !== true)
+    fail('ai-assistant: interactiveUi enabled without manualEquivalent — the manual path stays reachable when interactive UI cannot render');
   if (m.noProviderBehavior !== 'assistant-unavailable')
     fail('ai-assistant: noProviderBehavior must be "assistant-unavailable" — without a model provider there is no assistant; a regex/verbatim limited mode pretending to understand is a hard fail (manual core paths keep working)');
 

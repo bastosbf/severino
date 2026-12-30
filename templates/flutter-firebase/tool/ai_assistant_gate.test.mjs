@@ -67,6 +67,7 @@ function fixture(manifestOverrides = {}, evalOverrides = {}) {
       grounding: { mode: 'validated-evidence-span', topicsSource: 'enabled-only' },
       timeouts: { clientWaitMs: 120_000, internalDeadlineMs: 110_000,
         progressIndicator: true, preserveDraftOnTimeout: true },
+      interactiveUi: { enabled: false },
       sessionIsolation: true,
       noProviderBehavior: 'assistant-unavailable',
       eval: { cases: 'eval/cases.json', results: 'eval/results.json' },
@@ -167,4 +168,17 @@ test('mutation round 2: duplicate ids, vacuous cases, mock model, keyword pre-ro
   writeFileSync(join(declared, 'lib', 'assistant_router.dart'),
     "String? route(String t) { if (t.contains('price')) return 'See the list.'; return null; }");
   assert.deepEqual(checkAiAssistant(declared), []);
+});
+
+test('interactive UI without text fallback fails; declared passes', () => {
+  const missing = checkAiAssistant(fixture({ interactiveUi: undefined }));
+  assert.ok(missing.some((f) => f.includes('interactiveUi')), missing.join('\n'));
+  const noFallback = checkAiAssistant(fixture({
+    interactiveUi: { enabled: true, manualEquivalent: true } }));
+  assert.ok(noFallback.some((f) => f.includes('interactive_without_text_fallback')));
+  const noManual = checkAiAssistant(fixture({
+    interactiveUi: { enabled: true, textFallback: true } }));
+  assert.ok(noManual.some((f) => f.includes('manualEquivalent')));
+  assert.deepEqual(checkAiAssistant(fixture({
+    interactiveUi: { enabled: true, textFallback: true, manualEquivalent: true } })), []);
 });

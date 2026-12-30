@@ -105,6 +105,11 @@ the adversarial eval below.
 - The manual core paths keep working without the assistant — assistant
   absence must never break the product, and product completeness must
   never depend on the assistant being up.
+- Interactive UI (cards/widgets/buttons) is declared in the manifest
+  (`interactiveUi`); when enabled, every interactive element has a
+  text equivalent with the same content/action and the manual path
+  stays reachable — text-only channels never lose the answer
+  (`interactive_without_text_fallback`, gate-enforced).
 - The operator who pays controls enablement and token in the panel;
   enabling without a token asks for one. Cost caps fail closed to
   assistant-unavailable, not to surprise bills. The manifest declares

@@ -5,6 +5,19 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ## [Unreleased]
 
+- Briefing validation round 2 (2026-12-30): duplicates declared, three
+  holes closed executable. Interactive assistant UI must be declared
+  (`interactiveUi` in `.severino/ai-assistant.json`; enabled needs text
+  fallback + manual equivalent). Specs carry gate-enforced
+  diagnosis/design lines in the completeness matrix (problem,
+  constraint, classified unknowns, decision + rejected alternative).
+  Analytics collection is declared (`.severino/analytics.json`: success
+  metric, 1-5 events with purpose, no PII; undeclared event/user
+  property/ID/fingerprint fails). Managed-harness and sandbox-disclosure
+  items were duplicates of 2026-12-29 and rejected again with reasons in
+  `benchmark/results/2026-12-30-briefing-validation.md`. Seeded mutants
+  fail; no new skill.
+
 - Public-app exception, declared and gate-enforced (2026-12-29). Owner
   decision after revalidation: a public optional-login app with public
   data and a simple admin model failed the membership-model gate, plus

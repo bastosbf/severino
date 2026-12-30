@@ -744,6 +744,33 @@ if (wantCompleteness || existsSync(completenessPath)) {
       for (const actor of matrix.actors ?? [])
         if (!cells.some((c) => c?.actor === actor))
           fail(`completeness: declared actor '${actor}' has no cells — decide it explicitly, omission is not a non-goal`);
+      // Diagnosis/design lines before effort: hints buy correctness,
+      // not quality — a vague brief with no recorded diagnosis,
+      // constraints, classified unknowns, or design decision with its
+      // rejected alternative is underspecification shipped as a spec.
+      const dg = matrix.diagnosis;
+      if (!dg || typeof dg !== 'object')
+        fail('completeness: diagnosis missing — record problem, constraints, classified unknowns, and design decisions before building (spec_without_diagnosis)');
+      else {
+        if (typeof dg.problem !== 'string' || dg.problem.trim().length < 20)
+          fail('completeness: diagnosis.problem missing/vague — name the diagnosed problem in a sentence');
+        if (!Array.isArray(dg.constraints) || !dg.constraints.some((c) => String(c).trim().length >= 10))
+          fail('completeness: diagnosis.constraints needs at least one real constraint — the constraint that changes design');
+        if (!Array.isArray(dg.unknowns))
+          fail('completeness: diagnosis.unknowns must be an array (empty claims none) — unknowns are classified, not discovered mid-build');
+        for (const u of Array.isArray(dg.unknowns) ? dg.unknowns : []) {
+          if (!u?.question || !['ask', 'decide', 'non-goal'].includes(u.classification))
+            fail('completeness: each diagnosis unknown needs question + classification ask|decide|non-goal');
+          if (u?.classification === 'ask' && !u.owner)
+            fail(`completeness: unknown '${u.question}' classified ask with no owner — an unowned question blocks silently`);
+        }
+        if (!Array.isArray(dg.decisions) || !dg.decisions.length)
+          fail('completeness: diagnosis.decisions needs at least one design decision with rejected alternative — design lines before effort');
+        for (const d of Array.isArray(dg.decisions) ? dg.decisions : [])
+          if (!d?.decision || !d?.alternative || !d?.reason ||
+              !['reversible', 'expensive', 'irreversible'].includes(d.reversibility))
+            fail('completeness: each diagnosis decision needs decision + alternative + reason + reversibility reversible|expensive|irreversible');
+      }
       const statuses = new Set(['included', 'non-goal', 'later']);
       cells.forEach((cell, i) => {
         const at = `completeness cell ${i + 1}`;

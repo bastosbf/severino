@@ -11,7 +11,7 @@
       "name": "severino",
       "source": "./plugin/claude",
       "description": "Severino Lite (skills-only): opinionated software-delivery skills — product critique/spec, severinify, retro, demo video, Flutter+Firebase free deploy. No agents, gates, or template; the full Severino system is a repo clone + AGENTS.md.",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "license": "MIT",
       "keywords": [
         "skills",

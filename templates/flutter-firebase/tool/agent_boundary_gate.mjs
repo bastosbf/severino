@@ -13,7 +13,13 @@
 //    privilege scope, where it lives, and agent access. Production
 //    credentials never live permanently in the agent environment;
 //    agent access is none or ephemeral. Names only, never values.
-// 3. model_pin_review: a hardcoded model ID in app code is a pin
+// 3. analytics_declaration: collection is declared or it does not
+//    happen. Every custom event in code is named in
+//    .severino/analytics.json (3-5 max, purpose, PII-free parameters,
+//    success metric); user IDs/properties and device identifiers
+//    (fingerprinting) fail unless declared with purpose. Hidden
+//    collection is the defect, declared minimal collection is not.
+// 4. model_pin_review: a hardcoded model ID in app code is a pin
 //    with an expiry. It must be declared in .severino/model-pins.json
 //    with a reviewBy date (not past, horizon <= 180 days) and a
 //    priceBasis that is not introductory/preview pricing — vendor
@@ -132,6 +138,58 @@ export function checkAgentBoundaries(root, { now = Date.now() } = {}) {
     for (const m of text(p).matchAll(MODEL_ID))
       if (!pins.has(m[1]))
         fail(`model_pin_review: hardcoded model ID '${m[1]}' in ${r} with no .severino/model-pins.json entry (reviewBy + priceBasis) — pins expire on vendor schedules`);
+  }
+
+  // --- 4. Declared analytics collection, no hidden identifiers ------------
+  const codeFiles = files.filter((p) => /^(lib|web)\//.test(rel(p)) &&
+    /\.(dart|js|mjs|ts|html)$/.test(rel(p)));
+  const codeText = codeFiles.map(text).join('\n');
+  const analyticsDeclPath = join(root, '.severino/analytics.json');
+  if (/FirebaseAnalytics|logEvent|logAppOpen/.test(codeText) || existsSync(analyticsDeclPath)) {
+    const decl = readJson(root, '.severino/analytics.json', failures, 'analytics_declaration');
+    const events = Array.isArray(decl?.events) ? decl.events : [];
+    if (!decl)
+      fail('analytics_declaration: analytics collects with no .severino/analytics.json — declare success metric, 3-5 events with purpose, and any identifier; undeclared collection is hidden collection');
+    else {
+      if (typeof decl.successMetric !== 'string' || decl.successMetric.trim().length < 10)
+        fail('analytics_declaration: successMetric missing/vague — name the number that tells the owner it works');
+      if (events.length < 1 || events.length > 5)
+        fail(`analytics_declaration: ${events.length} custom events declared — 1-5 intentional events tied to the success metric, no metric spam`);
+      const PII = /^(email|phone|cpf|ssn|password|address|full_name|user_name|name)$/i;
+      const seen = new Set();
+      for (const e of events) {
+        if (!/^[a-z][a-z0-9_]*$/.test(e?.name ?? ''))
+          fail(`analytics_declaration: event '${e?.name ?? '?'}' is not snake_case`);
+        if (seen.has(e?.name)) fail(`analytics_declaration: duplicate event '${e.name}'`);
+        seen.add(e?.name);
+        if (typeof e?.purpose !== 'string' || e.purpose.trim().length < 10)
+          fail(`analytics_declaration: event '${e?.name ?? '?'}' has no purpose — collection without a stated use is not minimal`);
+        for (const param of Array.isArray(e?.parameters) ? e.parameters : [])
+          if (PII.test(String(param)))
+            fail(`analytics_declaration: event '${e.name}' parameter '${param}' is PII — events name actions, never people`);
+      }
+      // Code -> declaration drift: a literal event the declaration does
+      // not name collects outside the audited set.
+      const codeEvents = new Set();
+      for (const m of codeText.matchAll(/\blog(?:Event)?\s*\(\s*(?:name:\s*)?'([a-z][a-z0-9_]*)'/g))
+        codeEvents.add(m[1]);
+      for (const name of codeEvents)
+        if (!seen.has(name))
+          fail(`analytics_declaration: event '${name}' fired in code but not declared in .severino/analytics.json — undeclared collection (analytics_undeclared_event)`);
+      const userProps = new Set((Array.isArray(decl.userProperties) ? decl.userProperties : [])
+        .map((u) => typeof u === 'string' ? u : u?.name));
+      for (const m of codeText.matchAll(/setUserProperty\s*\(\s*(?:name:\s*)?'([a-z][a-z0-9_]*)'/g))
+        if (!userProps.has(m[1]) || PII.test(m[1]))
+          fail(`analytics_declaration: user property '${m[1]}' set in code but not declared PII-free in .severino/analytics.json (undeclared_identifier_collection)`);
+      const identifiers = Array.isArray(decl.identifiers) ? decl.identifiers : [];
+      const declaredIds = identifiers.filter((i) => i?.name &&
+        typeof i.purpose === 'string' && i.purpose.trim().length >= 10);
+      if (/setUserId\s*\(/.test(codeText) && !declaredIds.some((i) => i.name === 'user_id'))
+        fail('analytics_declaration: setUserId in code with no declared user_id identifier (name + purpose) — hidden identifier collection (undeclared_identifier_collection)');
+      if (/fingerprint|advertisingId|deviceId|canvas[^;]{0,40}toDataURL/i.test(codeText) &&
+          !declaredIds.length)
+        fail('analytics_declaration: device/fingerprint identifier accessed in code with no declared identifier (name + purpose) — hidden fingerprinting (undeclared_identifier_collection)');
+    }
   }
 
   return [...new Set(failures)];

@@ -91,3 +91,38 @@ test('model_pin_review: undeclared, expired, distant, intro-priced pins fail', (
   assert.match(run({ ...pinned, '.severino/model-pins.json': pin({ reviewBy: undefined }) }).join('\n'),
     /no parseable reviewBy/);
 });
+
+test('analytics_declaration: undeclared event/identifier, spam, PII fail', () => {
+  const app = { ...clean,
+    'lib/main.dart': "FirebaseAnalytics.instance.logEvent(name: 'item_created');" };
+  assert.match(run(app).join('\n'), /analytics_declaration.*no \.severino\/analytics\.json/);
+  const decl = (patch = {}) => JSON.stringify({
+    successMetric: 'items created per member weekly',
+    events: [{ name: 'item_created', purpose: 'key write completed', parameters: [] }],
+    userProperties: [], identifiers: [], ...patch });
+  assert.deepEqual(run({ ...app, '.severino/analytics.json': decl() }), []);
+  const undeclared = { ...app,
+    'lib/extra.dart': "analytics.log('secret_event');" };
+  assert.match(run({ ...undeclared, '.severino/analytics.json': decl() }).join('\n'),
+    /analytics_undeclared_event/);
+  const spam = decl({ events: Array.from({ length: 6 }, (_, i) =>
+    ({ name: `event_${i}`, purpose: 'some stated purpose here', parameters: [] })) });
+  assert.match(run({ ...app, '.severino/analytics.json': spam }).join('\n'), /1-5 intentional/);
+  const pii = decl({ events: [{ name: 'item_created', purpose: 'key write completed',
+    parameters: ['email'] }] });
+  assert.match(run({ ...app, '.severino/analytics.json': pii }).join('\n'), /parameter 'email' is PII/);
+  const noPurpose = decl({ events: [{ name: 'item_created', purpose: '', parameters: [] }] });
+  assert.match(run({ ...app, '.severino/analytics.json': noPurpose }).join('\n'), /has no purpose/);
+  const uid = { ...app, 'lib/id.dart': 'analytics.setUserId(id: uid);' };
+  assert.match(run({ ...uid, '.severino/analytics.json': decl() }).join('\n'),
+    /undeclared_identifier_collection/);
+  const uidDeclared = decl({ identifiers: [{ name: 'user_id',
+    purpose: 'join funnel across devices for signed-in members' }] });
+  assert.deepEqual(run({ ...uid, '.severino/analytics.json': uidDeclared }), []);
+  const fp = { ...app, 'lib/fp.dart': 'final f = fingerprint(canvas);' };
+  assert.match(run({ ...fp, '.severino/analytics.json': decl() }).join('\n'),
+    /hidden fingerprinting/);
+  const prop = { ...app, 'lib/p.dart': "analytics.setUserProperty(name: 'plan_tier');" };
+  assert.match(run({ ...prop, '.severino/analytics.json': decl() }).join('\n'),
+    /user property 'plan_tier'/);
+});

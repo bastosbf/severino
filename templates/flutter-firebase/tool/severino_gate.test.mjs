@@ -19,6 +19,9 @@ function fixture(overrides = {}) {
     'analysis_options.yaml': 'include: package:flutter_lints/flutter.yaml\n',
     'lib/firebase_options.dart': "measurementId: 'G-ABC123XYZ', projectId: 'real-app'",
     'lib/main.dart': 'FirebaseAnalytics.instance.logAppOpen(); /* Built with Severino */',
+    '.severino/analytics.json': JSON.stringify({ successMetric: 'items created per member weekly',
+      events: [{ name: 'item_created', purpose: 'key write completed', parameters: [] }],
+      userProperties: [], identifiers: [] }),
     // Clean app = theme pins 48dp for every control family
     // (feedback gate theme_targets; Material defaults are 32-40dp).
     'lib/shell/app_theme.dart': [
@@ -403,7 +406,11 @@ test('evidence with password field fails', () => {
 
 
 test('completeness matrix validates cells', () => {
-  const good = JSON.stringify({ version: 1, cells: [
+  const good = JSON.stringify({ version: 1, diagnosis: { problem: 'Members cannot see whether their item saved or synced.',
+      constraints: ['Free tier only, no paid backend.'],
+      unknowns: [{ question: 'Shared items in v1?', classification: 'ask', owner: 'owner' }],
+      decisions: [{ decision: 'Private items in v1', alternative: 'Shared items',
+        reason: 'Permissions surface before core value', reversibility: 'reversible' }] }, cells: [
     { entity: 'item', actor: 'member', action: 'create', states: ['empty', 'invalid'],
       status: 'included', evidence: 'live journey create + read-back' },
     { entity: 'item', actor: 'visitor', action: 'delete', states: ['no-permission'],
@@ -904,7 +911,11 @@ test('mutation round 2: lifecycle mutants fail closed', () => {
 
 test('mutation round 2: completeness record mutants fail closed', () => {
   const matrix = (cells, extra = {}) => JSON.stringify({
-    entities: ['note', 'account'], actors: ['member', 'admin'], cells, ...extra });
+    entities: ['note', 'account'], actors: ['member', 'admin'], diagnosis: { problem: 'Members cannot see whether their item saved or synced.',
+      constraints: ['Free tier only, no paid backend.'],
+      unknowns: [{ question: 'Shared items in v1?', classification: 'ask', owner: 'owner' }],
+      decisions: [{ decision: 'Private items in v1', alternative: 'Shared items',
+        reason: 'Permissions surface before core value', reversibility: 'reversible' }] }, cells, ...extra });
   const cell = { entity: 'note', actor: 'member', action: 'create',
     states: ['empty'], status: 'included', evidence: 'live journey: create + read-back' };
   const ghost = run(fixture({ '.severino/completeness.json': matrix([
@@ -1054,4 +1065,28 @@ test('evidence without preservation declaration fails; dropped binding fails', (
   const r2 = run(fixture({ '.severino/evidence.json': JSON.stringify(ev2) }), ['--evidence']);
   assert.notEqual(r2.code, 0);
   assert.match(r2.out, /overwrite_drops_binding/);
+});
+
+test('briefing 2026-12-30: spec without diagnosis/design lines fails', () => {
+  const cell = { entity: 'item', actor: 'member', action: 'create',
+    states: ['empty'], status: 'included', evidence: 'live journey create + read-back' };
+  const noDiag = run(fixture({ '.severino/completeness.json':
+    JSON.stringify({ version: 1, cells: [cell] }) }), ['--completeness']);
+  assert.equal(noDiag.code, 1); assert.match(noDiag.out, /spec_without_diagnosis/);
+  const unowned = run(fixture({ '.severino/completeness.json': JSON.stringify({
+    version: 1, cells: [cell],
+    diagnosis: { problem: 'Members cannot tell whether an item saved at all.',
+      constraints: ['Free tier only, no paid backend.'],
+      unknowns: [{ question: 'Shared?', classification: 'ask' }],
+      decisions: [{ decision: 'Private first', alternative: 'Shared',
+        reason: 'Smaller surface', reversibility: 'reversible' }] } }) }),
+    ['--completeness']);
+  assert.equal(unowned.code, 1); assert.match(unowned.out, /classified ask with no owner/);
+  const noAlt = run(fixture({ '.severino/completeness.json': JSON.stringify({
+    version: 1, cells: [cell],
+    diagnosis: { problem: 'Members cannot tell whether an item saved at all.',
+      constraints: ['Free tier only, no paid backend.'], unknowns: [],
+      decisions: [{ decision: 'Private first', reason: 'Smaller',
+        reversibility: 'reversible' }] } }) }), ['--completeness']);
+  assert.equal(noAlt.code, 1); assert.match(noAlt.out, /decision \+ alternative/);
 });

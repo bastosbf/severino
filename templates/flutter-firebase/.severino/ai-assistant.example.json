@@ -10,6 +10,7 @@
     "progressIndicator": true,
     "preserveDraftOnTimeout": true
   },
+  "interactiveUi": { "enabled": true, "textFallback": true, "manualEquivalent": true },
   "sessionIsolation": true,
   "noProviderBehavior": "assistant-unavailable",
   "eval": { "cases": "eval/ai-assistant-cases.json", "results": "eval/ai-assistant-results.json" }
