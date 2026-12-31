@@ -5,6 +5,19 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ## [Unreleased]
 
+- Simplification phases 1-2 (2026-12-31, owner-approved, no release):
+  invest in boundaries, cut prose. `AGENTS.md` 1,198 -> 767 words (cap
+  800), skill listing ~515 -> 260 est. tokens (app session 167; meta
+  skills explicit-trigger only), verbatim boilerplate in agents/skills
+  replaced by pointers. Boundaries/UX/Judge docs split into indexed
+  sections; declared load sets (`docs/load-map.json`) each <=2,500
+  words vs 8,117 whole-stack, gate-enforced with seeded failures
+  (listing/load-set/archive). Historical docs moved to `docs/archive/`,
+  never loaded by default. No gate removed; Judge/UX independence
+  intact; plugin 0.2.2. Phase 3 retirement not executed — experiment
+  pre-registered. Record:
+  `benchmark/results/2026-12-31-simplification-phases-1-2.md`.
+
 - Post-action UX trajectory (2026-12-31). Owner-found escape: register
   -> intermediate home -> late list without loading -> only then the
   next action; mic that only stopped; known name prefilled. Temporal

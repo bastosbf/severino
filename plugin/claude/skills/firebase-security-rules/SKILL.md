@@ -1,11 +1,11 @@
 ---
 name: firebase-security-rules
-description: Write and test deny-by-default Cloud Firestore security rules with per-user data isolation. Use for any feature that reads or writes Firestore, or when reviewing Firebase security.
+description: Write/test deny-by-default Firestore rules with per-user isolation. Use for Firestore features or security review.
 ---
 
 # Firebase Security Rules
 
-> Execution contract: `AGENTS.md` — artifact in the task's format, execute don't narrate, final = artifact + brief evidence. Boundaries below are hard; defaults are yours to adapt.
+> Execution contract: `AGENTS.md`.
 
 ## Boundaries
 - No server on the free path: **rules are the authorization layer.**

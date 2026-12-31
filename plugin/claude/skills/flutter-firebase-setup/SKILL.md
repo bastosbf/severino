@@ -1,11 +1,11 @@
 ---
 name: flutter-firebase-setup
-description: Set up a Flutter app on Firebase's free Spark plan (Auth, Firestore, Hosting, Analytics). Use when starting a new app on Severino's free path.
+description: Set up Flutter on Firebase Spark (Auth, Firestore, Hosting, Analytics). Use when starting a new free-path app.
 ---
 
 # Flutter + Firebase Setup (free path)
 
-> Execution contract: `AGENTS.md` — artifact in the task's format, execute don't narrate, final = artifact + brief evidence. Boundaries below are hard; defaults are yours to adapt.
+> Execution contract: `AGENTS.md`.
 
 ## Boundaries
 - Spark only: Auth, Firestore, Hosting, Analytics (free). Metrics are part of done: Analytics enabled in console + SDK initialized + screen views from day one; data is not retroactive. No PII in events. Cloud Functions/Storage/phone auth/App Hosting need paid Blaze — stop and tell the user before building on them.

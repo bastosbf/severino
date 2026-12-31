@@ -1,11 +1,11 @@
 ---
 name: deploy-flutter-firebase
-description: Deploy a Flutter web app to Firebase Hosting with GitHub Actions — preview per PR, live on merge. Use when an app is ready to go online or its pipeline needs fixing.
+description: Deploy Flutter web to Firebase Hosting via GitHub Actions. Use when going online or fixing the pipeline.
 ---
 
 # Deploy Flutter to Firebase Hosting
 
-> Execution contract: `AGENTS.md` — artifact in the task's format, execute don't narrate, final = artifact + brief evidence. Boundaries below are hard; defaults are yours to adapt.
+> Execution contract: `AGENTS.md`.
 
 ## Boundaries
 - CI credentials only in Actions secrets; never commit service-account JSON/tokens. Credential rule: `AGENTS.md`.

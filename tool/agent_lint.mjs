@@ -27,13 +27,10 @@ if (existsSync(exceptionsPath)) {
   catch { console.error('Agent lint: FAIL\n  ✗ agent-lint: tool/agent_lint.exceptions.json invalid JSON'); process.exit(1); }
 }
 export { EXCEPTIONS };
-// Intentional verbatim boilerplate: short pointers whose exact wording is
-// the contract (CONTRIBUTING: copy it, do not paraphrase weaker). Anything
-// else duplicated >=25 words gets one canonical home + pointers.
-export const DUP_ALLOWLIST = [
-  { prefix: 'execution contract agents md artifact', reason: 'execution-contract pointer, verbatim in every skill' },
-  { prefix: 'working agreements agents md governs', reason: 'working-agreements pointer, verbatim in every agent' },
-];
+// No verbatim boilerplate: agents/skills carry a short pointer to
+// AGENTS.md (simplification phase 1). Duplicated >=25 words gets one
+// canonical home + pointers.
+export const DUP_ALLOWLIST = [];
 const DUP_MIN_WORDS = 25;
 const words = (t) => t.split(/\s+/).filter(Boolean).length;
 const failures = [];
@@ -96,7 +93,7 @@ for (const name of agentNames) {
 
 // --- docs caps ----------------------------------------------------------
 const docFiles = [];
-for (const sub of ['docs', 'docs/modules']) {
+for (const sub of ['docs', 'docs/modules', 'docs/boundaries', 'docs/ux', 'docs/judge']) {
   if (!existsSync(join(root, sub))) continue;
   for (const n of readdirSync(join(root, sub)).sort())
     if (n.endsWith('.md')) docFiles.push(`${sub}/${n}`);

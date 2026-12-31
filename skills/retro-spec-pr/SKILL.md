@@ -1,11 +1,11 @@
 ---
 name: retro-spec-pr
-description: Post-delivery retrospective turning escaped defects/friction into an anonymized generic improvement spec, landed spec-only (direct commit for repo owner/maintainer, spec-only PR otherwise). Use when an owner/Judge/Tester found a hole Severino should have caught, or retroactively on an old project.
+description: Turn escaped defects into an anonymized generic Severino spec. Use after owner/Judge/Tester finds a hole.
 ---
 
 # Retro Spec PR
 
-> Execution contract: `AGENTS.md`. Detail: `docs/retro-specs/README.md` + `TEMPLATE.md`.
+> Execution contract: `AGENTS.md`.
 
 ## Boundaries
 

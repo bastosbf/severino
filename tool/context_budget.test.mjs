@@ -20,10 +20,10 @@ function run(dir) {
   try { return { code: 0, out: execFileSync('node', [gate, '--root', dir], { encoding: 'utf8' }) }; }
   catch (e) { return { code: e.status, out: `${e.stdout ?? ''}${e.stderr ?? ''}` }; }
 }
-test('under caps passes', () => assert.equal(run(fixture(1199, 599)).code, 0));
+test('under caps passes', () => assert.equal(run(fixture(799, 599)).code, 0));
 test('AGENTS.md at cap fails closed', () => {
-  const r = run(fixture(1200, 10));
-  assert.equal(r.code, 1); assert.match(r.out, /AGENTS\.md 1200 words/);
+  const r = run(fixture(800, 10));
+  assert.equal(r.code, 1); assert.match(r.out, /AGENTS\.md 800 words/);
 });
 test('skill at cap fails closed', () => {
   const r = run(fixture(10, 600));
@@ -31,5 +31,30 @@ test('skill at cap fails closed', () => {
 });
 test('missing AGENTS.md fails', () => {
   const dir = mkdtempSync(join(tmpdir(), 'severino-ctx-'));
+  assert.equal(run(dir).code, 1);
+});
+
+test('skill listing over token cap fails closed', () => {
+  const dir = fixture(10, 10);
+  writeFileSync(join(dir, 'skills/demo/SKILL.md'),
+    `---\nname: demo\ndescription: ${'long '.repeat(300)}Use when demo.\n---\n`);
+  const r = run(dir);
+  assert.equal(r.code, 1); assert.match(r.out, /skill listing \d+ est\. tokens > 300/);
+});
+test('load set over per-task cap fails closed', () => {
+  const dir = fixture(10, 10);
+  mkdirSync(join(dir, 'docs'), { recursive: true });
+  writeFileSync(join(dir, 'docs/big.md'), filler(2600));
+  writeFileSync(join(dir, 'docs/load-map.json'),
+    JSON.stringify({ capWordsPerTask: 2500, sets: { big: ['docs/big.md'] } }));
+  const r = run(dir);
+  assert.equal(r.code, 1); assert.match(r.out, /load set big 2600 words > 2500/);
+});
+test('archive in load set fails closed', () => {
+  const dir = fixture(10, 10);
+  mkdirSync(join(dir, 'docs/archive'), { recursive: true });
+  writeFileSync(join(dir, 'docs/archive/old.md'), 'old');
+  writeFileSync(join(dir, 'docs/load-map.json'),
+    JSON.stringify({ sets: { x: ['docs/archive/old.md'] } }));
   assert.equal(run(dir).code, 1);
 });

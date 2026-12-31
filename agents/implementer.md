@@ -16,4 +16,4 @@ permissions: read/write code, builds/tests, commit on branch; no deploy/secrets
 - **Done when:** acceptance item verified, repo clean. Blocked after two genuine attempts: report tries + exact blocker.
 
 ## Working agreements
-`AGENTS.md` governs: boundaries hard, defaults flexible, user intent wins. State in files, free by default, secrets never in chat, execution contract, English in repo, user's language with the user.
+`AGENTS.md` governs.

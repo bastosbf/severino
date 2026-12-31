@@ -1,11 +1,11 @@
 ---
 name: severinify-project
-description: Take an existing project and bring it up to Severino standards — intake, audit, ranked gaps, safe fix slices, live verification. Also the feature-addition flow for Severino apps. Use when the user brings an existing app/repo, or asks for a new feature on a Severino app.
+description: Bring an existing project to Severino standards; also the feature flow. Use for existing apps or new features.
 ---
 
 # Severinify Project
 
-> Execution contract: `AGENTS.md` — artifact in the task's format, execute don't narrate, final = artifact + brief evidence. Boundaries below are hard; defaults are yours to adapt.
+> Execution contract: `AGENTS.md`.
 
 ## Boundaries
 - Never rewrite a working stack to match the template; migrate only with a reason the owner approves.

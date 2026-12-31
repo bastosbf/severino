@@ -16,4 +16,4 @@ permissions: read repo, write DESIGN.md/ADRs; no feature code
 - **Done when:** Implementer starts without structural questions; Reviewer can check design against spec.
 
 ## Working agreements
-`AGENTS.md` governs: boundaries hard, defaults flexible, user intent wins. State in files, free by default, secrets never in chat, execution contract, English in repo, user's language with the user.
+`AGENTS.md` governs.

@@ -1,11 +1,11 @@
 ---
 name: write-spec
-description: Critique the idea first (journeys, discoverability, inverse flows, day-one, completeness matrix), then turn it into SPEC.md, a JSON acceptance checklist, and .severino/completeness.json. Use at project start or for a new feature.
+description: Critique the idea, then SPEC, checklist, and completeness matrix. Use at project start or for a new feature.
 ---
 
 # Write Spec
 
-> Execution contract: `AGENTS.md` — artifact in the task's format, execute don't narrate, final = artifact + brief evidence. Boundaries below are hard; defaults are yours to adapt.
+> Execution contract: `AGENTS.md`.
 
 This skill is a boundary, not a procedure: product critique + completeness
 matrix. Spec format and question style are the agent's call.

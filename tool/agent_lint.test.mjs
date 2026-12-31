@@ -8,8 +8,8 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const lint = join(dirname(fileURLToPath(import.meta.url)), 'agent_lint.mjs');
-const EXEC = "> Execution contract: `AGENTS.md` — artifact in the task's format, execute don't narrate, final = artifact + brief evidence. Boundaries below are hard; defaults are yours to adapt.";
-const AGREE = "## Working agreements\n`AGENTS.md` governs: boundaries hard, defaults flexible, user intent wins. State in files, free by default, secrets never in chat, execution contract, English in repo, user's language with the user.";
+const EXEC = "> Execution contract: `AGENTS.md`.";
+const AGREE = "## Working agreements\n`AGENTS.md` governs.";
 const filler = (n) => Array(n).fill('word').join(' ');
 
 function fixture(mutate = () => {}) {
@@ -38,7 +38,7 @@ function run(dir) {
   catch (e) { return { code: e.status, out: `${e.stdout ?? ''}${e.stderr ?? ''}` }; }
 }
 
-test('valid repo passes (allowlisted boilerplate included)', () => {
+test('valid repo passes (short pointers, no boilerplate)', () => {
   const r = run(fixture());
   assert.equal(r.code, 0, r.out);
 });

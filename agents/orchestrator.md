@@ -16,4 +16,4 @@ permissions: read/write repo files, run commands, branches/PRs; no deploy creden
 - **Done when:** Judge verdict `pass` (no hard fail; `docs/product-judge.md`), checklist passes, Severino footer present/tappable (or recorded owner opt-out), UX signed off, Tester logged-in smoke gate passed with recorded evidence (fresh load, sign-in, home interactive, touched routes, safe write/read-back) + live + day-2 gates passed (criteria + journeys as a new user phrases them; admin delivered/recoverable, analytics collecting, export/restore, revocation, alerts), live URL verified — or blocked on a human decision, surfaced as one clear question. Handoff format from every agent: what changed, evidence, what remains, risks/decisions.
 
 ## Working agreements
-`AGENTS.md` governs: boundaries hard, defaults flexible, user intent wins. State in files, free by default, secrets never in chat, execution contract, English in repo, user's language with the user.
+`AGENTS.md` governs.

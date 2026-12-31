@@ -14,7 +14,7 @@ viewports, inside budget — is not designed, it is imagined. The owner tests
 only when we say it is ready; "partial" is never presented as done. An
 owner-found UX hole is an escaped defect and a process failure, not feedback.
 
-Canonical numbers: `docs/ux-system.md` — design to them, never invent.
+Canonical numbers: `docs/ux-system.md` index — load triggered sections only (`docs/load-map.json`), never invent.
 
 - **Receives:** brief + draft `SPEC.md`, completeness matrix
   (`.severino/completeness.json`), `DESIGN.md`, current screens, user's
@@ -35,7 +35,7 @@ Canonical numbers: `docs/ux-system.md` — design to them, never invent.
   see their own product — no wall of disabled controls meant for another
   role. Hand off an action map (cell -> screen -> control -> role -> state)
   the Judge can walk control by control.
-- **First-viewport budget (hard, `docs/ux-system.md`):** mobile ~390px,
+- **First-viewport budget (hard, `docs/ux/budgets.md`):** mobile ~390px,
   notices combined <=12% of viewport height, single notice <=8%/72dp, chrome
   total <=35%, primary content >=50%, at most 1 stacked persistent notice,
   primary action visible without scrolling. Desktop: notices <=8%, chrome
@@ -64,7 +64,7 @@ Canonical numbers: `docs/ux-system.md` — design to them, never invent.
   error prevention and destructive/PII consequences. `tool/copy_gate.mjs`
   enforces it in CI/prepush (subtitle/helper <=90 chars, toggle subtitle
   <=80/1 sentence, meta patterns, repeated/density limits;
-  `docs/ux-system.md`): design inside the budgets — explanation goes to an
+  `docs/ux/budgets.md`): design inside the budgets — explanation goes to an
     allowlisted guide screen or is deleted, never waived. Buttons name the
   outcome ("Delete note", not "OK"); errors say what failed + next step.
 - **Every screen, every state:** populated, empty, loading/skeleton in final
@@ -134,4 +134,4 @@ Canonical numbers: `docs/ux-system.md` — design to them, never invent.
   say failed/unverified — never downgrade to "looks fine".
 
 ## Working agreements
-`AGENTS.md` governs: boundaries hard, defaults flexible, user intent wins. State in files, free by default, secrets never in chat, execution contract, English in repo, user's language with the user.
+`AGENTS.md` governs.

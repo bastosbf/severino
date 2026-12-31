@@ -20,11 +20,11 @@ these skills reference it and the docs/templates there.
 
 ## Skills
 
-- `/severino:author-agent-skill` — Create or edit an AI agent or skill definition (agents/<name>.md, skills/<name>/SKILL.md) so it triggers on the right requests, stays inside its word cap, and earns its context. Use when adding/changing an agent or skill, fixing a trigger that fires wrongly or never fires, or reviewing prompt prose for bloat or duplication.
-- `/severino:demo-video` — Make a short, persuasive demo video that sells a new project or feature — real conversation example, app screen, edge/dedup case, synced narration, honest preview caption. Use when the owner wants to announce or explain a project/feature to users, a team, or stakeholders.
-- `/severino:deploy-flutter-firebase` — Deploy a Flutter web app to Firebase Hosting with GitHub Actions — preview per PR, live on merge. Use when an app is ready to go online or its pipeline needs fixing.
-- `/severino:firebase-security-rules` — Write and test deny-by-default Cloud Firestore security rules with per-user data isolation. Use for any feature that reads or writes Firestore, or when reviewing Firebase security.
-- `/severino:flutter-firebase-setup` — Set up a Flutter app on Firebase's free Spark plan (Auth, Firestore, Hosting, Analytics). Use when starting a new app on Severino's free path.
-- `/severino:retro-spec-pr` — Post-delivery retrospective turning escaped defects/friction into an anonymized generic improvement spec, landed spec-only (direct commit for repo owner/maintainer, spec-only PR otherwise). Use when an owner/Judge/Tester found a hole Severino should have caught, or retroactively on an old project.
-- `/severino:severinify-project` — Take an existing project and bring it up to Severino standards — intake, audit, ranked gaps, safe fix slices, live verification. Also the feature-addition flow for Severino apps. Use when the user brings an existing app/repo, or asks for a new feature on a Severino app.
-- `/severino:write-spec` — Critique the idea first (journeys, discoverability, inverse flows, day-one, completeness matrix), then turn it into SPEC.md, a JSON acceptance checklist, and .severino/completeness.json. Use at project start or for a new feature.
+- `/severino:author-agent-skill` — Create/edit agent or skill definitions within caps. Use when adding/changing agents/skills or fixing triggers.
+- `/severino:demo-video` — Make a short demo video selling a project/feature. Use when announcing to users, team, or stakeholders.
+- `/severino:deploy-flutter-firebase` — Deploy Flutter web to Firebase Hosting via GitHub Actions. Use when going online or fixing the pipeline.
+- `/severino:firebase-security-rules` — Write/test deny-by-default Firestore rules with per-user isolation. Use for Firestore features or security review.
+- `/severino:flutter-firebase-setup` — Set up Flutter on Firebase Spark (Auth, Firestore, Hosting, Analytics). Use when starting a new free-path app.
+- `/severino:retro-spec-pr` — Turn escaped defects into an anonymized generic Severino spec. Use after owner/Judge/Tester finds a hole.
+- `/severino:severinify-project` — Bring an existing project to Severino standards; also the feature flow. Use for existing apps or new features.
+- `/severino:write-spec` — Critique the idea, then SPEC, checklist, and completeness matrix. Use at project start or for a new feature.

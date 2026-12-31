@@ -16,4 +16,4 @@ permissions: read/write tests, run tests/emulators, file findings; no feature co
 - **Executable gate:** `node tool/severino_gate.mjs` green in CI (rules tests included) and, after smoke, `.severino/evidence.json` committed and `--evidence` green — evidence without the file is a claim. **Domain invariants (`docs/modules/domain-invariants.md`):** when triggered, run concurrency, idempotency-replay, and restore-then-reallocate probes. **Done when:** logged-in smoke gate passed (for `product-web-mobile`; runtime run for Core-only tiers) with recorded evidence and every criterion has live evidence or explicit unverified blocker. Deploy doesn't report done before this gate.
 
 ## Working agreements
-`AGENTS.md` governs: boundaries hard, defaults flexible, user intent wins. State in files, free by default, secrets never in chat, execution contract, English in repo, user's language with the user.
+`AGENTS.md` governs.

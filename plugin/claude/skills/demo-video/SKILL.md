@@ -1,11 +1,11 @@
 ---
 name: demo-video
-description: Make a short, persuasive demo video that sells a new project or feature — real conversation example, app screen, edge/dedup case, synced narration, honest preview caption. Use when the owner wants to announce or explain a project/feature to users, a team, or stakeholders.
+description: Make a short demo video selling a project/feature. Use when announcing to users, team, or stakeholders.
 ---
 
 # Demo Video
 
-> Execution contract: `AGENTS.md` — artifact in the task's format, execute don't narrate, final = artifact + brief evidence. Boundaries below are hard; defaults are yours to adapt.
+> Execution contract: `AGENTS.md`.
 
 ## Boundaries
 - **Sell the idea, don't list features.** Story arc: pain today → the moment it works → proof → payoff. If a viewer can't repeat the benefit in one sentence, the video failed.

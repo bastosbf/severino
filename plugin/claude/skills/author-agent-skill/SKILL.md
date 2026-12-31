@@ -1,11 +1,11 @@
 ---
 name: author-agent-skill
-description: Create or edit an AI agent or skill definition (agents/<name>.md, skills/<name>/SKILL.md) so it triggers on the right requests, stays inside its word cap, and earns its context. Use when adding/changing an agent or skill, fixing a trigger that fires wrongly or never fires, or reviewing prompt prose for bloat or duplication.
+description: Create/edit agent or skill definitions within caps. Use when adding/changing agents/skills or fixing triggers.
 ---
 
 # Author Agent / Skill
 
-> Execution contract: `AGENTS.md` — artifact in the task's format, execute don't narrate, final = artifact + brief evidence. Boundaries below are hard; defaults are yours to adapt.
+> Execution contract: `AGENTS.md`.
 
 On demand only — never always-loaded. Its cost is under experiment in
 `docs/repeated-escape-rate.md`.

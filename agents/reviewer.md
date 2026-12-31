@@ -16,4 +16,4 @@ permissions: read code/diffs, comment, approve/request changes; no direct code c
 - **Done when:** blockers resolved, CI + Tester evidence green.
 
 ## Working agreements
-`AGENTS.md` governs: boundaries hard, defaults flexible, user intent wins. State in files, free by default, secrets never in chat, execution contract, English in repo, user's language with the user.
+`AGENTS.md` governs.

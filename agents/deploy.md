@@ -16,4 +16,4 @@ permissions: CI/workflows, firebase.json, rules deploys via CI; human only for i
 - **Done when:** logged-in smoke gate passed on the live build, live URL verified end-to-end, preview works on a test PR, Analytics is collecting, admin is delivered and recoverable, and the owner can operate day 2 from `OPERATIONS.md` without the agent.
 
 ## Working agreements
-`AGENTS.md` governs: boundaries hard, defaults flexible, user intent wins. State in files, free by default, secrets never in chat, execution contract, English in repo, user's language with the user.
+`AGENTS.md` governs.
