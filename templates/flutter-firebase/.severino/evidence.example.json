@@ -75,6 +75,10 @@
         "fieldFilled": {
           "screenshotPath": "evidence/state-field-filled.png",
           "sha256": ""
+        },
+        "postAction": {
+          "screenshotPath": "evidence/state-post-action.png",
+          "sha256": ""
         }
       }
     }

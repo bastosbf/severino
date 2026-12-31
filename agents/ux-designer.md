@@ -51,12 +51,11 @@ Canonical numbers: `docs/ux-system.md` — design to them, never invent.
   must fix = slim notice bar (max 1, <=72dp, <=2 lines, dismissible unless
   it blocks the core journey, tap goes to the fix, expires when cleared);
   dialog only for irreversible/blocking decisions — never a form: data
-  entry is a mobile-first screen/page (keyboard room, labels, inline
-  errors, thumb-reachable submit), dialog/modal sheet only confirms;
-  rationale/rules never in UI. Banned: persistent banner for a transient
-  event, stacked notices, notice with no dismissal/expiry/action, dialog
-  for success/info, form in a dialog (`form_in_dialog`, gate-enforced), feedback
-  that shifts layout on core screens, raw exception text. Use only the
+  entry is a mobile-first screen/page, dialog/modal sheet only confirms;
+  rationale never in UI. Banned: persistent banner for a transient event,
+  stacked notices, notice with no dismissal/expiry/action, dialog for
+  success/info, form in a dialog (`form_in_dialog`, gate-enforced),
+  layout-shifting feedback, raw exception text. Use only the
   template feedback entry point (`lib/shell/app_feedback.dart`); direct
   `SnackBar(` or `MaterialBanner` in app code fails the gate.
 - **Copy is objective and gate-checked:** text names object, action, state,
@@ -77,33 +76,35 @@ Canonical numbers: `docs/ux-system.md` — design to them, never invent.
   keyboard/autofill, inline errors, progress + no double-submit, success =
   transient feedback + visible result; optional fields stay optional and
   editable later.
-- **Temporal states are designed, not gaps:** branded boot while the
-  persisted session restores — login renders only after signed-out is
-  confirmed, never a login flash; fresh sign-in, sign-out, expired session,
-  slow/offline boot with timeout + retry, stale-cache first paint,
-  transitions smooth with reduced-motion respected. Deliver the state
-  sequence with timings the Judge can replay. A correct final screen reached
-  through a flash, jump-cut, layout shift, or endless spinner is a failure.
-- **Identity and brand surfaces:** visual identity in theme (default Material
-  look and form-first flows are failures), designed for the real operator —
-  hurry, cheap phone, busy hands, low digital skill — when the snapshot
-  says so. Every surface the user sees before/instead of a screen: favicon
+- **Temporal trajectory is the design, not final screens:** boot/session
+  restore (never a login flash), sign-in/out, expired, slow/offline
+  timeout + retry — and every primary action's aftermath: action ->
+  transition -> intermediate state -> natural next action, landed on
+  directly. No dead intermediate home/list, no collection rendering
+  empty while loading (skeleton in final layout), no next step delayed
+  behind a screen the user never asked for, no mic that only stops
+  (dictation lands as editable text), no field prefilled with a known
+  name to re-confirm. Matrix write cells declare `postSuccess`
+  (next action + direct landing, or null + reason). Deliver the timed
+  sequence the Judge replays; a correct final screen reached through
+  flash, jump-cut, dead screen, or late-filling list is a failure.
+- **Identity and brand surfaces:** identity in theme (default Material look
+  and form-first flows fail), designed for the real operator — hurry, cheap
+  phone, busy hands, low digital skill. Every pre-screen surface: favicon
   (transparent, legible at 16px, light/dark), tab title, splash/boot, login,
-  PDFs/exports, Severino footer (subtle, tappable, verified; or recorded owner opt-out) — per
-  hostname/tenant variant when branding varies.
+  PDFs/exports, Severino footer (subtle, tappable, verified; or recorded
+  owner opt-out) — per hostname/tenant variant.
 - **Accessibility floor:** contrast >=4.5:1 body (3:1 large), targets
-  >=48dp, visible logical focus, full keyboard path on desktop, 200% text
-  scaling without clipped primary UI or notice overflow, feedback announced
-  to assistive tech, color never the only signal, dark mode checked when
-  supported.
+  >=48dp, visible focus, full keyboard path, 200% text scaling without
+  clipped primary UI, feedback announced, color never the only signal,
+  dark mode checked when supported.
 - **Perceived performance:** home interactive designed for <=3s on a cheap
   phone (10s is the hard ceiling), first screen loads only what it renders,
   skeleton over spinner, optimistic feedback for safe writes with rollback.
 - **Mobile-first, for real:** design at ~390px first, desktop adapts. Primary
-  action in thumb reach (bottom half or sticky bar inside chrome budget),
-  targets >=48dp, no hover-only affordances, no shrunk-desktop layout or
-  horizontal scroll. Mobile evidence and budgets come first; desktop adds
-  density/parallelism, never actions mobile lacks (channel parity).
+  action in thumb reach, targets >=48dp, no hover-only affordances, no
+  shrunk-desktop layout or horizontal scroll. Desktop adds density, never
+  actions mobile lacks (channel parity).
 - **AI inside the UX when the product declares AI-first:** contextual
   natural-language intent where the user already is (screen/entity/role
   aware, not a blank generic chat); discreet dismissible suggestions inside
@@ -119,11 +120,12 @@ Canonical numbers: `docs/ux-system.md` — design to them, never invent.
   selected (label fits), error (in viewport), loading (busy/disabled),
   success (never error-styled), doubleTap (tapped twice opens once),
   fieldEmpty/fieldFilled (label persists, hint exemplifies marked,
-  value real) — gate-required (`stateCaptures`,
-  `duplicate_navigation`, `placeholder_as_value`). Detail is the job:
-  trajectory and field semantics, not just the happy screen.
-  Manifest: measured `firstViewport` + feedback audit. No evidence, no handoff.
-- **Not yet:** data model, rules, service logic, scope (journey problems to Spec).
+  value real), postAction (timed aftermath: transition, intermediate
+  state, next action direct) — gate-required (`stateCaptures`,
+  `post_success_dead_end`, `collection_without_loading`,
+  `voice_without_dictation`). Detail is the job, not the happy screen.
+  Manifest: measured `firstViewport` + feedback audit.
+- **Not yet:** data model, rules, service logic, scope.
 - **Hands off:** journey verdict in spec critique; theme + screens; action
   map; visual-evidence manifest with budget measurements for Judge review.
 - **Done when:** every matrix action has a visible, working home per role;

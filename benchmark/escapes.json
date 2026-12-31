@@ -603,6 +603,20 @@
       "regressionTest": "templates/flutter-firebase/tool/operation_registry_gate.test.mjs",
       "status": "closed",
       "note": "Owner: AI-first was canon but no boundary made every service a tool for the AI; assistant was a conditional module with per-feature tools, matrix cells named no operation, template UI wrote Firestore directly, MCP nowhere. Closed 2026-12-31: tool-first operation registry (.severino/operations.json) gate-enforced \u2014 schema/auth/sensitive-confirmation/idempotency/typed errors/audit per operation, matrix cell names operation, UI-only write bypass fails, template notes refactored through lib/operations/. MCP on by design under the app's own identity/roles/permissions (owner correction: app with auth, MCP has the same auth; public app declared public reads + authenticated writes); divergent MCP roles, MCP without app auth, and absence without declared owner opt-out fail."
+    },
+    {
+      "id": "esc-2026-12-31-ux-post-action-trajectory",
+      "date": "2026-12-31",
+      "escapeClass": "ux_post_action_trajectory_missing",
+      "severity": "high",
+      "foundBy": "owner",
+      "priorGate": "temporal boot/auth trajectory + stateCaptures static states + feedback gate",
+      "ownerNamedBefore": true,
+      "repeatedForGate": true,
+      "repeatedForOwner": true,
+      "regressionTest": "templates/flutter-firebase/tool/feedback_gate.test.mjs",
+      "status": "closed",
+      "note": "Owner verdict: screen transition after registering an item was horrible and UX let it through \u2014 return to an intermediate home, list appearing late with no loading state, only then the next action that should have come directly; microphone only stopped without dictating/transcribing; field prefilled with an unneeded name. UX agent was not focusing on UX. Diagnosis: temporal trajectory was defined as boot/auth only, stateCaptures proved static states, matrix declared no post-success landing/next action, and no gate checked post-success navigation, collection waiting branch, voice-to-text path, or known-name prefill. Closed 2026-12-31: UX/Judge post-action trajectory duty (action -> transition -> intermediate -> natural next action direct, timed evidence), matrix write cells declare postSuccess (nextAction landed directly or null+reason, gate-enforced), feedback gate post_success_dead_end/collection_without_loading/voice_without_dictation/prefilled_unneeded_value with seeded mutants and honest shapes passing, stateCaptures postAction required, eval/ux cases 22-26, Judge feedback/loading tightened same points comparability declared."
     }
   ]
 }

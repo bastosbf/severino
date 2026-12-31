@@ -56,8 +56,11 @@ export function judgeScreen(s) {
         'error_offscreen', 'async_without_loading',
         'feedback_kind_mismatch', 'feedback_kind_ignored',
         'duplicate_navigation', 'placeholder_as_value',
-        'placeholder_without_label'])
-      if (analyzeFeedbackSource(s.dartSource)
+        'placeholder_without_label', 'post_success_dead_end',
+        'collection_without_loading', 'voice_without_dictation',
+        'prefilled_unneeded_value'])
+      if (analyzeFeedbackSource(s.dartSource, 'lib/page.dart',
+          { nextActions: s.nextActions ?? [] })
           .some((f) => f.includes(kind)))
         fails.add(kind);
   if (s.state === 'empty' && s.emptyState?.hasPrimaryAction !== true)

@@ -9,6 +9,9 @@ not a non-goal unless it says so.
 
 Each cell has: `entity`, `actor`, `action`, `states`, `status`, and included cells name their named operation(s) in `operation` (tool-first registry `.severino/operations.json`; capability without operation fails)
 (`included` | `non-goal` | `later`), `reason` (required for non-goal/later),
+write cells also `postSuccess` (`{nextAction, landing: "next-action"}` —
+landed on directly, no intermediate screen — or `{nextAction: null,
+reason}` when no follow-up step exists; gate-enforced),
 `risk` (required for later), and `evidence` (required for included: test,
 live journey, screenshot, export artifact, console view, or audit entry).
 Vague evidence such as "works" or "tested" is invalid (gate-enforced:
@@ -60,6 +63,10 @@ For each core entity and actor, decide explicitly:
   lives (screen -> control -> role -> state); the primary action of each core
   screen is visible in the first viewport on mobile, in thumb reach, never
   buried in a menu; no visible action refuses for the role seeing it.
+- **Post-action trajectory:** every write's aftermath — transition,
+  intermediate state, natural next action direct (no dead home/list, no
+  empty-as-loading collection, mic dictates to editable text, known data
+  shown not prefilled for re-confirm).
 - **Feedback and notices:** each message type classified (transient /
   standing condition / field error / blocking decision) with its component
   per `docs/ux-system.md`; worst-case stacked notices inside the

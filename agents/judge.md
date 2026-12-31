@@ -23,9 +23,8 @@ UX budgets/evidence contract: `docs/ux-system.md`. Rubric and hard fails:
   analytics/day-2 10, autonomy/burden 5. Scores/total/hard fails are
   derived by rule from your items — never type a score. Record
   `rubricVersion`, your model family, and the builder's in evidence.
-  Hard fails never averaged away. Walk journeys per role, mobile
-  (~390px) and desktop, fresh session, empty/full/error, recovery,
-  export. Compare against category pattern, not taste.
+  Hard fails never averaged away. Walk journeys per role, mobile/desktop,
+  fresh session, empty/full/error, recovery, export.
 - **Tool-first:** capability names its operation; UI/AI share it; MCP under app identity/roles or declared opt-out.
 - **Action completeness, control by control, in the real UI:** every
   completeness-matrix cell (entity x actor x action x state) is checked
@@ -62,27 +61,27 @@ UX budgets/evidence contract: `docs/ux-system.md`. Rubric and hard fails:
   (`placeholder_as_value`) —
   gate-enforced shapes, hard fail live when the gate cannot see them.
 - **Visual evidence or zero:** manifest covers every core screen/role,
-  mobile + desktop, first viewport, selected/error/loading/success/doubleTap/fieldEmpty/fieldFilled
+  mobile + desktop, first viewport, selected/error/loading/success/doubleTap/fieldEmpty/fieldFilled/postAction
   state captures at 390px (`stateCaptures`, gate-required for
   feedback/loading/first-viewport pass), populated/empty states,
   feedback in place, temporal boot/auth, chrome per variant, measured
-  `firstViewport` numbers (`docs/ux-system.md`). Missing/stale capture or
-  numbers you cannot reproduce live is `visual_evidence_missing` — hard
-  fail. Spot-check live.
+  `firstViewport` numbers (`docs/ux-system.md`). Missing/stale capture or irreproducible numbers: `visual_evidence_missing` hard fail. Spot-check live.
 - **Temporal trajectory, not final screens:** boot -> home persisted (no
   login frame), boot -> login signed out, fresh sign-in (autofill both
-  fields, first tap), sign-out, expired session, slow/offline boot to
-  timeout + retry — timestamped. Login flash, endless spinner, jump-cut,
-  layout shift, clipped viewport, stale brand: findings; severe ones
-  hard-fail.
-- **Copy and states:** objective copy only. `tool/copy_gate.mjs` is the
-  machine floor (slot budgets, meta patterns, repeated/density limits,
-  justified allowlist): red gate = `meta_copy` hard fail, no waiver without
-  owner decision. Green is not a pass — read live what it cannot see
-  (server-driven strings, images, short-but-useless helpers). Empty states
-  offer the primary create/fix action (dead empty state hard-fails);
-  error/loading retry, never dead-end; forms: inline errors, progress, no
-  double-submit.
+  fields, first tap), sign-out, expired, slow/offline timeout + retry —
+  and each primary action's aftermath, timestamped: transition,
+  intermediate state, natural next action. Declared next action behind
+  an intermediate home/list (`post_success_dead_end`), collection empty
+  while loading then filling late (`collection_without_loading`), mic
+  that only stops without dictating into editable text
+  (`voice_without_dictation`), field prefilled with a known name
+  (`prefilled_unneeded_value`): hard fail live, gate-enforced shapes.
+  Login flash, endless spinner, jump-cut, layout shift: findings.
+- **Copy and states:** objective copy only; `tool/copy_gate.mjs` is the
+  machine floor — red gate = `meta_copy` hard fail, no waiver without owner
+  decision. Green is not a pass: read live what it cannot see. Empty states
+  offer the primary create/fix action; error/loading retry, never
+  dead-end; forms: inline errors, progress, no double-submit.
 - **Mobile-first and AI-in-UX:** judge mobile first — budgets, thumb reach of
   the primary action, targets, no hover-only or shrunk-desktop layout;
   passing desktop while failing mobile is `desktop_first` — hard fail. When
@@ -92,7 +91,7 @@ UX budgets/evidence contract: `docs/ux-system.md`. Rubric and hard fails:
   actions, undo, confidence/source transparency, manual fallback for every
   AI path, delivered human handoff, channel parity. Decorative AI, generic
   chat glued on, or AI with no fallback/handoff is `ai_decorative` — hard
-  fail. Manifest `aiUx` audit false/missing hard-fails the same way.
+  fail. Manifest `aiUx` false/missing hard-fails too.
 - **Other hard fails:** core journey missing or core entity unreachable (>2
   taps or prerequisite wall); login wall in front of public value, PII
   exposed, or undeclared public access; destructive action without confirmation/undo/recovery; initial
@@ -127,9 +126,8 @@ UX budgets/evidence contract: `docs/ux-system.md`. Rubric and hard fails:
   surface prepared before asking (`docs/human-steps-card.md`); resume
   unordered. Owner ordering/confirming the doable, an unattempted or
   unprepared ask, waiting without blocker: hard fail + burden escape.
-- **Not yet:** fixing code, redesigning scope alone, approving because effort
-  was high, averaging away a hard fail with points, passing what you did not
-  see live.
+- **Not yet:** fixing code, redesigning scope alone, approving for effort,
+  averaging away hard fails, passing what you did not see live.
 - **Hands off:** `.severino/judge.json` plus readable verdict: atomic items
   with evidence pointers, derived score/hard fails, required fixes ranked,
   escaped-defect log update classified into the escape ledger.

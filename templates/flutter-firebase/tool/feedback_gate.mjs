@@ -85,6 +85,26 @@
 //     anonymous). Honest shapes: persistent labelText + example
 //     hint marked Ex./e.g./example domain, format pattern hint
 //     (DD/MM/YYYY), search hint naming the action.
+//   post_success_dead_end — completeness declares a natural next
+//     action after a write (cell.postSuccess.nextAction), but the
+//     success path navigates to home/list/root (or delays behind a
+//     timer/intermediate screen) instead of landing directly on that
+//     next action. Register -> home -> wait -> next step shipped
+//     because trajectory evidence stopped at boot/auth and static
+//     states; the seconds after the primary action were unjudged.
+//   collection_without_loading — a Stream/FutureBuilder rendering a
+//     list/collection with no waiting branch (ConnectionState,
+//     hasData, skeleton): loading renders as empty, then items pop
+//     in. Empty is a state, not a loading indicator.
+//   voice_without_dictation — a mic/voice control that only toggles
+//     recording/listening state with no transcription path into an
+//     editable text field (and no voice-note send path): the mic
+//     stops, nothing was dictated.
+//   prefilled_unneeded_value — a field prefilled from a known name
+//     (displayName/fullName/name) or a bare person-name literal the
+//     user never asked to confirm: known data is shown, not re-asked
+//     as an editable value. Editing an existing record's own field
+//     (widget.initial*, existing.*) passes.
 //   feedback_kind_mismatch / feedback_kind_ignored — success copy
 //     rendered with error kind/styling or error copy with success
 //     kind; and the showAppFeedback definition ignoring `kind`
@@ -216,7 +236,7 @@ function stripMapperCalls(text) {
 
 const ERROR_NAME = String.raw`(?:e|err|error|exception|ex|failure|snapshot\.error|\w*[Ee]xception\w*|\w*[Ee]rror\w*)`;
 
-export function analyzeFeedbackSource(source, file = 'lib/page.dart') {
+export function analyzeFeedbackSource(source, file = 'lib/page.dart', options = {}) {
   let text = maskComments(source);
   // The mapper definition itself reads error.code/message: blank its
   // body (the one sanctioned door), keep line numbers intact.
@@ -640,6 +660,77 @@ export function analyzeFeedbackSource(source, file = 'lib/page.dart') {
         `field prefilled with "${value}" — example text in the value is indistinguishable from entered data; empty value + label + marked example hint`);
   }
 
+  // --- post-action trajectory --------------------------------------
+  // Owner escape 2026-12-31: after registering an item the app
+  // returned to an intermediate home, the list appeared late with no
+  // loading state, and only then came the next action that should
+  // have been direct; a mic only stopped without dictating; a field
+  // was prefilled with an unneeded name. Temporal evidence covered
+  // boot/auth, state captures covered static states — the trajectory
+  // after the primary action was nobody's job.
+  const nextActions = (options.nextActions ?? [])
+    .map((n) => String(n).toLowerCase()).filter(Boolean);
+  if (nextActions.length) {
+    const tokenHit = (span) => nextActions.some((n) =>
+      span.toLowerCase().includes(n) ||
+      span.toLowerCase().includes(n.replace(/[^a-z0-9]+/g, '')));
+    for (const [name, m] of methods) {
+      const body = m.body;
+      const writeAt = body.search(/\bawait\b[^;]*(?:\.(?:add|update|set|commit)\s*\(|\b(?:save|register|create|submit|record)\w*\s*\()/);
+      if (writeAt < 0) continue;
+      const after = body.slice(writeAt);
+      const homeNav = after.match(
+        /\bNavigator\.(?:pop|popUntil)\s*\(|\b(?:Navigator\.(?:push|pushNamed|pushReplacement|pushReplacementNamed)|context\.(?:push|pushNamed|go|goNamed))\s*(?:<[^;(){}]*>)?\s*\([^)]*['"]\/(?:home|list|index)?['"]/);
+      const directNext = [...after.matchAll(
+        /\b(?:Navigator\.(?:push|pushNamed|pushReplacement|pushReplacementNamed)|context\.(?:push|pushNamed|go|goNamed)|openOnce)\s*(?:<[^;(){}]*>)?\s*\(([^;]*)/g)]
+        .some((x) => tokenHit(x[1])) ||
+        /\bactionLabel\s*:\s*['"][^'"]*['"]/.test(after) && tokenHit(after);
+      const delayedNext = /\b(?:Future\.delayed|Timer)\s*\(/.test(after) &&
+        [...after.matchAll(/\b(?:Navigator\.\w+|context\.\w+)\s*(?:<[^;(){}]*>)?\s*\(([^;]*)/g)]
+          .some((x) => tokenHit(x[1]));
+      if ((homeNav && !directNext) || delayedNext)
+        fail('post_success_dead_end', m.index,
+          `${name} succeeds then ${delayedNext && !homeNav ? 'delays' : 'navigates to home/list'} instead of landing directly on the declared next action (${nextActions.join(', ')}) — no intermediate dead screen between the primary action and its natural next step`);
+    }
+  }
+  // Collection rendered with no waiting branch: loading looks empty.
+  for (const m of code.matchAll(/\b(StreamBuilder|FutureBuilder)\s*(?:<[^;(){}]*>)?\s*\(/g)) {
+    const open = code.indexOf('(', m.index);
+    const span = code.slice(m.index, spanEnd(code, open));
+    const rendersCollection = /\b(?:ListView|GridView|CustomScrollView|SliverList)\b/.test(span) ||
+      /\.docs\b/.test(span) || /snapshot\.data/.test(span);
+    const waitingBranch = /ConnectionState\.waiting|!snapshot\.hasData|snapshot\.hasData\s*\?|LoadingSkeleton|CircularProgressIndicator|LinearProgressIndicator|[Ss]keleton|[Ss]himmer/.test(span);
+    if (rendersCollection && !waitingBranch)
+      fail('collection_without_loading', m.index,
+        `${m[1]} renders a collection with no waiting/loading branch — loading must show skeleton/loading in final layout, never an empty list that fills late`);
+  }
+  if (/\b(?:snapshot\.data|data)\??\.docs\s*\?\?\s*(?:const\s*)?\[\]/.test(code) &&
+      !/ConnectionState\.waiting|LoadingSkeleton|[Ss]keleton/.test(code))
+    fail('collection_without_loading',
+      code.search(/\.docs\s*\?\?\s*(?:const\s*)?\[\]/),
+      'collection defaults to [] while loading with no skeleton — empty is not loading');
+  // Mic that only toggles state: no dictation into editable text and
+  // no voice-note send path.
+  const micAt = text.search(/\bIcons\.mic(?:_none|_off)?\b|\bSpeechToText\b|\bspeech_to_text\b|\bstartListening\b/);
+  if (micAt >= 0) {
+    const dictates = /(?:recognizedWords|transcript|dictat\w*)/i.test(text) &&
+      /\b\w+\.text\s*=/.test(text);
+    const voiceNote = /\b(?:send|upload)\w*(?:Audio|Voice|Recording)\w*\s*\(/i.test(text);
+    if (!dictates && !voiceNote)
+      fail('voice_without_dictation', micAt,
+        'microphone/voice control with no transcription path into an editable field (and no voice-note send) — a mic that only starts/stops dictates nothing');
+  }
+  // Prefilled known name: shown data re-asked as an editable value.
+  for (const m of text.matchAll(
+      /\bTextEditingController\s*\(\s*text\s*:\s*([^,)]+)|\binitialValue\s*:\s*([^,)]+)/g)) {
+    const expr = (m[1] ?? m[2] ?? '').trim();
+    if (/^(?:widget\.initial|existing\.|initial\w*$)/.test(expr)) continue;
+    if (/\.(?:displayName|fullName|name)\s*$/.test(expr) ||
+        /^['"][A-ZÀ-Þ][a-zà-ÿ]+['"]$/.test(expr))
+      fail('prefilled_unneeded_value', m.index,
+        `field prefilled with ${expr} — a known name the user does not need to confirm/edit is shown as data, not prefilled as a value; start empty or edit the record's own field`);
+  }
+
   // --- unlabeled_control --------------------------------------------
   for (const m of text.matchAll(
       /\b(IconButton|PopupMenuButton(?:<[^>]*>)?|FloatingActionButton)\s*\(/g)) {
@@ -880,11 +971,32 @@ export function analyzeFeedbackSource(source, file = 'lib/page.dart') {
   });
 }
 
+export function declaredNextActions(matrix) {
+  const out = [];
+  for (const cell of matrix?.cells ?? []) {
+    if (cell?.status !== 'included') continue;
+    const next = cell.postSuccess?.nextAction;
+    if (typeof next === 'string' && next.trim()) out.push(next.trim());
+    else if (next && typeof next === 'object')
+      for (const k of ['action', 'route', 'label'])
+        if (typeof next[k] === 'string' && next[k].trim())
+          out.push(next[k].trim());
+  }
+  return out;
+}
+
 export function checkFeedbackGate(root) {
   const failures = [];
+  let nextActions = [];
+  const matrixPath = join(root, '.severino/completeness.json');
+  if (existsSync(matrixPath)) {
+    try { nextActions = declaredNextActions(
+      JSON.parse(readFileSync(matrixPath, 'utf8'))); } catch { /* matrix gate owns invalid JSON */ }
+  }
   for (const p of walk(join(root, 'lib'))) {
     const rel = relative(root, p).split(sep).join('/');
-    failures.push(...analyzeFeedbackSource(readFileSync(p, 'utf8'), rel));
+    failures.push(...analyzeFeedbackSource(
+      readFileSync(p, 'utf8'), rel, { nextActions }));
   }
   // Theme-pinned tap targets: Material defaults leave text/segmented
   // buttons and chips at 32-40dp, so the theme file must pin 48dp for

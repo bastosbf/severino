@@ -31,6 +31,7 @@ function root() {
     'evidence/state-double-tap.png': 'png-double-tap',
     'evidence/state-field-empty.png': 'png-field-empty',
     'evidence/state-field-filled.png': 'png-field-filled',
+    'evidence/state-post-action.png': 'png-post-action',
   };
   for (const [name, content] of Object.entries(files)) {
     mkdirSync(join(dir, dirname(name)), { recursive: true });
@@ -68,6 +69,7 @@ const good = () => ({
       doubleTap: { screenshotPath: 'evidence/state-double-tap.png', sha256: sha('png-double-tap') },
       fieldEmpty: { screenshotPath: 'evidence/state-field-empty.png', sha256: sha('png-field-empty') },
       fieldFilled: { screenshotPath: 'evidence/state-field-filled.png', sha256: sha('png-field-filled') },
+      postAction: { screenshotPath: 'evidence/state-post-action.png', sha256: sha('png-post-action') },
     },
   },
   trajectory: {
@@ -251,6 +253,9 @@ test('feedback/loading pass requires per-state captures at 390px', () => {
   assert.deepEqual([...req], ['stateCaptures']);
   const missing = good(); delete missing.stateCaptures.states.error;
   assert.ok(check(missing).some((f) => /state_evidence_missing/.test(f)));
+  const noPost = good(); delete noPost.stateCaptures.states.postAction;
+  assert.ok(check(noPost).some((f) => /postAction/.test(f)),
+    'post-action trajectory capture is required, not inferred');
   const wide = good(); wide.stateCaptures.width = 1280;
   assert.ok(check(wide).some((f) => /state_evidence_missing/.test(f)));
 });

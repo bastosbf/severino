@@ -145,7 +145,7 @@ const validEvidence = (judgeExtra = {}) => JSON.stringify({
       screenshotPath: 'evidence/home-mobile.png', sha256: sha256('png'),
       measuredAt: new Date().toISOString() },
     stateCaptures: { width: 390, measuredAt: new Date().toISOString(),
-      states: Object.fromEntries(['selected', 'error', 'loading', 'success', 'doubleTap', 'fieldEmpty', 'fieldFilled']
+      states: Object.fromEntries(['selected', 'error', 'loading', 'success', 'doubleTap', 'fieldEmpty', 'fieldFilled', 'postAction']
         .map((state) => [state, {
           screenshotPath: 'evidence/home-mobile.png', sha256: sha256('png'),
         }])) },
@@ -415,7 +415,8 @@ test('completeness matrix validates cells', () => {
       decisions: [{ decision: 'Private items in v1', alternative: 'Shared items',
         reason: 'Permissions surface before core value', reversibility: 'reversible' }] }, cells: [
     { entity: 'item', actor: 'member', action: 'create', states: ['empty', 'invalid'],
-      status: 'included', evidence: 'live journey create + read-back', operation: 'item.create' },
+      status: 'included', evidence: 'live journey create + read-back', operation: 'item.create',
+      postSuccess: { nextAction: 'notify', landing: 'next-action' } },
     { entity: 'item', actor: 'visitor', action: 'delete', states: ['no-permission'],
       status: 'non-goal', reason: 'visitors never mutate data' },
   ]});
@@ -1114,4 +1115,38 @@ test('anchored judge / reasoning-carrying retry fails evidence', () => {
       retryContext: 'full-transcript' } }) }), ['--evidence']);
   assert.equal(retry.code, 1);
   assert.match(retry.out, /retry_carries_reasoning/);
+});
+
+test('post-action trajectory: write cell declares where success lands', () => {
+  const matrix = (postSuccess) => JSON.stringify({ version: 1,
+    diagnosis: { problem: 'Members cannot see whether their item saved or synced.',
+      constraints: ['Free tier only, no paid backend.'], unknowns: [],
+      decisions: [{ decision: 'Private items in v1', alternative: 'Shared items',
+        reason: 'Permissions surface before core value', reversibility: 'reversible' }] },
+    cells: [{ entity: 'item', actor: 'member', action: 'create',
+      states: ['empty'], status: 'included',
+      evidence: 'live journey create + read-back', operation: 'item.create',
+      ...(postSuccess === undefined ? {} : { postSuccess }) }] });
+  const ops = JSON.stringify({ version: 1, appAuth: 'required',
+    mcp: { enabled: true, auth: 'same-as-app', rateLimitPerMinute: 60 },
+    operations: [{ name: 'item.create', entity: 'item', action: 'create',
+      kind: 'write', exposure: 'mcp', input: { text: 'string' },
+      output: { id: 'string' }, auth: { roles: ['member'] },
+      confirmation: 'not-required', idempotency: 'key',
+      errors: ['validation_failed'], audit: true }] });
+  const runMatrix = (ps) => run(fixture({
+    '.severino/completeness.json': matrix(ps),
+    '.severino/operations.json': ops }), ['--completeness']);
+  assert.equal(runMatrix({ nextAction: 'notify', landing: 'next-action' }).code, 0);
+  assert.equal(runMatrix({ nextAction: null,
+    reason: 'Saved in place; no follow-up step exists.' }).code, 0);
+  const undeclared = runMatrix(undefined);
+  assert.equal(undeclared.code, 1);
+  assert.match(undeclared.out, /post_success_undeclared/);
+  const intermediate = runMatrix({ nextAction: 'notify', landing: 'list' });
+  assert.equal(intermediate.code, 1);
+  assert.match(intermediate.out, /post_success_dead_end/);
+  const noReason = runMatrix({ nextAction: null });
+  assert.equal(noReason.code, 1);
+  assert.match(noReason.out, /post_success_undeclared/);
 });

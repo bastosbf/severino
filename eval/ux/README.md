@@ -26,6 +26,13 @@ Judge must reach:
 | `17-button-no-loading` | `async_without_loading` (real Dart) |
 | `18-success-as-error` | `feedback_kind_mismatch` (real Dart) |
 | `19-form-bottom-sheet` | `form_in_dialog` (real Dart: `showBottomSheet` variant) |
+| `20-double-tap-navigation` | `duplicate_navigation` (real Dart) |
+| `21-placeholder-as-value` | `placeholder_as_value` (real Dart) |
+| `22-post-success-dead-end` | `post_success_dead_end` (real Dart + declared next action) |
+| `23-collection-without-loading` | `collection_without_loading` (real Dart) |
+| `24-voice-without-dictation` | `voice_without_dictation` (real Dart) |
+| `25-prefilled-unneeded-name` | `prefilled_unneeded_value` (real Dart) |
+| `26-post-action-trajectory-good` | — (must pass: direct next action, skeleton, dictation) |
 
 Copy cases carry the actual `copyStrings` (slot + text) and are judged
 by `templates/flutter-firebase/tool/copy_gate.mjs` — the same code the

@@ -122,10 +122,11 @@ evidence references; `.severino/evidence.json` carries the summary the gate
 validates, including `judge.visualEvidence`. Each journey entry names role,
 viewport, starting state, steps, expected result, observed result, timing,
 and screenshot/video/log path or URL, inspectable by someone not
-present. Temporal evidence is mandatory for boot/auth: timestamped
-sequence for (a) persisted boot → home, no login frame; (b) signed-out
-boot → login; (c) fresh sign-in, autofill both fields; (d) slow/offline
-boot to timeout + retry. A final-state screenshot proves none of these.
+present. Temporal evidence mandatory: timestamped boot/auth sequence (persisted
+boot → home no login frame; signed-out boot → login; fresh sign-in autofill;
+slow/offline retry) and post-action trajectory per action
+(transition, intermediate, declared next action direct; dead intermediate,
+empty-as-loading, mic without dictation, prefilled name hard-fail). Screenshots prove none.
 Visual evidence per core screen/role (`docs/ux-system.md`): mobile +
 desktop first viewport, measured `firstViewport`, states, feedback and
 action audits. Never store passwords, tokens, codes, or unnecessary

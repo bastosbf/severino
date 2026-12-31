@@ -511,3 +511,78 @@ test('hint doing the label job fails; honest placeholder passes', () => {
     `Widget b(c) => TextField(decoration: InputDecoration(labelText: 'Note', hintText: 'Write something...'));`,
   ]) assert.deepEqual(kinds(src).filter((k) => k.startsWith('placeholder')), [], src);
 });
+
+// Owner escape 2026-12-31: post-action trajectory was unjudged —
+// register -> intermediate home -> late list without loading -> only
+// then the natural next action; mic only stopped; name prefilled.
+test('post-success dead end fails; direct next action passes', () => {
+  const opts = { nextActions: ['notify'] };
+  const dead = `Future<void> _save() async { _busy = true;
+      try { await ref.add(x); Navigator.pop(c); }
+      catch (e) { showAppError(c, e); } }
+    Widget b(c) => FilledButton(onPressed: _save, child: Text('Save'));`;
+  const home = dead.replace('Navigator.pop(c)',
+    "Navigator.pushNamed(c, '/home')");
+  const delayed = `Future<void> _save() async { _busy = true;
+      try { await ref.add(x);
+        await Future.delayed(Duration(seconds: 2));
+        Navigator.pushNamed(c, '/notify'); }
+      catch (e) { showAppError(c, e); } }
+    Widget b(c) => FilledButton(onPressed: _save, child: Text('Save'));`;
+  for (const src of [dead, home, delayed])
+    assert.ok(analyzeFeedbackSource(src, 'lib/x.dart', opts)
+      .some((f) => f.includes('post_success_dead_end')), src);
+  const direct = `Future<void> _save() async { _busy = true;
+      try { await ref.add(x);
+        await openOnce(c, 'notify',
+          () => Navigator.pushNamed(c, '/notify')); }
+      catch (e) { showAppError(c, e); } }
+    Widget b(c) => FilledButton(onPressed: _save, child: Text('Save'));`;
+  assert.deepEqual(analyzeFeedbackSource(direct, 'lib/x.dart', opts), []);
+  // No declared next action: returning to the list is a decision the
+  // matrix owns (postSuccess), not this gate's guess.
+  assert.ok(!kinds(dead).includes('post_success_dead_end'));
+});
+
+test('collection without loading branch fails; skeleton passes', () => {
+  for (const src of [
+    `Widget b(c) => StreamBuilder(stream: s, builder: (c, snapshot) =>
+       ListView(children: [for (final d in snapshot.data?.docs ?? [])
+         Text(d.id)]));`,
+    `Widget b(c) => FutureBuilder(future: f, builder: (c, snapshot) =>
+       ListView.builder(itemCount: snapshot.data?.length ?? 0,
+         itemBuilder: (c, i) => Text('x')));`,
+  ]) assert.ok(kinds(src).includes('collection_without_loading'), src);
+  assert.deepEqual(kinds(
+    `Widget b(c) => StreamBuilder(stream: s, builder: (c, snapshot) {
+       if (!snapshot.hasData) return const LoadingSkeleton();
+       return ListView(children: const []); });`), []);
+});
+
+test('mic without dictation fails; dictation/voice-note passes', () => {
+  assert.ok(kinds(
+    `Widget b(c) => IconButton(tooltip: 'Voice', icon: Icon(Icons.mic),
+       onPressed: () { _listening = !_listening; });`)
+    .includes('voice_without_dictation'));
+  for (const src of [
+    `void _d() { _speech.listen(onResult: (r) {
+       _note.text = r.recognizedWords; }); }
+     Widget b(c) => IconButton(tooltip: 'Dictate',
+       icon: Icon(Icons.mic), onPressed: _d);`,
+    `void _send() { sendVoiceRecording(_file); }
+     Widget b(c) => IconButton(tooltip: 'Voice note',
+       icon: Icon(Icons.mic), onPressed: _send);`,
+  ]) assert.ok(!kinds(src).includes('voice_without_dictation'), src);
+});
+
+test('prefilled known name fails; empty/edit-own-field passes', () => {
+  for (const src of [
+    `final _name = TextEditingController(text: user.displayName);`,
+    `Widget b(c) => TextFormField(initialValue: member.name);`,
+    `final _name = TextEditingController(text: 'Maria');`,
+  ]) assert.ok(kinds(src).includes('prefilled_unneeded_value'), src);
+  for (const src of [
+    `final _name = TextEditingController();`,
+    `final _t = TextEditingController(text: widget.initialTitle);`,
+  ]) assert.ok(!kinds(src).includes('prefilled_unneeded_value'), src);
+});

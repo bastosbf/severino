@@ -112,14 +112,18 @@ Required per core screen and role that sees it differently:
 - Temporal sequence for boot/auth: boot -> home (persisted session, no
   login frame), boot -> login (signed out), fresh sign-in, sign-out,
   expired session, slow/offline boot timeout + retry. Timestamped frames.
+- Post-action trajectory per primary action (`postAction` capture):
+  transition, intermediate state, natural next action landed on directly.
+  Declared next action behind an intermediate home/list
+  (`post_success_dead_end`), collection empty while loading
+  (`collection_without_loading`), mic without dictation into editable
+  text (`voice_without_dictation`), known name prefilled for re-confirm
+  (`prefilled_unneeded_value`): hard fails (gate).
 - Feedback states: each notice/snackbar/dialog type the screen can show,
   captured in place, proving the first-viewport budget with notices active.
-- Browser chrome per hostname/tenant variant: tab title, favicon legible at
-  16px, transparent background, light/dark.
+- Browser chrome per variant: tab title, favicon legible at 16px, light/dark.
 - Manifest entry per capture: `screen`, `role`, `viewport`, `state`,
-  `screenshot` path/URL, and measured `firstViewport`
-  (`chromePct`, `noticePct`, `primaryContentPct`, `primaryActionVisible`),
-  plus `feedback` audit (`maxStackedNotices`, `transientAsBanner`).
+  `screenshot`, measured `firstViewport`, `feedback` audit.
 
 A screen missing from the manifest, a missing viewport/state, or a budget
 number over ceiling is a Judge hard fail (`visual_evidence_missing`,
@@ -220,6 +224,9 @@ for what regexes cannot see, but no longer carries the boundary alone.
   cheap phone; first screen loads only what it renders.
 - Optimistic feedback for safe writes with rollback + transient error on
   failure; never a spinner where the result is predictable.
+- Aftermath is designed: success lands on the declared next action (matrix
+  `postSuccess`) or declared landing — never a dead
+  intermediate screen, a late-filling empty list, or a delayed next step.
 
 ## Accessibility floor
 

@@ -5,6 +5,19 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ## [Unreleased]
 
+- Post-action UX trajectory (2026-12-31). Owner-found escape: register
+  -> intermediate home -> late list without loading -> only then the
+  next action; mic that only stopped; known name prefilled. Temporal
+  UX now covers the primary action's aftermath, not just boot/auth:
+  matrix write cells declare `postSuccess` (next action landed on
+  directly, or null + reason), feedback gate fails
+  `post_success_dead_end`, `collection_without_loading`,
+  `voice_without_dictation`, `prefilled_unneeded_value` (seeded
+  mutants, honest shapes pass), `stateCaptures` requires timed
+  `postAction`, eval/ux cases 22-26. Judge feedback/loading tightened,
+  same points, comparability declared.
+  Record: `benchmark/results/2026-12-31-mutation-ux-post-action-trajectory.md`.
+
 - Briefing validation round 3 (2026-12-31): three holes closed
   executable, two items rejected as duplicates/no-design. Consumed
   MCP/tool servers must be declared (`.severino/mcp-servers.json`,

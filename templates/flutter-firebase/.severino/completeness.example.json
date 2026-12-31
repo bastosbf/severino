@@ -28,7 +28,11 @@
         "note.delete",
         "note.restore",
         "note.list"
-      ]
+      ],
+      "postSuccess": {
+        "nextAction": null,
+        "reason": "Note saved in place; list with undo is the landing, no follow-up step exists."
+      }
     },
     {
       "entity": "note",

@@ -796,6 +796,23 @@ if (wantCompleteness || existsSync(completenessPath)) {
               && !existsSync(join(root, ev)))
             fail(`${at}: evidence '${ev}' does not exist in repo — included cell without its artifact`);
         }
+        // Post-action trajectory (owner escape 2026-12-31): a write
+        // cell declares where success lands. A declared natural next
+        // action must be landed on directly — intermediate home/list
+        // is a dead screen (post_success_dead_end, feedback gate).
+        // No next action is a decision with a reason, not an omission.
+        if (cell?.status === 'included' &&
+            /create|register|add|save|submit|record|invite|approve/i
+              .test(cell.action ?? '')) {
+          const ps = cell.postSuccess;
+          if (!ps || typeof ps !== 'object')
+            fail(`${at}: write cell needs postSuccess {nextAction, landing} or {nextAction: null, reason} — where success lands is designed, not discovered (post_success_undeclared)`);
+          else if (ps.nextAction) {
+            if (ps.landing !== 'next-action')
+              fail(`${at}: postSuccess.nextAction '${ps.nextAction}' with landing '${ps.landing}' — declared next action is landed on directly, no intermediate screen (post_success_dead_end)`);
+          } else if (typeof ps.reason !== 'string' || ps.reason.trim().length < 10)
+            fail(`${at}: postSuccess.nextAction null needs a reason — no next step is a decision (post_success_undeclared)`);
+        }
         if (cell?.status === 'non-goal' && !cell.reason)
           fail(`${at}: non-goal cell needs reason`);
         if (cell?.status === 'later' && (!cell.reason || !cell.risk))

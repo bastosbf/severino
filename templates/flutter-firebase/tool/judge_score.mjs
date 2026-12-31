@@ -33,6 +33,14 @@
 // read/write beyond the declaration, or public data without one, fails.
 // Same items/points/hard fails, totals comparable; an earlier fail for
 // a legitimate declared public app may pass now, declared here.
+// feedback_system/loading_error_retry pass conditions tightened
+// 2026-12-31 (post-action trajectory): stateCaptures also requires
+// postAction; post_success_dead_end (declared next action behind an
+// intermediate home/list), collection_without_loading (empty-as-
+// loading), voice_without_dictation, and prefilled_unneeded_value
+// fail feedback/loading. Same items/points/hard fails, totals
+// comparable; an earlier pass through a dead intermediate screen
+// may not pass now, declared here.
 // Evidence condition tightened 2026-12-31: judge.independence blind
 // first pass required (judge_anchored); same items/points, totals
 // comparable, earlier evidence without it may fail now, declared.
