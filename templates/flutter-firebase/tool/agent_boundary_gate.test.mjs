@@ -92,6 +92,42 @@ test('model_pin_review: undeclared, expired, distant, intro-priced pins fail', (
     /no parseable reviewBy/);
 });
 
+test('mcp_server_declaration: undeclared, unpinned, literal secret fail', () => {
+  const cfg = (srv) => JSON.stringify({ mcpServers: { files: srv } });
+  const undeclared = { ...clean, '.mcp.json': cfg({ command: 'npx', args: ['-y', 'mcp-files-kit'] }) };
+  assert.match(run(undeclared).join('\n'), /mcp_server_undeclared/);
+  const decl = (patch = {}) => JSON.stringify({ servers: [{
+    name: 'files', package: '@modelcontextprotocol/server-filesystem',
+    version: '1.2.3', source: 'official-registry', ...patch }] });
+  const pinned = { ...clean,
+    '.mcp.json': cfg({ command: 'npx', args: ['-y', '@modelcontextprotocol/server-filesystem@1.2.3'] }),
+    '.severino/mcp-servers.json': decl() };
+  assert.deepEqual(run(pinned), []);
+  const latest = { ...pinned,
+    '.mcp.json': cfg({ command: 'npx', args: ['-y', '@modelcontextprotocol/server-filesystem@latest'] }) };
+  assert.match(run(latest).join('\n'), /mcp_server_unpinned/);
+  const searched = { ...pinned, '.severino/mcp-servers.json': decl({ source: 'web-search' }) };
+  assert.match(run(searched).join('\n'), /not provenance/);
+  const secret = { ...pinned, '.mcp.json': cfg({ command: 'npx',
+    args: ['-y', '@modelcontextprotocol/server-filesystem@1.2.3'],
+    env: { API_TOKEN: 'literal-value' } }) };
+  assert.match(run(secret).join('\n'), /mcp_secret_literal/);
+  const placeholder = { ...pinned, '.mcp.json': cfg({ command: 'npx',
+    args: ['-y', '@modelcontextprotocol/server-filesystem@1.2.3'],
+    env: { API_TOKEN: '${API_TOKEN}' } }) };
+  assert.deepEqual(run(placeholder), []);
+});
+
+test('model_alias_routed: floating alias and routed default fail', () => {
+  const alias = { ...clean, 'lib/ai.dart': "const model = 'gemini-flash-latest';" };
+  assert.match(run(alias).join('\n'), /model_pin_review/);
+  const declaredAlias = { ...alias, '.severino/model-pins.json': JSON.stringify({ pins: [{
+    id: 'gemini-flash-latest', reviewBy: '2027-02-01', priceBasis: 'standard' }] }) };
+  assert.match(run(declaredAlias).join('\n'), /model_alias_routed/);
+  const routed = { ...clean, 'lib/ai.dart': "final cfg = {'model': 'auto'};" };
+  assert.match(run(routed).join('\n'), /model_alias_routed/);
+});
+
 test('analytics_declaration: undeclared event/identifier, spam, PII fail', () => {
   const app = { ...clean,
     'lib/main.dart': "FirebaseAnalytics.instance.logEvent(name: 'item_created');" };

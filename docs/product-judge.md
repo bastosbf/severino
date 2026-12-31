@@ -1,11 +1,8 @@
 # Product/UX Judge
 
-The Judge is Severino's independent product verdict: complete product or
-working slice. The builder never judges its own build; a green checklist
-can still fail. The owner tests only when the Judge passes — an
-owner-found hole after handover is a process FAIL (escaped defect).
+The Judge is Severino's independent product verdict. The builder never judges its own build; a green checklist can still fail. An owner-found hole after handover is a process FAIL.
 
-UX budgets: `docs/ux-system.md`; seeded cases: `eval/ux/`.
+UX budgets: `docs/ux-system.md`.
 
 ## Rubric (100)
 
@@ -31,7 +28,10 @@ autonomy): each item `pass`/`fail`/`na` with evidence pointer, `na` only
 where allowed. Scores/total/hard fails are derived by that versioned rule;
 the gate recomputes and fails divergent values, missing/unknown items,
 nonexistent evidence paths, `evidenceSha256` mismatches. Evidence records
-`rubricVersion`, Judge and builder model families. Item changes bump it.
+`rubricVersion`, Judge and builder model families, and `independence`:
+blind first pass recorded (`firstPassRecordedAt`) before exposure to
+builder/Tester/Reviewer verdicts (`judge_anchored`); retries declare
+`retryContext: answer-and-error-only` (`retry_carries_reasoning`). Item changes bump it.
 
 ## Hard fails
 

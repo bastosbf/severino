@@ -123,7 +123,10 @@ grep -rn -e YOUR_FIREBASE_PROJECT_ID -e REPLACE_ME -e severino_app -e "Severino 
       CI secrets declared in `.severino/credentials.json` (name + least
       scope, agent access none/ephemeral); any hardcoded model ID declared
       in `.severino/model-pins.json` (`reviewBy` ≤180 days, non-intro
-      `priceBasis`). Gate-enforced (`tool/agent_boundary_gate.mjs`).
+      `priceBasis`, no routed/floating alias); consumed MCP/tool servers
+      declared pinned in `.severino/mcp-servers.json` (official/vendor/local
+      source, no literal secret in config env). Gate-enforced
+      (`tool/agent_boundary_gate.mjs`).
       (Analyzer *infos* do not block a first deploy — see
       `analysis_options.yaml` — but errors do; fix errors, don't silence
       them wholesale.)
@@ -170,3 +173,5 @@ grep -rn -e YOUR_FIREBASE_PROJECT_ID -e REPLACE_ME -e severino_app -e "Severino 
       verification visit (console → Analytics Realtime/DebugView),
       owner shown where metrics live, and the Tester E2E gate runs
       before anyone says "done".
+
+- Operations registry: `.severino/operations.json` declares every capability as a named operation; MCP on by design under app identity/roles, opt-out only declared owner reason (gate-enforced).

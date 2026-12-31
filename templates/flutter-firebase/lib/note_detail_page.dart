@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'analytics.dart';
 import 'note_editor_page.dart';
+import 'operations/note_operations.dart';
 import 'shell/app_feedback.dart';
 import 'shell/app_states.dart';
 
@@ -24,12 +25,11 @@ class NoteDetailPage extends StatefulWidget {
 class _NoteDetailPageState extends State<NoteDetailPage> {
   bool _busy = false;
 
-  DocumentReference<Map<String, dynamic>> get _note =>
+  CollectionReference<Map<String, dynamic>> get _notes =>
       FirebaseFirestore.instance
           .collection('users')
           .doc(widget.user.uid)
-          .collection('notes')
-          .doc(widget.noteId);
+          .collection('notes');
 
   void _back(BuildContext context) {
     if (Navigator.canPop(context)) {
@@ -51,7 +51,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
     if (text == null || text.isEmpty || !mounted) return;
     setState(() => _busy = true);
     try {
-      await _note.update({'text': text});
+      await NoteOperations(_notes).update(widget.noteId, text);
       if (context.mounted) showAppFeedback(context, 'Note saved.');
     } catch (e) {
       if (context.mounted) showAppError(context, e);
@@ -84,7 +84,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
     if (confirmed != true || !context.mounted) return;
     setState(() => _busy = true);
     try {
-      await _note.delete();
+      await NoteOperations(_notes).delete(widget.noteId);
     } catch (e) {
       if (context.mounted) showAppError(context, e);
       return;
@@ -101,7 +101,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
       onAction: () async {
         setState(() => _busy = true);
         try {
-          await _note.set(data);
+          await NoteOperations(_notes).restore(widget.noteId, data);
           if (context.mounted) showAppFeedback(context, 'Note restored.');
         } catch (e) {
           if (context.mounted) showAppError(context, e);

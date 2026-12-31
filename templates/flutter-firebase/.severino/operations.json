@@ -1,0 +1,196 @@
+{
+  "version": 1,
+  "implementationPaths": [
+    "lib/operations/",
+    "lib/membership.dart"
+  ],
+  "operations": [
+    {
+      "name": "note.list",
+      "entity": "note",
+      "action": "list",
+      "kind": "read",
+      "exposure": "mcp",
+      "input": {
+        "query": "string?"
+      },
+      "output": {
+        "notes": "array"
+      },
+      "auth": {
+        "roles": [
+          "member"
+        ]
+      },
+      "confirmation": "not-required",
+      "idempotency": "not-applicable",
+      "errors": [
+        "permission_denied"
+      ],
+      "audit": false
+    },
+    {
+      "name": "note.create",
+      "entity": "note",
+      "action": "create",
+      "kind": "write",
+      "exposure": "mcp",
+      "input": {
+        "text": "string"
+      },
+      "output": {
+        "id": "string"
+      },
+      "auth": {
+        "roles": [
+          "member"
+        ]
+      },
+      "confirmation": "not-required",
+      "idempotency": "key",
+      "errors": [
+        "validation_failed",
+        "permission_denied"
+      ],
+      "audit": true
+    },
+    {
+      "name": "note.update",
+      "entity": "note",
+      "action": "update",
+      "kind": "write",
+      "exposure": "mcp",
+      "input": {
+        "id": "string",
+        "text": "string"
+      },
+      "output": {
+        "id": "string"
+      },
+      "auth": {
+        "roles": [
+          "member"
+        ]
+      },
+      "confirmation": "not-required",
+      "idempotency": "natural",
+      "errors": [
+        "not_found",
+        "validation_failed",
+        "permission_denied"
+      ],
+      "audit": true
+    },
+    {
+      "name": "note.delete",
+      "entity": "note",
+      "action": "delete",
+      "kind": "write",
+      "exposure": "mcp",
+      "sensitive": true,
+      "input": {
+        "id": "string"
+      },
+      "output": {
+        "id": "string"
+      },
+      "auth": {
+        "roles": [
+          "member"
+        ]
+      },
+      "confirmation": "required",
+      "idempotency": "natural",
+      "errors": [
+        "not_found",
+        "permission_denied"
+      ],
+      "audit": true
+    },
+    {
+      "name": "note.restore",
+      "entity": "note",
+      "action": "restore",
+      "kind": "write",
+      "exposure": "mcp",
+      "input": {
+        "id": "string"
+      },
+      "output": {
+        "id": "string"
+      },
+      "auth": {
+        "roles": [
+          "member"
+        ]
+      },
+      "confirmation": "not-required",
+      "idempotency": "natural",
+      "errors": [
+        "not_found",
+        "permission_denied"
+      ],
+      "audit": true
+    },
+    {
+      "name": "account.profile",
+      "entity": "account",
+      "action": "profile",
+      "kind": "write",
+      "exposure": "mcp",
+      "input": {
+        "displayName": "string?"
+      },
+      "output": {
+        "uid": "string"
+      },
+      "auth": {
+        "roles": [
+          "member",
+          "admin"
+        ]
+      },
+      "confirmation": "not-required",
+      "idempotency": "natural",
+      "errors": [
+        "validation_failed",
+        "permission_denied"
+      ],
+      "audit": true
+    },
+    {
+      "name": "account.manage_staff",
+      "entity": "account",
+      "action": "manage-staff",
+      "kind": "write",
+      "exposure": "mcp",
+      "sensitive": true,
+      "input": {
+        "uid": "string",
+        "role": "string"
+      },
+      "output": {
+        "uid": "string"
+      },
+      "auth": {
+        "roles": [
+          "admin"
+        ]
+      },
+      "confirmation": "required",
+      "idempotency": "natural",
+      "errors": [
+        "not_found",
+        "last_admin",
+        "permission_denied"
+      ],
+      "audit": true
+    }
+  ],
+  "appAuth": "required",
+  "mcp": {
+    "enabled": true,
+    "auth": "same-as-app",
+    "rateLimitPerMinute": 60
+  }
+}

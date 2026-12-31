@@ -25,6 +25,7 @@ import { checkFeedbackGate } from './feedback_gate.mjs';
 import { checkReferenceData } from './reference_data_gate.mjs';
 import { checkAgentBoundaries } from './agent_boundary_gate.mjs';
 import { checkPublicApp } from './public_app_gate.mjs';
+import { checkOperationRegistry } from './operation_registry_gate.mjs';
 import { deriveJudgeScore, RUBRIC_VERSION } from './judge_score.mjs';
 import { validateHumanSteps } from './human_steps_gate.mjs';
 import { validatePreservation } from './preservation_gate.mjs';
@@ -63,6 +64,7 @@ const SKIP_FILES = new Set([
   'tool/reference_data_gate.mjs', 'tool/reference_data_gate.test.mjs',
   'tool/agent_boundary_gate.mjs', 'tool/agent_boundary_gate.test.mjs',
   'tool/public_app_gate.mjs', 'tool/public_app_gate.test.mjs',
+  'tool/operation_registry_gate.mjs', 'tool/operation_registry_gate.test.mjs',
   'tool/collect_reference_data.mjs', 'tool/collect_reference_data.test.mjs',
 ]);
 const TEXT_EXT = /\.(dart|ya?ml|json|md|html|js|mjs|ts|txt|rules|gradle|properties)$/i;
@@ -799,8 +801,13 @@ if (wantCompleteness || existsSync(completenessPath)) {
         if (cell?.status === 'later' && (!cell.reason || !cell.risk))
           fail(`${at}: later cell needs reason and risk`);
       });
+      // Tool-first: included capability -> named operation shared by
+      // UI and AI; MCP is a declared binding, never the default.
+      checkOperationRegistry(root, fail, { matrix });
     }
   }
+} else if (existsSync(join(root, '.severino/operations.json'))) {
+  checkOperationRegistry(root, fail, {});
 }
 
 // --- 5c. Human steps: autonomy contract, fail-closed when recorded --------
@@ -941,6 +948,21 @@ if (wantEvidence || wantBrowserProof ||
       };
       if (judge.rubricVersion !== RUBRIC_VERSION)
         fail(`evidence: judge.rubricVersion must be ${RUBRIC_VERSION} (atomic items, derived score)`);
+      // Blind first pass (anchoring): a prior verdict/reasoning seen
+      // before judging collapses independent verification. The Judge
+      // records its first pass before exposure to builder/Tester/
+      // Reviewer verdicts; retries carry answer + error only, never
+      // prior reasoning.
+      const ind = judge.independence ?? {};
+      if (ind.blindFirstPass !== true ||
+          ind.sawPriorVerdictBeforeFirstPass !== false ||
+          !Number.isFinite(Date.parse(ind.firstPassRecordedAt ?? '')))
+        fail('evidence: judge.independence must record blindFirstPass true, sawPriorVerdictBeforeFirstPass false, firstPassRecordedAt — verdict recorded before exposure to builder/Tester/Reviewer conclusions (judge_anchored)');
+      if (ind.firstPassEvidence)
+        checkPointer(ind.firstPassEvidence, ind.firstPassEvidenceSha256,
+          'judge.independence.firstPassEvidence');
+      if ((judge.retries ?? 0) > 0 && ind.retryContext !== 'answer-and-error-only')
+        fail('evidence: judge retry must declare independence.retryContext answer-and-error-only — prior reasoning in a retry anchors the correction (retry_carries_reasoning)');
       if (!judge.modelFamily || !judge.builderModelFamily)
         fail('evidence: judge.modelFamily and judge.builderModelFamily required — Judge calibration needs both families recorded');
       const derived = deriveJudgeScore(judge.items);

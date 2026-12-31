@@ -302,7 +302,13 @@
     ],
     "aiFirst": false,
     "aiAssistant": false,
-    "escapedDefects": []
+    "escapedDefects": [],
+    "independence": {
+      "blindFirstPass": true,
+      "sawPriorVerdictBeforeFirstPass": false,
+      "firstPassRecordedAt": "",
+      "retryContext": "answer-and-error-only"
+    }
   },
   "humanSteps": [
     {

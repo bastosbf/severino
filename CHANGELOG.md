@@ -5,6 +5,32 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ## [Unreleased]
 
+- Briefing validation round 3 (2026-12-31): three holes closed
+  executable, two items rejected as duplicates/no-design. Consumed
+  MCP/tool servers must be declared (`.severino/mcp-servers.json`,
+  exact pinned version, official/vendor/local source, no literal
+  secret in config env — `mcp_server_undeclared`/`mcp_server_unpinned`/
+  `mcp_secret_literal`). Floating/routed model aliases fail
+  (`model_alias_routed`) beyond the pin rule. Judge evidence requires
+  a recorded blind first pass before builder/Tester/Reviewer verdicts
+  (`judge_anchored`); retries carry answer+error only
+  (`retry_carries_reasoning`). Lab-attack item duplicates the
+  credential-scope boundary; regulation item changes no design.
+  Record: `benchmark/results/2026-12-31-briefing-validation.md`.
+
+- Tool-first, MCP by design (2026-12-31). Owner-found hole: AI-first
+  was canon, but no boundary made every service a tool for the AI —
+  assistant was a conditional module, matrix cells named no operation,
+  template UI wrote Firestore directly. Now every capability is a named
+  operation in `.severino/operations.json` (schema, auth,
+  sensitive-confirmation, idempotency, typed errors, audit), matrix
+  cells name their operation, UI/AI share the operation, UI-only write
+  bypass fails. MCP is the registry binding, on by design under the
+  app's own identity/roles/permissions (public app: declared public
+  reads, authenticated writes); opt-out only as declared owner
+  decision. Gate `tool/operation_registry_gate.mjs` with seeded
+  mutants; template notes refactored through `lib/operations/`.
+
 - Briefing validation round 2 (2026-12-30): duplicates declared, three
   holes closed executable. Interactive assistant UI must be declared
   (`interactiveUi` in `.severino/ai-assistant.json`; enabled needs text

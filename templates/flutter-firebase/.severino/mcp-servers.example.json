@@ -1,0 +1,10 @@
+{
+  "servers": [
+    {
+      "name": "example",
+      "package": "@scope/server-example",
+      "version": "0.0.0",
+      "source": "official-registry"
+    }
+  ]
+}

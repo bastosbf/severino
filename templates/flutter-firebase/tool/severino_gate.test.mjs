@@ -164,6 +164,9 @@ const validEvidence = (judgeExtra = {}) => JSON.stringify({
       { route: '/items', interactiveMs: 1800 }] },
   judge: { verdict: 'pass', rubricVersion: RUBRIC_VERSION,
     modelFamily: 'family-a', builderModelFamily: 'family-b',
+    independence: { blindFirstPass: true,
+      sawPriorVerdictBeforeFirstPass: false,
+      firstPassRecordedAt: new Date().toISOString() },
     items: atomicItems, total: 100,
     scores: { completeness: 25, ux: 20, statesRecovery: 10,
       accessibilityResponsiveness: 10, securityData: 15, performance: 5,
@@ -412,11 +415,16 @@ test('completeness matrix validates cells', () => {
       decisions: [{ decision: 'Private items in v1', alternative: 'Shared items',
         reason: 'Permissions surface before core value', reversibility: 'reversible' }] }, cells: [
     { entity: 'item', actor: 'member', action: 'create', states: ['empty', 'invalid'],
-      status: 'included', evidence: 'live journey create + read-back' },
+      status: 'included', evidence: 'live journey create + read-back', operation: 'item.create' },
     { entity: 'item', actor: 'visitor', action: 'delete', states: ['no-permission'],
       status: 'non-goal', reason: 'visitors never mutate data' },
   ]});
-  assert.equal(run(fixture({ '.severino/completeness.json': good }), ['--completeness']).code, 0);
+  assert.equal(run(fixture({ '.severino/completeness.json': good,
+    '.severino/operations.json': JSON.stringify({ version: 1, appAuth: 'required', mcp: { enabled: true, auth: 'same-as-app', rateLimitPerMinute: 60 }, operations: [
+      { name: 'item.create', entity: 'item', action: 'create', kind: 'write',
+        exposure: 'mcp', input: { text: 'string' }, output: { id: 'string' },
+        auth: { roles: ['member'] }, confirmation: 'not-required', idempotency: 'key',
+        errors: ['validation_failed'], audit: true }] }) }), ['--completeness']).code, 0);
   const bad = JSON.stringify({ version: 1, cells: [
     { entity: 'item', actor: 'member', action: 'export', states: ['empty'], status: 'later' },
   ]});
@@ -1089,4 +1097,21 @@ test('briefing 2026-12-30: spec without diagnosis/design lines fails', () => {
       decisions: [{ decision: 'Private first', reason: 'Smaller',
         reversibility: 'reversible' }] } }) }), ['--completeness']);
   assert.equal(noAlt.code, 1); assert.match(noAlt.out, /decision \+ alternative/);
+});
+
+test('anchored judge / reasoning-carrying retry fails evidence', () => {
+  const anchored = run(fixture({ '.severino/evidence.json': validEvidence({
+    independence: { blindFirstPass: false,
+      sawPriorVerdictBeforeFirstPass: true,
+      firstPassRecordedAt: new Date().toISOString() } }) }), ['--evidence']);
+  assert.equal(anchored.code, 1);
+  assert.match(anchored.out, /judge_anchored/);
+  const retry = run(fixture({ '.severino/evidence.json': validEvidence({
+    retries: 1,
+    independence: { blindFirstPass: true,
+      sawPriorVerdictBeforeFirstPass: false,
+      firstPassRecordedAt: new Date().toISOString(),
+      retryContext: 'full-transcript' } }) }), ['--evidence']);
+  assert.equal(retry.code, 1);
+  assert.match(retry.out, /retry_carries_reasoning/);
 });

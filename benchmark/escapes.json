@@ -589,6 +589,20 @@
       "regressionTest": "templates/flutter-firebase/tool/public_app_gate.test.mjs",
       "status": "closed",
       "note": "Owner decision after revalidation with main gates: a public optional-login app with public data and a simple admin (last-admin guard) failed the membership-model accounts checks and public-read open-rules check, plus shape false positives (localized not-found copy, multi-site hosting array). Login-optional/public was already canon, but the gate had no declared exception shape, so a legitimate app could not enter CI. Closed 2026-12-29: .severino/public-app.json declared exception gate-enforced in tool/public_app_gate.mjs (public read only on declared collections with fields/justification and no personal data, simple admin with last-admin guard + closed claim, writes admin/validated; public/anonymous write, undeclared public read, reopenable claim, escalation, drift fail; no declaration = full model), localized not-found and hosting-array shapes accepted with seeded cases, Judge auth_matches_data clarified same points."
+    },
+    {
+      "id": "esc-2026-12-31-capability-not-a-tool",
+      "date": "2026-12-31",
+      "escapeClass": "capability_not_a_tool",
+      "severity": "high",
+      "foundBy": "owner",
+      "priorGate": "docs/modules/conversational-assistant.md (conditional module) + completeness matrix",
+      "ownerNamedBefore": true,
+      "repeatedForGate": true,
+      "repeatedForOwner": true,
+      "regressionTest": "templates/flutter-firebase/tool/operation_registry_gate.test.mjs",
+      "status": "closed",
+      "note": "Owner: AI-first was canon but no boundary made every service a tool for the AI; assistant was a conditional module with per-feature tools, matrix cells named no operation, template UI wrote Firestore directly, MCP nowhere. Closed 2026-12-31: tool-first operation registry (.severino/operations.json) gate-enforced \u2014 schema/auth/sensitive-confirmation/idempotency/typed errors/audit per operation, matrix cell names operation, UI-only write bypass fails, template notes refactored through lib/operations/. MCP on by design under the app's own identity/roles/permissions (owner correction: app with auth, MCP has the same auth; public app declared public reads + authenticated writes); divergent MCP roles, MCP without app auth, and absence without declared owner opt-out fail."
     }
   ]
 }

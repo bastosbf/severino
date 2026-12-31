@@ -7,7 +7,7 @@ not a non-goal unless it says so.
 
 ## Cell contract
 
-Each cell has: `entity`, `actor`, `action`, `states`, `status`
+Each cell has: `entity`, `actor`, `action`, `states`, `status`, and included cells name their named operation(s) in `operation` (tool-first registry `.severino/operations.json`; capability without operation fails)
 (`included` | `non-goal` | `later`), `reason` (required for non-goal/later),
 `risk` (required for later), and `evidence` (required for included: test,
 live journey, screenshot, export artifact, console view, or audit entry).

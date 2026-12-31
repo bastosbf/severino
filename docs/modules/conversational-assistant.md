@@ -43,6 +43,8 @@
 | Draft title/summary in the user's words | Confirmation state, idempotent execution |
 | Proposing a structured action draft | Audit log, rate/cost caps, timeouts |
 
+Assistant actions are the app's named operations (`.severino/operations.json`, exposure `assistant`/`mcp`): the assistant proposes an operation call, never a parallel write path; UI and AI execute the same operation with the same auth/confirmation/idempotency/audit. MCP is that registry's binding, on by design under the app's own identity/roles/permissions (public app: declared public reads, authenticated writes); opt-out is a declared owner decision, not the default.
+
 Every turn, the model returns a structured draft — intent, fields,
 confidence, evidence references — never free-form side effects. Code
 validates the draft against schema, tenant, role, and current state;

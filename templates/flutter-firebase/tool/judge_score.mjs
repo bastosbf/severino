@@ -33,6 +33,9 @@
 // read/write beyond the declaration, or public data without one, fails.
 // Same items/points/hard fails, totals comparable; an earlier fail for
 // a legitimate declared public app may pass now, declared here.
+// Evidence condition tightened 2026-12-31: judge.independence blind
+// first pass required (judge_anchored); same items/points, totals
+// comparable, earlier evidence without it may fail now, declared.
 // category reweighted, comparability with v1 totals broken): binary items with evidence pointers;
 // category scores and total are DERIVED by this rule, never typed by the
 // model. Changing items/points requires a rubricVersion bump — old

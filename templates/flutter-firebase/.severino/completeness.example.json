@@ -21,7 +21,14 @@
         "offline"
       ],
       "status": "included",
-      "evidence": "live journey: create, edit, delete with undo"
+      "evidence": "live journey: create, edit, delete with undo",
+      "operation": [
+        "note.create",
+        "note.update",
+        "note.delete",
+        "note.restore",
+        "note.list"
+      ]
     },
     {
       "entity": "note",
@@ -33,7 +40,14 @@
         "error"
       ],
       "status": "included",
-      "evidence": "live journey + exported JSON opened"
+      "evidence": "live journey + exported JSON opened",
+      "operation": [
+        "note.create",
+        "note.update",
+        "note.delete",
+        "note.restore",
+        "note.list"
+      ]
     },
     {
       "entity": "account",
@@ -44,7 +58,11 @@
         "invalid"
       ],
       "status": "included",
-      "evidence": "recovery email triggered and completed live"
+      "evidence": "recovery email triggered and completed live",
+      "operation": [
+        "account.profile",
+        "account.manage_staff"
+      ]
     },
     {
       "entity": "account",
@@ -56,7 +74,11 @@
         "last-admin"
       ],
       "status": "included",
-      "evidence": "rules tests: claim, invite, revoke, last-admin, audit; live Admin journey"
+      "evidence": "rules tests: claim, invite, revoke, last-admin, audit; live Admin journey",
+      "operation": [
+        "account.profile",
+        "account.manage_staff"
+      ]
     },
     {
       "entity": "account",
@@ -67,7 +89,11 @@
         "full"
       ],
       "status": "included",
-      "evidence": "admin JSON export opened; export audited"
+      "evidence": "admin JSON export opened; export audited",
+      "operation": [
+        "account.profile",
+        "account.manage_staff"
+      ]
     },
     {
       "entity": "note",

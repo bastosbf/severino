@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'analytics.dart';
 import 'deep_link.dart';
 import 'note_editor_page.dart';
+import 'operations/note_operations.dart';
 import 'shell/app_feedback.dart';
 import 'shell/app_states.dart';
 import 'shell/navigation_guard.dart';
@@ -56,8 +57,7 @@ class _NotesPageState extends State<NotesPage> {
     if (text == null || text.isEmpty) return;
     setState(() => _busy = true);
     try {
-      await _notes
-          .add({'text': text, 'createdAt': FieldValue.serverTimestamp()});
+      await NoteOperations(_notes).create(text);
       await AppAnalytics.current.noteCreated();
       if (mounted) showAppFeedback(context, 'Note saved.');
     } catch (e) {
@@ -75,7 +75,7 @@ class _NotesPageState extends State<NotesPage> {
     if (text == null || text.isEmpty) return;
     setState(() => _busy = true);
     try {
-      await doc.reference.update({'text': text});
+      await NoteOperations(_notes).update(doc.id, text);
       if (mounted) showAppFeedback(context, 'Note saved.');
     } catch (e) {
       if (mounted) showAppError(context, e);
@@ -108,7 +108,7 @@ class _NotesPageState extends State<NotesPage> {
     final data = doc.data();
     setState(() => _busy = true);
     try {
-      await doc.reference.delete();
+      await NoteOperations(_notes).delete(doc.id);
     } catch (e) {
       if (mounted) showAppError(context, e);
       return;
@@ -124,10 +124,7 @@ class _NotesPageState extends State<NotesPage> {
       onAction: () async {
         setState(() => _busy = true);
         try {
-          await _notes.add({
-            'text': data['text'],
-            'createdAt': data['createdAt'] ?? FieldValue.serverTimestamp(),
-          });
+          await NoteOperations(_notes).restoreAsNew(data);
           if (mounted) showAppFeedback(context, 'Note restored.');
         } catch (e) {
           if (mounted) showAppError(context, e);

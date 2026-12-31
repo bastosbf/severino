@@ -19,6 +19,12 @@
 //    success metric); user IDs/properties and device identifiers
 //    (fingerprinting) fail unless declared with purpose. Hidden
 //    collection is the defect, declared minimal collection is not.
+// 5. mcp_server_declaration: a tool/MCP server config executes
+//    third-party code at agent startup. Every configured server is
+//    declared in .severino/mcp-servers.json (exact pinned version,
+//    official/vendor/local source — never a search-suggested package
+//    name); unpinned/latest installs and literal secrets in config
+//    env fail. No config, no burden.
 // 4. model_pin_review: a hardcoded model ID in app code is a pin
 //    with an expiry. It must be declared in .severino/model-pins.json
 //    with a reviewBy date (not past, horizon <= 180 days) and a
@@ -126,6 +132,8 @@ export function checkAgentBoundaries(root, { now = Date.now() } = {}) {
       fail(`model_pin_review: pin '${pin.id}' reviewBy ${pin.reviewBy} is past — vendor deprecation/price dates do not wait; re-review or re-pin`);
     else if (reviewBy - now > 180 * 24 * 3600 * 1000)
       fail(`model_pin_review: pin '${pin.id}' reviewBy ${pin.reviewBy} is over 180 days out — that is not a review date, it is forgetting with a date`);
+    if (/-(latest|auto)$/.test(pin?.id ?? ''))
+      fail(`model_pin_review: pin '${pin.id}' is a floating/routed alias (model_alias_routed) — served and billed model can change under the name; pin the exact model ID`);
     if (!['standard', 'free-tier', 'owner-key'].includes(pin?.priceBasis))
       fail(`model_pin_review: pin '${pin?.id ?? '?'}' priceBasis must be standard|free-tier|owner-key — introductory/preview pricing never anchors architecture or cost claims`);
   }
@@ -135,9 +143,53 @@ export function checkAgentBoundaries(root, { now = Date.now() } = {}) {
     if (!scanDirs.some((d) => r.startsWith(d))) continue;
     if (/\.test\.mjs$/.test(r) || r === 'tool/agent_boundary_gate.mjs') continue;
     if (!/\.(dart|js|mjs|ts|json|html)$/.test(r)) continue;
+    for (const m of text(p).matchAll(/['"]?(?:model|modelId|model_id)['"]?\s*[:=]\s*['"](auto|default|latest)['"]/g))
+      fail(`model_pin_review: routed model alias '${m[1]}' in ${r} (model_alias_routed) — an alias serves/bills an unnamed model; pin the exact ID in .severino/model-pins.json`);
     for (const m of text(p).matchAll(MODEL_ID))
       if (!pins.has(m[1]))
         fail(`model_pin_review: hardcoded model ID '${m[1]}' in ${r} with no .severino/model-pins.json entry (reviewBy + priceBasis) — pins expire on vendor schedules`);
+  }
+
+  // --- 5. Declared MCP/tool servers, pinned, no literal secrets ---------
+  const MCP_CONFIGS = ['.mcp.json', 'mcp.json', '.cursor/mcp.json',
+    '.vscode/mcp.json', '.claude/mcp.json'];
+  const mcpConfigs = MCP_CONFIGS.filter((c) => existsSync(join(root, c)));
+  if (mcpConfigs.length) {
+    const decl = readJson(root, '.severino/mcp-servers.json', failures, 'mcp_server_declaration');
+    const declared = new Map((Array.isArray(decl?.servers) ? decl.servers : [])
+      .map((s) => [s?.name, s]));
+    if (!decl)
+      fail('mcp_server_declaration: MCP/tool server config present with no .severino/mcp-servers.json — a configured server runs third-party code at agent startup; declare name, exact version, and official/vendor/local source (mcp_server_undeclared)');
+    for (const cfgRel of mcpConfigs) {
+      const cfg = readJson(root, cfgRel, failures, 'mcp_server_declaration');
+      const servers = cfg?.mcpServers ?? cfg?.servers ?? {};
+      for (const [name, srv] of Object.entries(servers)) {
+        const d = declared.get(name);
+        if (!d) {
+          if (decl) fail(`mcp_server_declaration: server '${name}' in ${cfgRel} not declared in .severino/mcp-servers.json (mcp_server_undeclared)`);
+          continue;
+        }
+        if (!['official-registry', 'vendor', 'local'].includes(d.source))
+          fail(`mcp_server_declaration: server '${name}' source must be official-registry|vendor|local — a package name found by search is not provenance (mcp_server_unpinned)`);
+        const cmd = [srv?.command ?? '', ...(Array.isArray(srv?.args) ? srv.args : [])].join(' ');
+        if (/\b(curl|wget)\b[^|]*\|\s*(sh|bash)/.test(cmd))
+          fail(`mcp_server_declaration: server '${name}' installs by piping a download into a shell (mcp_server_unpinned)`);
+        if (srv?.url) {
+          if (!/^https:\/\//.test(srv.url) || d.url !== srv.url)
+            fail(`mcp_server_declaration: remote server '${name}' url must be https and match its declaration (mcp_server_undeclared)`);
+        } else if (/(^|\s)(npx|bunx|uvx|pipx|pnpm\s+dlx|yarn\s+dlx)(\s|$)/.test(cmd)) {
+          if (!/^\d+\.\d+\.\d+/.test(d.version ?? '') || !d.package ||
+              !cmd.includes(`${d.package}@${d.version}`) &&
+              !cmd.includes(`${d.package}==${d.version}`))
+            fail(`mcp_server_declaration: server '${name}' must install its declared package at an exact pinned version (package@x.y.z), never latest/range/search-suggested (mcp_server_unpinned)`);
+        } else if (d.source !== 'local')
+          fail(`mcp_server_declaration: server '${name}' runs a local command but is not declared source=local (mcp_server_undeclared)`);
+        for (const [k, v] of Object.entries(srv?.env ?? {}))
+          if (/(TOKEN|KEY|SECRET|PASSWORD)/i.test(k) && typeof v === 'string' &&
+              v && !/^\$\{[^}]+\}$/.test(v))
+            fail(`mcp_server_declaration: server '${name}' env ${k} holds a literal secret in config (mcp_secret_literal) — reference the vault/CI secret by placeholder, never the value`);
+      }
+    }
   }
 
   // --- 4. Declared analytics collection, no hidden identifiers ------------
