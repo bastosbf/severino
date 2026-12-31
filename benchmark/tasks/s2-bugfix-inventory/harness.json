@@ -1,0 +1,1 @@
+{"protected_files": ["test_inventory_public.py"], "public_test_module": "test_inventory_public", "user_prompt": "The starter files are in your workspace. Fix the bugs in inventory.py, add regression tests in a new test file, and verify with run_tests before finishing."}

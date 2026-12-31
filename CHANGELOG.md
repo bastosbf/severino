@@ -5,6 +5,15 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ## [Unreleased]
 
+- Harness A/D/S + S-tier round 2 (2026-12-31, owner-approved, no
+  release): benchmark harness no longer names retired skills; conditions
+  A pure / D boundaries-only / S simplified Severino with loaded-words
+  and input/output token metering, 429 hard stop. Round stopped by
+  daily free-model quota after 3 scored runs (S s2 10/11 70.2k tokens,
+  S s1 9/16 159.4k, A s2 10/11 44.9k; D n=0, no condition n=3). Phase 3
+  retirement not justified, not executed. Record:
+  `benchmark/results/2026-12-31-simplification-experiment-round2.md`.
+
 - Simplification phases 1-2 (2026-12-31, owner-approved, no release):
   invest in boundaries, cut prose. `AGENTS.md` 1,198 -> 767 words (cap
   800), skill listing ~515 -> 260 est. tokens (app session 167; meta

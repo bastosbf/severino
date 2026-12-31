@@ -1,0 +1,1 @@
+{"protected_files": ["test_expenses_public.py"], "public_test_module": "test_expenses_public", "user_prompt": "The starter files are in your workspace. Build expenses.py to the contract in README.md, add your own tests in a new test file, and verify with run_tests before finishing."}

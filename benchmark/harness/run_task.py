@@ -17,11 +17,25 @@ def build_prompt(task_dir, condition, repo_root):
             if name.endswith(".py"):
                 parts += [f"\n--- starter/{name} ---", "```python",
                           read(os.path.join(starter, name)), "```"]
-    if condition in ("B", "C"):
-        for skill in ("debug-failure", "implement-feature", "write-tests"):
-            p = os.path.join(repo_root, "skills", skill, "SKILL.md")
-            if os.path.exists(p):
-                parts += [f"\n--- skill: {skill} ---", read(p)]
+    loads = {"A": (),
+             "D": ("docs/boundaries/core.md", "docs/boundaries/execution.md"),
+             "S": ("AGENTS.md", "docs/boundaries/core.md",
+                   "docs/boundaries/execution.md", "agents/implementer.md",
+                   "agents/tester.md")}
+    for rel in loads[condition]:
+        p = os.path.join(repo_root, rel)
+        if not os.path.isfile(p):
+            raise RuntimeError(f"condition {condition} load missing: {rel}")
+        parts += [f"\n--- {rel} ---", read(p)]
+    if condition == "S":
+        listing = []
+        for name in sorted(os.listdir(os.path.join(repo_root, "skills"))):
+            sp = os.path.join(repo_root, "skills", name, "SKILL.md")
+            if os.path.isfile(sp):
+                m = re.search(r"^description:\s*(.+)$", read(sp)[:2000], re.M)
+                listing.append(f"- {name}: {m.group(1).strip() if m else ''}")
+        parts += ["\n--- skill listing (bodies load on trigger) ---",
+                  "\n".join(listing)]
     return "\n".join(parts)
 
 def call_model(base_url, api_key, model, prompt):
@@ -61,7 +75,7 @@ def main():
     ap.add_argument("--task", required=True)
     ap.add_argument("--model", required=True)
     ap.add_argument("--base-url", default="https://openrouter.ai/api/v1")
-    ap.add_argument("--condition", choices=["A", "B", "C"], default="A")
+    ap.add_argument("--condition", choices=["A", "D", "S"], default="A")
     ap.add_argument("--hidden-tests", default="")
     ap.add_argument("--target-file", default="inventory.py")
     ap.add_argument("--run-index", type=int, default=1)

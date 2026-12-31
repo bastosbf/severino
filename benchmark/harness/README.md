@@ -14,8 +14,8 @@ python3 run_task.py \
 ```
 
 What it does:
-1. Builds the prompt from the task brief (+ starter code; + skills for
-   condition B; condition C multi-agent is not in v1 of the harness).
+1. Builds the prompt from the task brief (+ starter code; condition loads
+   below).
 2. Calls the model once (temperature 0), timing wall-clock and reading token
    usage from the response.
 3. Extracts the returned code file, runs public tests and (if provided)
@@ -35,6 +35,14 @@ key. Native tool calling, with a ```tool JSON-block fallback.
 
 ```bash
 python3 run_loop.py --task ../tasks/s2-bugfix-inventory \
-  --model nvidia/nemotron-3.5-lightning:free --condition B \
+  --model nvidia/nemotron-3.5-lightning:free --condition S \
   --hidden-tests /path/outside/repo/test_hidden.py
 ```
+
+Conditions (simplification experiment, 2026-12-31): `A` pure agent (brief
+only); `D` boundaries only (`docs/boundaries/core.md` + `execution.md`, no
+skills, no agent prose); `S` simplified Severino (AGENTS.md + D loads +
+implementer/tester agents + current skill listing, bodies on trigger only).
+The listing is built from `skills/*/SKILL.md` frontmatter, so retired skills
+cannot re-enter. Runs meter loaded words and input/output tokens; HTTP 429
+is a hard stop, never retried. Dry check: `python3 test_conditions.py`.
