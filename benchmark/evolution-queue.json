@@ -59,6 +59,14 @@
    "source": "audit",
    "state": "published",
    "ownerStep": "agent, daily evolution loop under standing owner approval 2027-01-01"
+  },
+  {
+   "evidence": "owner escape 2027-01-01, generic proposal approved by owner for daily loop queue: reference to an already-registered entity accepted free text, allowing links to nonexistent records; fix pattern is search/select from real records",
+   "id": "evo-existing-entity-reference",
+   "nextAction": "validate and implement executable gate: Judge/UX fails free-text reference to registered entity; completeness matrix case linking nonexistent entity impossible in UI and rejected on write; forgery mutants (selector replaced by text field, write accepts id outside registry) must kill gate; inline creation only as declared exception; classify escape ledger class in triage",
+   "ownerStep": "agent, daily evolution loop 2027-01-02 under standing owner approval 2027-01-01",
+   "source": "owner-escape",
+   "state": "candidate"
   }
  ],
  "rule": "One queue: candidate -> validating -> gated -> evaluating -> awaiting-owner -> published | rejected | blocked. Rejected/blocked carry reason; blocked carries exact unblock; awaiting-owner carries prepared lot. Gate: tool/evolution_gate.mjs.",
