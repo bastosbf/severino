@@ -5,6 +5,19 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ## [Unreleased]
 
+- Gate propagation (2027-01-01, daily evolution loop, no release):
+  audit 2026-12-30 proposal 1 — version stamp
+  `.severino/gate-version.json` (gateVersion + sha256 per gate file)
+  and read-only migration dry-run
+  (`templates/flutter-firebase/tool/migration_dry_run.mjs`) listing
+  missing/new declarations and drifted/missing gate files before
+  gates are copied into an app; severino gate enforces a present
+  stamp fail-closed (stale/drifted/missing), absent stamp passes as
+  legacy. Anti-drift test: every `.severino/*.json` a gate reads must
+  be in the migration report. Severinify runs the dry-run first.
+  Plugin 0.2.4. Record:
+  `benchmark/results/2027-01-01-gate-propagation.md`.
+
 - Tier routing + continuous evolution (2027-01-01, no release;
   standing owner approval for the daily evolution loop): round-3 data routes context by tier —
   light tasks index+gates only (<=300 loaded words, full prose

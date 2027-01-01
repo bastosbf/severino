@@ -46,13 +46,11 @@
    "state": "evaluating"
   },
   {
-   "evidence": "benchmark/results/2026-12-31-simplification-proposal.md",
+   "evidence": "benchmark/results/2027-01-01-gate-propagation.md",
    "id": "evo-gate-propagation",
-   "lot": "audit 2026-12-30 proposal 1, no release",
-   "nextAction": "version stamp in .severino/ + migration dry-run in severinify, fixture-proven",
-   "ownerStep": "agent prepares lot; publishes without release under standing daily-loop approval once gated/check-green",
+   "ownerStep": "agent, daily evolution loop under standing owner approval 2027-01-01",
    "source": "audit",
-   "state": "awaiting-owner"
+   "state": "published"
   }
  ],
  "rule": "One queue: candidate -> validating -> gated -> evaluating -> awaiting-owner -> published | rejected | blocked. Rejected/blocked carry reason; blocked carries exact unblock; awaiting-owner carries prepared lot. Gate: tool/evolution_gate.mjs.",

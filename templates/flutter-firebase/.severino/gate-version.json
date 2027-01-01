@@ -1,0 +1,24 @@
+{
+  "gateVersion": "2027-01-01.1",
+  "stampedAt": "2027-01-01",
+  "files": {
+    "agent_boundary_gate.mjs": "868997bccf0eb167ac1e173a829c42c0a8301a6f3a875b1bd977675105dd166a",
+    "ai_assistant_gate.mjs": "0589725f350f30bdef016f8253604559862a0fc535189f6f20eba7ae08645f45",
+    "browser_evidence_gate.mjs": "42fa9ea362547c0a9972ed1a183f4a0e0ad327e5df5a0ea29c8c747e287c5275",
+    "collect_reference_data.mjs": "95dfec25b4778c27e496a35821a95e0be8c22f51eb4dfc34bf9e54fad16c8f77",
+    "copy_gate.mjs": "96a0e195db654067b8dc92c7c10c84dfde1c6dd04a6d88b01602b709bbfe8e36",
+    "data_safety_gate.mjs": "08c21e3e561858a5d9f57947625a8ffa553f35f9fa6291105704860f105a48a2",
+    "feedback_gate.mjs": "8e04682e08b87288d167a79db63a3035125a2f49564b38c6145dadf8e60dc5b4",
+    "human_steps_gate.mjs": "c90b64a897baef46e65906969fb4d98b2fae1dafaa76e30af9b3d055349a6274",
+    "judge_score.mjs": "d8a624f01ac066403e7d8bff57a8aff860dbbe508e4d4001b76ea60731338258",
+    "migration_dry_run.mjs": "2de25d9cff9acfb214a441eb3cfe54c57d35512a3686aea5ebb68690c6a54df7",
+    "operation_registry_gate.mjs": "810960545c3105df795ce7dc813513ddf699221cda9faf78786f594e85d177a8",
+    "prepush.mjs": "c8ce5426c15daf6cbafe6c5901ce213ff57ffb0ec5535a0a35bfadc6a7489e57",
+    "preservation_gate.mjs": "8578c859c2fb12c45e8dd41941a970e642141e9bc0582657925ece4144695d52",
+    "public_app_gate.mjs": "e3e9e69bb009d560aeca0b573b742fc13f3b7d985d2b3e277e50a1cfed4a4c4e",
+    "reference_data_gate.mjs": "3c391fc067e58f7b2752272dd1e953238f107029e5ac55f7bd9701f0bf986ea2",
+    "severino_gate.mjs": "9f229ef862b5770c4b4682cf1309ba2d53c0bfdcf26e9aaed69c7b46e6cdcca4",
+    "social_identity_gate.mjs": "a7e517241d74b55fe24be8852f508eedabd059d1b35607b37cdff8e909a2cd23",
+    "verify_live_deploy.mjs": "f859b415f15f7ea597cf0249169b917e66fbe3629b18bf220d8aa9f82d5c39ce"
+  }
+}

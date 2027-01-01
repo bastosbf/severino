@@ -26,6 +26,7 @@ import { checkReferenceData } from './reference_data_gate.mjs';
 import { checkAgentBoundaries } from './agent_boundary_gate.mjs';
 import { checkPublicApp } from './public_app_gate.mjs';
 import { checkOperationRegistry } from './operation_registry_gate.mjs';
+import { stampFailures } from './migration_dry_run.mjs';
 import { deriveJudgeScore, RUBRIC_VERSION } from './judge_score.mjs';
 import { validateHumanSteps } from './human_steps_gate.mjs';
 import { validatePreservation } from './preservation_gate.mjs';
@@ -65,6 +66,7 @@ const SKIP_FILES = new Set([
   'tool/agent_boundary_gate.mjs', 'tool/agent_boundary_gate.test.mjs',
   'tool/public_app_gate.mjs', 'tool/public_app_gate.test.mjs',
   'tool/operation_registry_gate.mjs', 'tool/operation_registry_gate.test.mjs',
+  'tool/migration_dry_run.mjs', 'tool/migration_dry_run.test.mjs',
   'tool/collect_reference_data.mjs', 'tool/collect_reference_data.test.mjs',
 ]);
 const TEXT_EXT = /\.(dart|ya?ml|json|md|html|js|mjs|ts|txt|rules|gradle|properties)$/i;
@@ -327,6 +329,12 @@ for (const f of checkAgentBoundaries(root)) fail(f);
 // writes stay admin/validated, claim closed, last-admin guard. A valid
 // declaration replaces the membership-model checks in 5/5a below; no
 // declaration (or an invalid one) changes nothing.
+// --- 4b7c. Gate propagation stamp -------------------------------------------
+// Present stamp must be current + undrifted; absent passes (legacy).
+// A stale/drifted stamp means gates were copied without the migration
+// dry-run that lists new declarations before CI turns red.
+for (const f of stampFailures(root, join(root, 'tool'))) fail(f);
+
 const publicApp = checkPublicApp(root);
 for (const f of publicApp.failures) fail(f);
 
