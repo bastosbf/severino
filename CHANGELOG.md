@@ -5,6 +5,13 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ## [Unreleased]
 
+- Simplification experiment round 3 (2027-01-01, owner-approved, no
+  release): order 201-215 resumed D-first; runs 201-204 scored (D has
+  data for the first time: s2 10/11 twice, s1 7/16), run 205 stopped by
+  429 hard stop, 206-215 not attempted. Kill criteria undecidable, phase
+  3 not justified. Record:
+  `benchmark/results/2027-01-01-simplification-experiment-round3.md`.
+
 - Progressive disclosure validation 2027-01-01 (no release): index
   lines now route without the body — every skill/agent description
   carries trigger + `Not for …` negative boundary (lint gate; listing

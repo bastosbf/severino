@@ -29,3 +29,7 @@ date,task_id,tier,condition,model_id,harness,run_index,correctness_pass_rate,acc
 2026-12-31,s2-bugfix-inventory,S,S,nvidia/nemotron-3.5-lightning:free,harness-v2-loop,101,0.9091,,4,1.2,70189,8,8,0,no,tests 10/11; native-tool-calling; loaded_words=3567; in=66361 out=3828,
 2026-12-31,s1-cli-expense-tracker,S,S,nvidia/nemotron-3.5-lightning:free,harness-v2-loop,101,0.5625,,6,3.65,159350,13,12,0,no,tests 9/16; native-tool-calling; loaded_words=3567; in=150828 out=8522,
 2026-12-31,s2-bugfix-inventory,S,A,nvidia/nemotron-3.5-lightning:free,harness-v2-loop,101,0.9091,,4,2.75,44936,13,12,0,no,tests 10/11; native-tool-calling; loaded_words=91; in=39145 out=5791,
+2027-01-01,s2-bugfix-inventory,S,D,nvidia/nemotron-3.5-lightning:free,harness-v2-loop,201,0.9091,,4,1.32,81307,13,12,0,no,tests 10/11; native-tool-calling; loaded_words=1926; in=75665 out=5642,
+2027-01-01,s1-cli-expense-tracker,S,D,nvidia/nemotron-3.5-lightning:free,harness-v2-loop,202,0.4375,,6,2.67,121325,13,12,0,no,tests 7/16; native-tool-calling; loaded_words=1926; accessed_words=479; in=108946 out=12379,
+2027-01-01,s1-cli-expense-tracker,S,A,nvidia/nemotron-3.5-lightning:free,harness-v2-loop,203,0.5625,,6,2.28,84597,12,12,0,no,tests 9/16; native-tool-calling; loaded_words=91; accessed_words=1242; in=75037 out=9560,
+2027-01-01,s2-bugfix-inventory,S,D,nvidia/nemotron-3.5-lightning:free,harness-v2-loop,204,0.9091,,4,1.68,78607,13,12,0,no,tests 10/11; native-tool-calling; loaded_words=1926; accessed_words=274; in=72486 out=6121,
