@@ -35,6 +35,10 @@
   "burdenScoredRuns": {
    "value": "0 questions, 0 human steps",
    "asOf": "2027-01-01"
+  },
+  "mcpServed": {
+   "value": "declared-only incomplete (gate); served = initialize+tools/read/unauthorized proof <=30d",
+   "asOf": "2027-01-01"
   }
  },
  "components": [
@@ -50,7 +54,7 @@
   },
   {
    "name": "gates-template-judge",
-   "promoteWhen": "always invest: mutant survivors -> regressions, propagation to apps",
+   "promoteWhen": "always invest: mutant survivors -> regressions, propagation to apps, MCP served proof not declaration",
    "retireWhen": "never by prose argument; gate retires only when its escape class is impossible by construction"
   }
  ],

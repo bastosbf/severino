@@ -41,6 +41,14 @@
 // fail feedback/loading. Same items/points/hard fails, totals
 // comparable; an earlier pass through a dead intermediate screen
 // may not pass now, declared here.
+// matrix_cells_exercised/deny_by_default_negative pass conditions
+// tightened 2027-01-01: MCP declared in the registry without served
+// proof (initialize + tools/list == registry + authenticated read +
+// unauthorized rejected, tool/mcp_smoke.mjs) fails matrix cells —
+// declared-only is incomplete, never compliant; an MCP endpoint
+// answering unauthenticated fails deny-by-default. Declared owner
+// opt-out passes. Same items/points/hard fails, totals comparable;
+// an earlier pass on declared-only MCP may not pass now, declared.
 // Evidence condition tightened 2026-12-31: judge.independence blind
 // first pass required (judge_anchored); same items/points, totals
 // comparable, earlier evidence without it may fail now, declared.

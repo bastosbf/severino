@@ -51,6 +51,14 @@
    "ownerStep": "agent, daily evolution loop under standing owner approval 2027-01-01",
    "source": "audit",
    "state": "published"
+  },
+  {
+   "evidence": "benchmark/results/2027-01-01-mcp-served.md",
+   "id": "evo-mcp-served",
+   "lot": "18 files published to main, no tag/release, check green 366 tests, record benchmark/results/2027-01-01-mcp-served.md",
+   "source": "audit",
+   "state": "published",
+   "ownerStep": "agent, daily evolution loop under standing owner approval 2027-01-01"
   }
  ],
  "rule": "One queue: candidate -> validating -> gated -> evaluating -> awaiting-owner -> published | rejected | blocked. Rejected/blocked carry reason; blocked carries exact unblock; awaiting-owner carries prepared lot. Gate: tool/evolution_gate.mjs.",

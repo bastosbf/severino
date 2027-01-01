@@ -25,6 +25,12 @@
 //       errors: ["not_found", ...], audit: true|false,
 //       mcp?: { auth: "oauth"|"api-key"|"session", scope, rateLimitPerMinute } }] }
 //
+// Declared is not served: mcp.enabled requires served proof
+// (.severino/mcp-evidence.json from tool/mcp_smoke.mjs: initialize,
+// tools/list == registry, authenticated read, unauthorized rejected).
+// Declared-only fails mcp_declared_only_incomplete — incomplete,
+// never compliant. Owner opt-out is the only no-server state.
+//
 // Completeness-matrix included cells name their operation(s) in
 // `operation` (string or array); a capability with no operation fails
 // (capability_without_operation). Firestore writes in lib/ outside the
@@ -32,11 +38,12 @@
 // the detectable shape of a UI-only write path.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
+import { validateMcpServedEvidence } from './mcp_smoke.mjs';
 
 const EXPOSURES = new Set(['internal-only', 'assistant', 'mcp']);
 const DESTRUCTIVE = /(delete|remove|revoke|transfer|purge|destroy)/i;
 
-export function validateOperations(registry, { matrix = null, assistantDeclared = false } = {}) {
+export function validateOperations(registry, { matrix = null, assistantDeclared = false, mcpEvidence = null } = {}) {
   const failures = [];
   const fail = (m) => failures.push(m);
   const ops = Array.isArray(registry?.operations) ? registry.operations : null;
@@ -58,6 +65,7 @@ export function validateOperations(registry, { matrix = null, assistantDeclared 
       fail('operations: app has auth, so MCP auth must be same-as-app — same identity, roles, permissions, no bypass (mcp_without_app_auth)');
     if (!(Number(mcp.rateLimitPerMinute) > 0))
       fail('operations: MCP needs rateLimitPerMinute (mcp_without_auth_scope)');
+    for (const f of validateMcpServedEvidence(registry, mcpEvidence)) fail(f);
   }
   const byName = new Map();
   for (const op of ops) {
@@ -152,7 +160,13 @@ export function checkOperationRegistry(root, fail, { matrix = null } = {}) {
   try { registry = JSON.parse(readFileSync(path, 'utf8')); }
   catch { fail('operations: .severino/operations.json is not valid JSON'); return; }
   const assistantDeclared = existsSync(join(root, '.severino/ai-assistant.json'));
-  for (const f of validateOperations(registry, { matrix, assistantDeclared })) fail(f);
+  const evidencePath = join(root, '.severino/mcp-evidence.json');
+  let mcpEvidence = null;
+  if (existsSync(evidencePath)) {
+    try { mcpEvidence = JSON.parse(readFileSync(evidencePath, 'utf8')); }
+    catch { fail('mcp: .severino/mcp-evidence.json is not valid JSON (mcp_served_unproven)'); }
+  }
+  for (const f of validateOperations(registry, { matrix, assistantDeclared, mcpEvidence })) fail(f);
 
   const implPaths = Array.isArray(registry.implementationPaths) &&
     registry.implementationPaths.length

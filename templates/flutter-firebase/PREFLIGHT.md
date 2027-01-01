@@ -177,3 +177,4 @@ grep -rn -e YOUR_FIREBASE_PROJECT_ID -e REPLACE_ME -e severino_app -e "Severino 
       before anyone says "done".
 
 - Operations registry: `.severino/operations.json` declares every capability as a named operation; MCP on by design under app identity/roles, opt-out only declared owner reason (gate-enforced).
+- MCP served, not declared: run `node tool/mcp_smoke.mjs --endpoint https://<host>/mcp --token-env <ENV> --out .severino/mcp-evidence.json` against the live endpoint (initialize, tools/list == registry, authenticated read, unauthorized rejected). No evidence = declared-only = incomplete, gate fails; re-run within 30 days. Template ships declared-only until the app serves a transport or declares the opt-out.

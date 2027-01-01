@@ -24,7 +24,7 @@ Load set `judge-pass` (`docs/load-map.json`): rubric, hard fails, evidence secti
   `rubricVersion`, your model family, and the builder's in evidence.
   Hard fails never averaged away. Walk journeys per role, mobile/desktop,
   fresh session, empty/full/error, recovery, export.
-- **Tool-first:** capability names its operation; UI/AI share it; MCP under app identity/roles or declared opt-out.
+- **Tool-first:** capability names its operation; UI/AI share it; MCP served-proven under app identity/roles (initialize, tools/list == registry, authenticated read, unauthorized rejected) or declared owner opt-out — declared-only fails, never compliant.
 - **Action completeness, control by control, in the real UI:** every
   completeness-matrix cell (entity x actor x action x state) is checked
   where the user stands: exists, findable, labeled, works for that

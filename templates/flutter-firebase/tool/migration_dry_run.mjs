@@ -31,7 +31,7 @@ import { fileURLToPath } from 'node:url';
 
 // Bump on any gate change that adds/renames a required declaration or
 // changes what a declaration must contain. Date + sequence.
-export const GATE_VERSION = '2027-01-01.1';
+export const GATE_VERSION = '2027-01-01.2';
 export const STAMP_FILE = '.severino/gate-version.json';
 
 // Every .severino/*.json the gates read. `required: true` = the gate
@@ -45,6 +45,7 @@ export const DECLARATIONS = [
   { file: 'analytics.json', required: false, trigger: /FirebaseAnalytics|logEvent|analytics/i, why: 'declared collection, no PII' },
   { file: 'credentials.json', required: false, trigger: /secrets\./, why: 'credential scope by name' },
   { file: 'model-pins.json', required: false, trigger: /\b(gemini|gpt|claude|grok|deepseek|qwen|mistral|llama)-[\w.]+/i, why: 'model pin reviewBy + price basis' },
+  { file: 'mcp-evidence.json', required: false, trigger: /"mcp"\s*:\s*\{[^}]*"enabled"\s*:\s*true/, why: 'MCP served proof, declared-only incomplete' },
   { file: 'mcp-servers.json', required: false, trigger: /mcpServers|"mcp"/, why: 'consumed MCP declared + pinned' },
   { file: 'ai-assistant.json', required: false, trigger: /generateContent|ChatSession|chatCompletion/i, why: 'conversational assistant contract' },
   { file: 'social-identity.json', required: false, trigger: /GoogleAuthProvider|signInWithPopup|signInWithRedirect/, why: 'social identity linking' },

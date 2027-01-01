@@ -11,7 +11,7 @@ UX budgets: `docs/ux-system.md`.
 
 | Category | Points | Evidence required |
 |---|---:|---|
-| Completeness and journeys | 25 | Completeness matrix cells exercised live, control by control per role/state; core entities <=2 taps; inverse flows; owner/operator/customer journeys |
+| Completeness and journeys | 25 | Completeness matrix cells exercised live, control by control per role/state; core entities <=2 taps; inverse flows; owner/operator/customer journeys; MCP served-proven (smoke evidence) or owner opt-out — declared-only fails |
 | UX and interaction | 20 | Visual-evidence manifest: mobile (~390px) + desktop, first viewport, measured budgets (`docs/ux-system.md`); primary action visible; feedback audit; objective copy; category pattern |
 | States, errors, recovery | 10 | Empty/full/loading/error/offline/no-permission/duplicate/expired states captured; empty states offer the primary action; retry and recovery paths |
 | Accessibility and responsiveness | 10 | Contrast, touch targets, keyboard/focus where applicable, text scaling, light/dark when supported, no clipped primary UI |

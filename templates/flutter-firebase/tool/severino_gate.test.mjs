@@ -425,7 +425,16 @@ test('completeness matrix validates cells', () => {
       { name: 'item.create', entity: 'item', action: 'create', kind: 'write',
         exposure: 'mcp', input: { text: 'string' }, output: { id: 'string' },
         auth: { roles: ['member'] }, confirmation: 'not-required', idempotency: 'key',
-        errors: ['validation_failed'], audit: true }] }) }), ['--completeness']).code, 0);
+        errors: ['validation_failed'], audit: true }, { name: 'item.list', entity: 'item', action: 'list', kind: 'read',
+        exposure: 'mcp', input: {}, output: { items: 'array' },
+        auth: { roles: ['member'] }, confirmation: 'not-required',
+        idempotency: 'not-applicable', errors: ['permission_denied'], audit: false }] }),
+    '.severino/mcp-evidence.json': JSON.stringify({ version: 1,
+      endpoint: 'https://example.invalid/mcp', checkedAt: new Date().toISOString(),
+      initialize: { ok: true, protocolVersion: '2025-03-26', serverName: 'fixture' },
+      toolsList: { tools: ['item.create', 'item.list'] },
+      readCall: { operation: 'item.list', ok: true, auth: 'app' },
+      unauthorized: { operation: 'item.list', rejected: true, status: 401 } }), }), ['--completeness']).code, 0);
   const bad = JSON.stringify({ version: 1, cells: [
     { entity: 'item', actor: 'member', action: 'export', states: ['empty'], status: 'later' },
   ]});
@@ -1133,10 +1142,19 @@ test('post-action trajectory: write cell declares where success lands', () => {
       kind: 'write', exposure: 'mcp', input: { text: 'string' },
       output: { id: 'string' }, auth: { roles: ['member'] },
       confirmation: 'not-required', idempotency: 'key',
-      errors: ['validation_failed'], audit: true }] });
+      errors: ['validation_failed'], audit: true }, { name: 'item.list', entity: 'item', action: 'list', kind: 'read',
+        exposure: 'mcp', input: {}, output: { items: 'array' },
+        auth: { roles: ['member'] }, confirmation: 'not-required',
+        idempotency: 'not-applicable', errors: ['permission_denied'], audit: false }] });
   const runMatrix = (ps) => run(fixture({
     '.severino/completeness.json': matrix(ps),
-    '.severino/operations.json': ops }), ['--completeness']);
+    '.severino/operations.json': ops,
+    '.severino/mcp-evidence.json': JSON.stringify({ version: 1,
+      endpoint: 'https://example.invalid/mcp', checkedAt: new Date().toISOString(),
+      initialize: { ok: true, protocolVersion: '2025-03-26', serverName: 'fixture' },
+      toolsList: { tools: ['item.create', 'item.list'] },
+      readCall: { operation: 'item.list', ok: true, auth: 'app' },
+      unauthorized: { operation: 'item.list', rejected: true, status: 401 } }), }), ['--completeness']);
   assert.equal(runMatrix({ nextAction: 'notify', landing: 'next-action' }).code, 0);
   assert.equal(runMatrix({ nextAction: null,
     reason: 'Saved in place; no follow-up step exists.' }).code, 0);

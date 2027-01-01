@@ -66,6 +66,7 @@ const SKIP_FILES = new Set([
   'tool/agent_boundary_gate.mjs', 'tool/agent_boundary_gate.test.mjs',
   'tool/public_app_gate.mjs', 'tool/public_app_gate.test.mjs',
   'tool/operation_registry_gate.mjs', 'tool/operation_registry_gate.test.mjs',
+  'tool/mcp_smoke.mjs', 'tool/mcp_smoke.test.mjs',
   'tool/migration_dry_run.mjs', 'tool/migration_dry_run.test.mjs',
   'tool/collect_reference_data.mjs', 'tool/collect_reference_data.test.mjs',
 ]);
@@ -827,7 +828,7 @@ if (wantCompleteness || existsSync(completenessPath)) {
           fail(`${at}: later cell needs reason and risk`);
       });
       // Tool-first: included capability -> named operation shared by
-      // UI and AI; MCP is a declared binding, never the default.
+      // UI and AI; MCP declared-only is incomplete, served proof required.
       checkOperationRegistry(root, fail, { matrix });
     }
   }

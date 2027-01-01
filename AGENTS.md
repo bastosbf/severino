@@ -1,14 +1,13 @@
 # AGENTS.md
 
-Severino: agents + skills, idea to deployed app, free default. Repo English; UI user's language. Template Flutter + Firebase Spark + GitHub Actions (no Functions/Storage unless Blaze accepted). State in files.
-
-- **Context budget (gate):** this file <800 words, each `SKILL.md` <600, skill listing ≤300 est. tokens, per-task doc load ≤2,500 words (`tool/context_budget.mjs`, `docs/load-map.json`). Agent/doc caps, duplicates, triggers, catalog: `tool/agent_lint.mjs`. Load sections, never whole docs; archive never by default. Skills: specific knowledge or boundary+gate only, earn context in A/B or deleted. Meta skills (author, retro, demo-video): explicit trigger only, not app sessions.
+Severino: agents + skills, idea to deployed app, free default. Repo English; UI user's language. Template Flutter + Firebase Spark + Actions (no Functions/Storage unless Blaze). 
+- **Context budget (gate):** this file <800 words, each `SKILL.md` <600, skill listing ≤300 est. tokens, per-task doc load ≤2,500 words (`tool/context_budget.mjs`, `docs/load-map.json`). Agent/doc caps, duplicates, triggers, catalog: `tool/agent_lint.mjs`. Load sections, never whole docs; archive never by default. Skills: specific knowledge or boundary+gate only, earn context in A/B or deleted. Meta skills: explicit trigger only.
 - **Tiering** (`docs/change-tiering.md`, gate `tool/tier_route.mjs`): light (bugfix/refactor/doc/CLI, no boundary signal) = index+gates, ≤300 words; auth/PII/deploy/UX/secrets escalate one-way to full boundary, never light. Skip non-applicable packs explicitly, never Core.
 - **Continuous evolution** (`docs/evolution-loop.md`, gate `tool/evolution_gate.mjs`): one queue per candidate, verdict recorded, blocked = reason+unblock; scorecard per tier; quota-aware resume, 429 hard stop.
 
 ## Strong at boundaries, flexible elsewhere
 
-Index `docs/boundaries.md`. User intent wins; ask only owner decisions.
+Index `docs/boundaries.md`. User intent wins.
 
 - **Secrets/auth:** never passwords/tokens in chat; secrets straight to Actions secrets/vault, warned before generation, exact destination. Login optional by default, mandatory PII/admin-only. Rules deny-by-default via CI; public-app exception declared (gate); test-mode rules flagged, replaced first deploy. CI secrets name+least scope; agent access none/ephemeral; deny holds every path — no approve-all/wildcard shell, no committed `.env` (gate).
 - **Domain invariants** (`docs/modules/domain-invariants.md`): shared state, allocation, ledger, authz, migrations, restore — atomic server-side, idempotent, claims restored, dry-run; prove with concurrency/negative/restore tests.
@@ -28,7 +27,7 @@ Index `docs/boundaries.md`. User intent wins; ask only owner decisions.
 - **Metrics done:** Analytics collecting live, declared `.severino/analytics.json` (≤5 events, purpose, no PII; undeclared fails).
 - **Footer:** template apps tappable "Built with Severino"; owner opt-out declared (gate); never blocks non-template/headless.
 - **Learning loop:** retro consent-gated, anonymized, generic; conditional modules on trigger only.
-- **Tool-first:** every capability named operation (schema, auth, confirmation, idempotency, typed errors, audit); UI/AI same operation. MCP on by design, app identity/roles, no bypass; opt-out declared owner reason (gate).
+- **Tool-first:** every capability named operation (schema, auth, confirmation, idempotency, typed errors, audit); UI/AI same operation. MCP on by design, app identity/roles, no bypass; declared-only incomplete, never compliant — served proof (initialize/tools/read/unauthorized, `mcp_smoke`) or owner opt-out (gate).
 - **Conversational assistant (conditional):** model understands; code owns permission/validation/execution/grounding/timeouts; no provider = absent, never regex fallback; adversarial eval (gate).
 
 ## Execution contract

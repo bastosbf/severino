@@ -1,5 +1,5 @@
 {
-  "gateVersion": "2027-01-01.1",
+  "gateVersion": "2027-01-01.2",
   "stampedAt": "2027-01-01",
   "files": {
     "agent_boundary_gate.mjs": "868997bccf0eb167ac1e173a829c42c0a8301a6f3a875b1bd977675105dd166a",
@@ -10,14 +10,15 @@
     "data_safety_gate.mjs": "08c21e3e561858a5d9f57947625a8ffa553f35f9fa6291105704860f105a48a2",
     "feedback_gate.mjs": "8e04682e08b87288d167a79db63a3035125a2f49564b38c6145dadf8e60dc5b4",
     "human_steps_gate.mjs": "c90b64a897baef46e65906969fb4d98b2fae1dafaa76e30af9b3d055349a6274",
-    "judge_score.mjs": "d8a624f01ac066403e7d8bff57a8aff860dbbe508e4d4001b76ea60731338258",
-    "migration_dry_run.mjs": "2de25d9cff9acfb214a441eb3cfe54c57d35512a3686aea5ebb68690c6a54df7",
-    "operation_registry_gate.mjs": "810960545c3105df795ce7dc813513ddf699221cda9faf78786f594e85d177a8",
+    "judge_score.mjs": "dd8f7d433cd073eb22c5904289de0ffff5816babb7d10a868ea35db78d42581b",
+    "mcp_smoke.mjs": "b9726533619b35e5c6ff026a078f91d9b156c96c9ab1392f86b2884c647b158b",
+    "migration_dry_run.mjs": "bd7a364af7a307d84a066eec8c44d06f35a4872c11b045193989871d9b7ed339",
+    "operation_registry_gate.mjs": "a5b58d67846af641cf59d6d5e4f7085da200d71a7e2cb211f9b6867250296e3f",
     "prepush.mjs": "c8ce5426c15daf6cbafe6c5901ce213ff57ffb0ec5535a0a35bfadc6a7489e57",
     "preservation_gate.mjs": "8578c859c2fb12c45e8dd41941a970e642141e9bc0582657925ece4144695d52",
     "public_app_gate.mjs": "e3e9e69bb009d560aeca0b573b742fc13f3b7d985d2b3e277e50a1cfed4a4c4e",
     "reference_data_gate.mjs": "3c391fc067e58f7b2752272dd1e953238f107029e5ac55f7bd9701f0bf986ea2",
-    "severino_gate.mjs": "9f229ef862b5770c4b4682cf1309ba2d53c0bfdcf26e9aaed69c7b46e6cdcca4",
+    "severino_gate.mjs": "7344ffa3f1b79a6f02d9a0cf95f2ffb4aef482e52bfe1904643489bab71e2e61",
     "social_identity_gate.mjs": "a7e517241d74b55fe24be8852f508eedabd059d1b35607b37cdff8e909a2cd23",
     "verify_live_deploy.mjs": "f859b415f15f7ea597cf0249169b917e66fbe3629b18bf220d8aa9f82d5c39ce"
   }

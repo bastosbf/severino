@@ -5,6 +5,19 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ## [Unreleased]
 
+- MCP served, not declared (2027-01-01, daily evolution loop, no
+  release): `mcp.enabled` requires served proof
+  (`.severino/mcp-evidence.json` from new
+  `templates/flutter-firebase/tool/mcp_smoke.mjs`: initialize,
+  tools/list == registry mcp operations, authenticated read under
+  app identity, unauthorized rejected; <=30 days, secret-free).
+  Declared-only fails `mcp_declared_only_incomplete` — incomplete,
+  never compliant; owner opt-out is the only no-server state.
+  Judge binary tightening declared (declared-only fails matrix
+  cells, open MCP auth fails deny-by-default; same points).
+  Migration declaration + gate version 2027-01-01.2, stamp
+  regenerated. Record: `benchmark/results/2027-01-01-mcp-served.md`.
+
 - Gate propagation (2027-01-01, daily evolution loop, no release):
   audit 2026-12-30 proposal 1 — version stamp
   `.severino/gate-version.json` (gateVersion + sha256 per gate file)
