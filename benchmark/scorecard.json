@@ -1,0 +1,62 @@
+{
+ "version": 1,
+ "rule": "Utility per tier, never blended. Light = simple task, index+gates. Boundary = product/UX/PII/deploy, full boundary load. Numbers carry asOf; stale looks stale.",
+ "tiers": {
+  "light": {
+   "route": "tier-light load set only, <=300 loaded words, deterministic gates",
+   "evidence": "S-tier rounds 2-3: S/D equal-or-below A on score, +43-88% tokens"
+  },
+  "boundary": {
+   "route": "declared load sets per signal (tool/tier_route.mjs REQUIRED_SETS), Judge blind, smoke",
+   "evidence": "product briefs 2026-12-25: completeness +38-49% vs pure agent, official 0-0 hard fails"
+  }
+ },
+ "metrics": {
+  "escapeRepeatedGate": {
+   "value": "65.0% (13/20)",
+   "asOf": "2026-12-31"
+  },
+  "escapeRepeatedOwner": {
+   "value": "70.0% (14/20)",
+   "asOf": "2026-12-31"
+  },
+  "hardFailRepeated": {
+   "value": 1,
+   "asOf": "2026-12-31"
+  },
+  "utilityEstimateVsPure": {
+   "value": "~125% blended estimate, superseded by per-tier reporting",
+   "asOf": "2026-12-31"
+  },
+  "lightTierTokenPremium": {
+   "value": "+56%/+88% S vs A, +78%/+43% D vs A (n=1-2 cells)",
+   "asOf": "2027-01-01"
+  },
+  "burdenScoredRuns": {
+   "value": "0 questions, 0 human steps",
+   "asOf": "2027-01-01"
+  }
+ },
+ "components": [
+  {
+   "name": "skills",
+   "promoteWhen": "S >= D+3 at n=3 S-tier or boundary brief win attributable to skill body",
+   "retireWhen": "D >= S score and spend at n=3 (phase 3 trigger, contradicted at n=1 s1)"
+  },
+  {
+   "name": "agent-prose",
+   "promoteWhen": "Judge/UX trajectory escapes found pre-owner rise, owner escape rate falls",
+   "retireWhen": "agents 9->5 only if S-tier n=3 shows no score loss without identity prose"
+  },
+  {
+   "name": "gates-template-judge",
+   "promoteWhen": "always invest: mutant survivors -> regressions, propagation to apps",
+   "retireWhen": "never by prose argument; gate retires only when its escape class is impossible by construction"
+  }
+ ],
+ "cadence": {
+  "quotaRule": "experiment order resumes where it stopped (next: run 205), hard stop on first 429, no retry, no model switch mid-round",
+  "routines": "existing briefing/article/audit feed the queue; no new cron \u2014 queue items advance on routine runs and owner approvals",
+  "release": "publish lots only with owner approval, no tag/release unless release criteria or explicit waiver"
+ }
+}

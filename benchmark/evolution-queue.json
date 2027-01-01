@@ -1,0 +1,65 @@
+{
+ "items": [
+  {
+   "evidence": "benchmark/results/2027-01-01-tier-routing-continuous-evolution.md",
+   "id": "evo-tier-routing-continuous",
+   "ownerStep": "agent, daily evolution loop under standing owner approval 2027-01-01",
+   "source": "experiment",
+   "state": "published"
+  },
+  {
+   "evidence": "benchmark/results/2027-01-01-simplification-experiment-round3.md",
+   "id": "evo-s-tier-order-205",
+   "nextAction": "continue runs 205-215 same rotated order, D/S/A cells to n=3",
+   "ownerStep": "agent resumes when quota window opens",
+   "reason": "429 free-models-per-day at run 205, hard stop, no retry",
+   "source": "experiment",
+   "state": "blocked",
+   "unblock": "next quota window; resume at 205, never restart order"
+  },
+  {
+   "evidence": "eval/trigger/run_trigger_eval.mjs --model",
+   "id": "evo-trigger-model",
+   "nextAction": "trigger eval against model, chunked, stop on 429",
+   "ownerStep": "agent runs when quota allows",
+   "reason": "429 upstream on free model since 2026-12-26",
+   "source": "experiment",
+   "state": "blocked",
+   "unblock": "quota window with headroom after S-tier order"
+  },
+  {
+   "evidence": "benchmark/results/2026-12-31-simplification-proposal.md",
+   "id": "evo-e2e-briefs-n3",
+   "nextAction": "fresh A/D/S briefs x3 with browser proof, recovery, Judge blind",
+   "ownerStep": "owner H1 act, then agent runs replicas",
+   "reason": "per-condition projects, recovery click, browser proof not yet available",
+   "source": "experiment",
+   "state": "blocked",
+   "unblock": "owner Firebase login (H1) + recovery click per condition; agent prepares surface, resumes alone"
+  },
+  {
+   "evidence": "benchmark/results/2027-01-01-simplification-experiment-round3.md",
+   "id": "evo-phase3-retirement",
+   "nextAction": "decide agents 9->5 / skills 8->5 only on n=3 data",
+   "ownerStep": "agent, after S-tier n=3",
+   "source": "experiment",
+   "state": "evaluating"
+  },
+  {
+   "evidence": "benchmark/results/2026-12-31-simplification-proposal.md",
+   "id": "evo-gate-propagation",
+   "lot": "audit 2026-12-30 proposal 1, no release",
+   "nextAction": "version stamp in .severino/ + migration dry-run in severinify, fixture-proven",
+   "ownerStep": "agent prepares lot; publishes without release under standing daily-loop approval once gated/check-green",
+   "source": "audit",
+   "state": "awaiting-owner"
+  }
+ ],
+ "rule": "One queue: candidate -> validating -> gated -> evaluating -> awaiting-owner -> published | rejected | blocked. Rejected/blocked carry reason; blocked carries exact unblock; awaiting-owner carries prepared lot. Gate: tool/evolution_gate.mjs.",
+ "standingApproval": {
+  "date": "2027-01-01",
+  "limits": "tag/release only on release criteria or explicit owner waiver; retirement only on pre-registered criterion; never spend money",
+  "scope": "daily evolution loop runs always; validated lots with green check publish to main without tag/release without per-lot approval"
+ },
+ "version": 1
+}

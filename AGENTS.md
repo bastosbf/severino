@@ -1,9 +1,10 @@
 # AGENTS.md
 
-Severino: agents + skills, idea to deployed app, free by default. Repo English; UI user's language. First template Flutter + Firebase Spark + GitHub Actions (no Functions/Storage unless owner accepts Blaze). Model-agnostic; state in files.
+Severino: agents + skills, idea to deployed app, free default. Repo English; UI user's language. Template Flutter + Firebase Spark + GitHub Actions (no Functions/Storage unless Blaze accepted). State in files.
 
 - **Context budget (gate):** this file <800 words, each `SKILL.md` <600, skill listing ≤300 est. tokens, per-task doc load ≤2,500 words (`tool/context_budget.mjs`, `docs/load-map.json`). Agent/doc caps, duplicates, triggers, catalog: `tool/agent_lint.mjs`. Load sections, never whole docs; archive never by default. Skills: specific knowledge or boundary+gate only, earn context in A/B or deleted. Meta skills (author, retro, demo-video): explicit trigger only, not app sessions.
-- **Tiering** (`docs/change-tiering.md`): Core every change; packs `product-web-mobile`, `flutter-firebase-spark`. Tier `S`/`M`/`L`/`Greenfield`; skip non-applicable packs explicitly, never Core.
+- **Tiering** (`docs/change-tiering.md`, gate `tool/tier_route.mjs`): light (bugfix/refactor/doc/CLI, no boundary signal) = index+gates, ≤300 words; auth/PII/deploy/UX/secrets escalate one-way to full boundary, never light. Skip non-applicable packs explicitly, never Core.
+- **Continuous evolution** (`docs/evolution-loop.md`, gate `tool/evolution_gate.mjs`): one queue per candidate, verdict recorded, blocked = reason+unblock; scorecard per tier; quota-aware resume, 429 hard stop.
 
 ## Strong at boundaries, flexible elsewhere
 
@@ -24,9 +25,9 @@ Index `docs/boundaries.md`. User intent wins; ask only owner decisions.
 - **Login/boot:** real DOM form web (autocomplete both fields, parity, queued recovery); every identifier first-class unique editable login; branded boot, login hidden until signed-out confirmed. Social = alternative identity, verified e-mail unique in scope; unmatched waits approval; system account never via provider.
 - **System admin:** one per tenant, tenant-domain identity, legacy dead once killed, codes only to verified recovery e-mail, profile only recovery contact + password.
 - **Home critical path:** only what first screen renders: parallel lookups, lazy lists, server-filtered alerts, final-layout skeleton.
-- **Metrics done:** Analytics collecting (verified live), declared `.severino/analytics.json` (success metric, ≤5 events with purpose, no PII; undeclared fails).
-- **Footer:** template apps tappable "Built with Severino" linking repo; owner opt-out declared (gate); never blocks non-template/internal/headless.
-- **Learning loop:** retro consent-gated, anonymized, generic-about-system/opinionated-about-tools; admission scored. Conditional modules load on trigger only.
+- **Metrics done:** Analytics collecting live, declared `.severino/analytics.json` (≤5 events, purpose, no PII; undeclared fails).
+- **Footer:** template apps tappable "Built with Severino"; owner opt-out declared (gate); never blocks non-template/headless.
+- **Learning loop:** retro consent-gated, anonymized, generic; conditional modules on trigger only.
 - **Tool-first:** every capability named operation (schema, auth, confirmation, idempotency, typed errors, audit); UI/AI same operation. MCP on by design, app identity/roles, no bypass; opt-out declared owner reason (gate).
 - **Conversational assistant (conditional):** model understands; code owns permission/validation/execution/grounding/timeouts; no provider = absent, never regex fallback; adversarial eval (gate).
 

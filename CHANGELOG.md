@@ -5,6 +5,18 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ## [Unreleased]
 
+- Tier routing + continuous evolution (2027-01-01, no release;
+  standing owner approval for the daily evolution loop): round-3 data routes context by tier —
+  light tasks index+gates only (<=300 loaded words, full prose
+  fails), boundary signals (auth/PII/deploy/UX/multi-entity/secrets)
+  escalate one-way to declared load sets (`tool/tier_route.mjs`,
+  seeded mutants). One evolution queue + per-tier scorecard
+  (`benchmark/evolution-queue.json`, `benchmark/scorecard.json`,
+  `tool/evolution_gate.mjs` in check): no candidate dies silently,
+  blocked carries exact unblock, promote/retire pre-registered,
+  quota-aware resume at run 205. Record:
+  `benchmark/results/2027-01-01-tier-routing-continuous-evolution.md`.
+
 - Simplification experiment round 3 (2027-01-01, owner-approved, no
   release): order 201-215 resumed D-first; runs 201-204 scored (D has
   data for the first time: s2 10/11 twice, s1 7/16), run 205 stopped by
