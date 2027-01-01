@@ -162,3 +162,34 @@ test('analytics_declaration: undeclared event/identifier, spam, PII fail', () =>
   assert.match(run({ ...prop, '.severino/analytics.json': decl() }).join('\n'),
     /user property 'plan_tier'/);
 });
+
+test('permission_deny_bypass: approve-all, wildcard shell, committed .env fail', () => {
+  const cfg = (obj) => ({ ...clean, '.claude/settings.json': JSON.stringify(obj) });
+  assert.match(run(cfg({ permissions: { allow: ['Bash(*)'], deny: ['Read(./.env)'] } })).join('\n'),
+    /permission_deny_bypass.*wildcard shell/);
+  assert.match(run(cfg({ permissions: { allow: ['*'] } })).join('\n'), /wildcard shell/);
+  assert.match(run(cfg({ approveAll: true })).join('\n'), /approve-all/);
+  assert.match(run(cfg({ permissions: { defaultMode: 'bypassPermissions' } })).join('\n'),
+    /bypass-permissions/);
+  assert.match(run({ ...clean, '.env': 'PLACEHOLDER=1' }).join('\n'), /secret_env_committed/);
+  assert.match(run({ ...clean, 'config/.env.production': 'PLACEHOLDER=1' }).join('\n'),
+    /secret_env_committed/);
+  // Honest shapes pass: narrow allow + deny, .env.example only.
+  assert.deepEqual(run({ ...cfg({ permissions: {
+    allow: ['Bash(npm run check)', 'Read(lib/**)'], deny: ['Read(./.env)'] } }),
+    '.env.example': 'API_KEY=\n' }), []);
+});
+
+test('model_pin_review: non-listed vendor IDs and cache cost are pins too', () => {
+  assert.match(run({ ...clean, 'lib/ai.dart': "const model = 'grok-5-beta';" }).join('\n'),
+    /hardcoded model ID 'grok-5-beta'/);
+  const cached = { ...clean,
+    'lib/ai.dart': "const model = 'gemini-2.5-flash'; const c = {'cache_control': 'ephemeral'};",
+    '.severino/model-pins.json': JSON.stringify({ pins: [{
+      id: 'gemini-2.5-flash', reviewBy: '2027-02-01', priceBasis: 'standard' }] }) };
+  assert.match(run(cached).join('\n'), /model_pin_cache_cost_undeclared/);
+  const declared = { ...cached, '.severino/model-pins.json': JSON.stringify({ pins: [{
+    id: 'gemini-2.5-flash', reviewBy: '2027-02-01', priceBasis: 'standard',
+    costComponents: ['input', 'output', 'cache-read', 'cache-write'] }] }) };
+  assert.deepEqual(run(declared), []);
+});

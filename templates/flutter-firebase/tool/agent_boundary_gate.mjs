@@ -25,6 +25,11 @@
 //    official/vendor/local source — never a search-suggested package
 //    name); unpinned/latest installs and literal secrets in config
 //    env fail. No config, no burden.
+// 6. permission_deny_bypass: a deny rule that only binds one tool
+//    path is not a deny rule. Committed agent config must not carry
+//    approve-all / bypass-permissions / wildcard-shell grants that
+//    route around deny rules (shell reads what file-read denied,
+//    e.g. .env), and a real .env never sits in the repo tree.
 // 4. model_pin_review: a hardcoded model ID in app code is a pin
 //    with an expiry. It must be declared in .severino/model-pins.json
 //    with a reviewBy date (not past, horizon <= 180 days) and a
@@ -34,7 +39,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
 const SKIP_DIRS = new Set(['.git', 'node_modules', 'build', '.dart_tool', '.firebase']);
-const MODEL_ID = /\b(gemini-[a-z0-9][a-z0-9.-]*|gpt-[0-9][a-z0-9.-]*|claude-[a-z0-9][a-z0-9.-]*|o[0-9]-(?:mini|preview)[a-z0-9.-]*)\b/g;
+const MODEL_ID = /\b(gemini-[a-z0-9][a-z0-9.-]*|gpt-[0-9][a-z0-9.-]*|claude-[a-z0-9][a-z0-9.-]*|grok-[0-9][a-z0-9.-]*|deepseek-[a-z0-9][a-z0-9.-]*|qwen[0-9][a-z0-9.-]*|mistral-[a-z0-9][a-z0-9.-]*|llama-?[0-9][a-z0-9.-]*|o[0-9]-(?:mini|preview)[a-z0-9.-]*)\b/g;
 // Broad = the whole role is generic. Narrow product roles that merely
 // end in -admin (hosting-admin, rules-admin) are the least-privilege
 // answer, not the violation.
@@ -136,6 +141,10 @@ export function checkAgentBoundaries(root, { now = Date.now() } = {}) {
       fail(`model_pin_review: pin '${pin.id}' is a floating/routed alias (model_alias_routed) — served and billed model can change under the name; pin the exact model ID`);
     if (!['standard', 'free-tier', 'owner-key'].includes(pin?.priceBasis))
       fail(`model_pin_review: pin '${pin?.id ?? '?'}' priceBasis must be standard|free-tier|owner-key — introductory/preview pricing never anchors architecture or cost claims`);
+    if (pin?.costComponents !== undefined &&
+        (!Array.isArray(pin.costComponents) ||
+         pin.costComponents.some((c) => !['input', 'output', 'cache-read', 'cache-write', 'batch'].includes(c))))
+      fail(`model_pin_review: pin '${pin?.id ?? '?'}' costComponents must list only input|output|cache-read|cache-write|batch — a cost claim names every component it includes`);
   }
   const scanDirs = ['lib/', 'web/', 'tool/'];
   for (const p of files) {
@@ -148,6 +157,45 @@ export function checkAgentBoundaries(root, { now = Date.now() } = {}) {
     for (const m of text(p).matchAll(MODEL_ID))
       if (!pins.has(m[1]))
         fail(`model_pin_review: hardcoded model ID '${m[1]}' in ${r} with no .severino/model-pins.json entry (reviewBy + priceBasis) — pins expire on vendor schedules`);
+  }
+
+  // Prompt caching in code with no cache-write/read component on the
+  // pin understates cost: cache-write is billed, often above input.
+  const cacheUse = files.some((p) => {
+    const r = rel(p);
+    return scanDirs.some((d) => r.startsWith(d)) && /\.(dart|js|mjs|ts)$/.test(r) &&
+      !/\.test\.mjs$/.test(r) && r !== 'tool/agent_boundary_gate.mjs' &&
+      /cache_control|cachedContent|prompt_cache|cacheWrite|cache_write/.test(text(p));
+  });
+  if (cacheUse)
+    for (const pin of pins.values()) {
+      const cc = Array.isArray(pin.costComponents) ? pin.costComponents : [];
+      if (!cc.includes('cache-write') || !cc.includes('cache-read'))
+        fail(`model_pin_review: prompt caching used in code but pin '${pin.id}' costComponents does not declare cache-write+cache-read (model_pin_cache_cost_undeclared) — cache-write is a billed component, not free context`);
+    }
+
+  // --- 6. Deny rules hold on every path; no approve-all bypass --------
+  for (const p of files) {
+    const base = rel(p).split('/').pop();
+    if (/^\.env(\..+)?$/.test(base) && !/\.(example|sample|template)$/.test(base))
+      fail(`permission_deny_bypass: ${rel(p)} is a real env file in the repo tree (secret_env_committed) — secrets live in the vault/CI store, never beside the code an agent reads; only .env.example ships`);
+  }
+  const AGENT_CONFIG = /(^|\/)(\.claude|\.cursor|\.codex|\.vscode|\.taskling)\/[^/]+\.(json|toml|ya?ml)$|(^|\/)(opencode\.json|\.aider\.conf\.ya?ml|\.continue\/config\.json)$/;
+  for (const p of files) {
+    const r = rel(p);
+    if (!AGENT_CONFIG.test(r)) continue;
+    const y = text(p);
+    if (/bypassPermissions|dangerously[-_]?skip[-_]?permissions|skip[-_]?permissions\s*[:=]\s*true/i.test(y))
+      fail(`permission_deny_bypass: ${r} enables bypass-permissions — deny rules must hold on shell, file, and tool paths alike; no approve-all mode overrides them`);
+    if (/["']?(approve[-_]?all|auto[-_]?approve|yolo)["']?\s*[:=]\s*true/i.test(y))
+      fail(`permission_deny_bypass: ${r} enables approve-all/auto-approve — blanket approval routes around deny rules (shell reads what file-read denied); approval stays per-action for denied/sensitive paths`);
+    let allowList = null;
+    try { allowList = JSON.parse(y)?.permissions?.allow ?? null; } catch { /* toml/yaml: text shape below */ }
+    const wildcard = Array.isArray(allowList)
+      ? allowList.some((a) => /^(\*|Bash|shell|terminal)(\(\*\))?$/.test(String(a).trim()))
+      : /["'](Bash|shell|terminal)\(\*\)["']/.test(y);
+    if (wildcard)
+      fail(`permission_deny_bypass: ${r} allow-lists wildcard shell/all tools — a shell wildcard reads every denied file (.env included) and runs tag/release/deploy unapproved; allow narrow commands, deny stays deny on every path`);
   }
 
   // --- 5. Declared MCP/tool servers, pinned, no literal secrets ---------

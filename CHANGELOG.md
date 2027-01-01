@@ -5,6 +5,16 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ## [Unreleased]
 
+- Briefing validation 2027-01-01 (no release): deny rules hold on
+  every path — committed agent config with approve-all /
+  bypass-permissions / wildcard-shell allow fails
+  `permission_deny_bypass`, real `.env` in the tree fails
+  `secret_env_committed`; model-pin scan covers more vendor ID
+  shapes and prompt caching requires declared cache-write/read cost
+  components. Vendor cost claims, cheap-model+checks, and desktop
+  telemetry items rejected/duplicated with reasons in
+  `benchmark/results/2027-01-01-briefing-validation.md`.
+
 - Harness A/D/S + S-tier round 2 (2026-12-31, owner-approved, no
   release): benchmark harness no longer names retired skills; conditions
   A pure / D boundaries-only / S simplified Severino with loaded-words

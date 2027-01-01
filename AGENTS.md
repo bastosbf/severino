@@ -9,7 +9,7 @@ Severino: agents + skills, idea to deployed app, free by default. Repo English; 
 
 Index `docs/boundaries.md`. User intent wins; ask only owner decisions.
 
-- **Secrets/auth:** never passwords/tokens in chat; secrets straight to Actions secrets/vault, warned before generation, exact destination. Login optional by default, mandatory PII/admin-only. Rules deny-by-default via CI; public-app exception declared (gate); test-mode rules flagged, replaced first deploy. CI secrets name+least scope; agent access none/ephemeral (gate).
+- **Secrets/auth:** never passwords/tokens in chat; secrets straight to Actions secrets/vault, warned before generation, exact destination. Login optional by default, mandatory PII/admin-only. Rules deny-by-default via CI; public-app exception declared (gate); test-mode rules flagged, replaced first deploy. CI secrets name+least scope; agent access none/ephemeral; deny holds every path — no approve-all/wildcard shell, no committed `.env` (gate).
 - **Domain invariants** (`docs/modules/domain-invariants.md`): shared state, allocation, ledger, authz, migrations, restore — atomic server-side, idempotent, claims restored, dry-run; prove with concurrency/negative/restore tests.
 - **Initial admin delivered (gate):** created, granted, live login, credentials each own line, change-password advice, tested recovery, claim window closed before URL shared.
 - **Day-2 operability:** password recovery (incl. sole-admin), staff/ownership (last-admin guard, revocation verified), export+restore verified, audit, alerts, cost walls, safe shutdown, `OPERATIONS.md`.

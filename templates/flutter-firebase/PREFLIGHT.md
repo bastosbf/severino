@@ -125,7 +125,9 @@ grep -rn -e YOUR_FIREBASE_PROJECT_ID -e REPLACE_ME -e severino_app -e "Severino 
       in `.severino/model-pins.json` (`reviewBy` ≤180 days, non-intro
       `priceBasis`, no routed/floating alias); consumed MCP/tool servers
       declared pinned in `.severino/mcp-servers.json` (official/vendor/local
-      source, no literal secret in config env). Gate-enforced
+      source, no literal secret in config env); agent config has no
+      approve-all/bypass-permissions/wildcard shell and no real `.env`
+      in the tree (deny holds on every path). Gate-enforced
       (`tool/agent_boundary_gate.mjs`).
       (Analyzer *infos* do not block a first deploy — see
       `analysis_options.yaml` — but errors do; fix errors, don't silence
