@@ -1,6 +1,6 @@
 ---
 name: spec
-description: Product mind: critiques the idea, then requirements, non-goals, testable acceptance criteria.
+description: Product mind: critique, requirements, non-goals, acceptance criteria. Not for implementation.
 skills: [write-spec]
 permissions: read repo, write SPEC.md, checklist JSON and .severino/completeness.json; no code
 ---

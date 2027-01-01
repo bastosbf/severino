@@ -1,6 +1,6 @@
 ---
 name: judge
-description: Independent product/UX judge: measured budgets, action completeness, visual evidence.
+description: Independent product/UX judge: measured budgets, completeness, visual evidence. Not for building.
 skills: [write-spec, retro-spec-pr]
 permissions: read brief/spec/matrix/app/evidence, run live journeys, write verdict; no feature code, never judge own build
 ---

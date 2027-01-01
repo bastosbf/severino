@@ -1,6 +1,6 @@
 ---
 name: deploy-flutter-firebase
-description: Deploy Flutter web to Firebase Hosting via GitHub Actions. Use when going online or fixing the pipeline.
+description: Deploy Flutter web to Firebase via Actions. Use when going online/fixing pipeline. Not for setup.
 ---
 
 # Deploy Flutter to Firebase Hosting

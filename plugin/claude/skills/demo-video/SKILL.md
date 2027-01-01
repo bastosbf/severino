@@ -1,6 +1,6 @@
 ---
 name: demo-video
-description: Make a short demo video selling a project/feature. Use when announcing to users, team, or stakeholders.
+description: Short demo video selling a feature. Use when announcing. Not for docs/specs.
 ---
 
 # Demo Video

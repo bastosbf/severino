@@ -77,6 +77,10 @@ for (const name of skillNames) {
   if (!fm.description) fail(`${rel}: missing description`);
   else if (!/\bUse (when|for|at|before|after)\b/.test(fm.description))
     fail(`${rel}: description has no trigger clause ('Use when/for/at …')`);
+  // Resident index line carries trigger + negative boundary, so routing
+  // decides without loading the body (progressive disclosure).
+  if (fm.description && !/\bNot for\b/.test(fm.description))
+    fail(`${rel}: description has no negative boundary ('Not for …') — index must route without the body`);
 }
 for (const name of agentNames) {
   const rel = `agents/${name}.md`;
@@ -85,6 +89,8 @@ for (const name of agentNames) {
   const fm = frontmatter(rel, text);
   if (fm.name !== name) fail(`${rel}: frontmatter name '${fm.name ?? ''}' != file '${name}'`);
   if (!fm.description) fail(`${rel}: missing description`);
+  else if (!/\bNot for\b/.test(fm.description))
+    fail(`${rel}: description has no negative boundary ('Not for …') — index must route without the body`);
   if (!fm.permissions) fail(`${rel}: missing permissions`);
   const refs = (fm.skills ?? '').replace(/[\[\]]/g, '').split(',').map((s) => s.trim()).filter(Boolean);
   for (const ref of refs)

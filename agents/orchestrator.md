@@ -1,6 +1,6 @@
 ---
 name: orchestrator
-description: Tech lead: sequences stages, keeps state, decides done. Entry point for new ideas, existing projects (severinify), and new features.
+description: Tech lead: sequences stages, keeps state, decides done. Entry point. Not for deep implementation.
 skills: [severinify-project, retro-spec-pr, author-agent-skill]
 permissions: read/write repo files, run commands, branches/PRs; no deploy credentials
 ---

@@ -20,11 +20,11 @@ these skills reference it and the docs/templates there.
 
 ## Skills
 
-- `/severino:author-agent-skill` — Create/edit agent or skill definitions within caps. Use when adding/changing agents/skills or fixing triggers.
-- `/severino:demo-video` — Make a short demo video selling a project/feature. Use when announcing to users, team, or stakeholders.
-- `/severino:deploy-flutter-firebase` — Deploy Flutter web to Firebase Hosting via GitHub Actions. Use when going online or fixing the pipeline.
-- `/severino:firebase-security-rules` — Write/test deny-by-default Firestore rules with per-user isolation. Use for Firestore features or security review.
-- `/severino:flutter-firebase-setup` — Set up Flutter on Firebase Spark (Auth, Firestore, Hosting, Analytics). Use when starting a new free-path app.
-- `/severino:retro-spec-pr` — Turn escaped defects into an anonymized generic Severino spec. Use after owner/Judge/Tester finds a hole.
-- `/severino:severinify-project` — Bring an existing project to Severino standards; also the feature flow. Use for existing apps or new features.
-- `/severino:write-spec` — Critique the idea, then SPEC, checklist, and completeness matrix. Use at project start or for a new feature.
+- `/severino:author-agent-skill` — Create/edit agents/skills within caps. Use when changing definitions/triggers. Not for app code.
+- `/severino:demo-video` — Short demo video selling a feature. Use when announcing. Not for docs/specs.
+- `/severino:deploy-flutter-firebase` — Deploy Flutter web to Firebase via Actions. Use when going online/fixing pipeline. Not for setup.
+- `/severino:firebase-security-rules` — Deny-by-default Firestore rules, per-user isolation. Use for Firestore/security review. Not for UI.
+- `/severino:flutter-firebase-setup` — Flutter on Firebase Spark setup. Use when starting a free-path app. Not for deploys.
+- `/severino:retro-spec-pr` — Escaped defect to generic Severino spec. Use after a hole is found. Not for features.
+- `/severino:severinify-project` — Existing project to Severino standards; feature flow. Use for existing apps/features. Not for new apps.
+- `/severino:write-spec` — Critique idea, then SPEC/matrix. Use at start/new feature. Not for implementation.

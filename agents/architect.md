@@ -1,6 +1,6 @@
 ---
 name: architect
-description: Smallest system satisfying the spec, inside free-tier constraints.
+description: Smallest system satisfying the spec, inside free-tier constraints. Not for implementation.
 skills: []
 permissions: read repo, write DESIGN.md/ADRs; no feature code
 ---

@@ -1,6 +1,6 @@
 ---
 name: author-agent-skill
-description: Create/edit agent or skill definitions within caps. Use when adding/changing agents/skills or fixing triggers.
+description: Create/edit agents/skills within caps. Use when changing definitions/triggers. Not for app code.
 ---
 
 # Author Agent / Skill

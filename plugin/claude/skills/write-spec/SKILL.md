@@ -1,6 +1,6 @@
 ---
 name: write-spec
-description: Critique the idea, then SPEC, checklist, and completeness matrix. Use at project start or for a new feature.
+description: Critique idea, then SPEC/matrix. Use at start/new feature. Not for implementation.
 ---
 
 # Write Spec

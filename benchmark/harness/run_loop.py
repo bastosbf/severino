@@ -139,6 +139,24 @@ def build_system(repo_root, condition, max_iterations):
     return system, loaded, len(system.split())
 
 
+def record_access(accessed, name, args, result):
+    """Access layer metric: declared load != actually read. Tally every
+    read_file result the model pulled into context (repeats count: each
+    re-read is re-sent), so runs report loaded_words (declared) next to
+    accessed_words (observed)."""
+    if name != "read_file":
+        return accessed
+    path = os.path.basename(str(args.get("path", "")).strip()) or "?"
+    entry = accessed.setdefault(path, {"reads": 0, "words": 0})
+    entry["reads"] += 1
+    entry["words"] += len(result.split())
+    return accessed
+
+
+def accessed_words(accessed):
+    return sum(e["words"] for e in accessed.values())
+
+
 def safe_path(work, path):
     # Workspace is flat: any directory part is stripped, never escaped.
     name = os.path.basename(path.strip())
@@ -251,6 +269,7 @@ def main():
                 {"role": "user", "content": brief + "\n\n" + USER_PROMPT}]
 
     transcript = []
+    accessed = {}
     tokens = input_tokens = output_tokens = tool_calls = iterations = 0
     protocol = "native-tool-calling"
     final_text = ""
@@ -301,6 +320,7 @@ def main():
             for name, a, tid in calls:
                 tool_calls += 1
                 result = run_tool(work, name, a)
+                record_access(accessed, name, a, result)
                 transcript.append({"tool": name, "args": a,
                                    "result": result[:2000]})
                 if tid:
@@ -332,6 +352,8 @@ def main():
                        "output_tokens": output_tokens,
                        "loaded_files": loaded_files,
                        "loaded_words": loaded_words,
+                       "accessed_files": accessed,
+                       "accessed_words": accessed_words(accessed),
                        "burden_questions": final_text.count("?"),
                        "elapsed_s": round(elapsed, 1),
                        "tests": f"{passed}/{total}", "final": final_text,
@@ -345,13 +367,15 @@ def main():
            round(passed / total, 4) if total else 0, "", len(acceptance),
            round(elapsed / 60, 2), tokens, tool_calls, iterations, 0, "no",
            f"tests {passed}/{total}; {protocol}; loaded_words="
-           f"{loaded_words}; in={input_tokens} out={output_tokens}", ""]
+           f"{loaded_words}; accessed_words={accessed_words(accessed)}; "
+           f"in={input_tokens} out={output_tokens}", ""]
     with open(os.path.join(repo_root, "benchmark", "results", "runs.csv"),
               "a", newline="") as f:
         csv.writer(f).writerow(row)
     print(f"RESULT {args.condition}: tests {passed}/{total} wall {elapsed:.0f}s "
           f"tokens {tokens} in {input_tokens} out {output_tokens} "
-          f"loaded_words {loaded_words} tools {tool_calls} "
+          f"loaded_words {loaded_words} accessed_words "
+          f"{accessed_words(accessed)} tools {tool_calls} "
           f"iters {iterations} {protocol}")
 
 

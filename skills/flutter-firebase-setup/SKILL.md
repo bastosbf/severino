@@ -1,6 +1,6 @@
 ---
 name: flutter-firebase-setup
-description: Set up Flutter on Firebase Spark (Auth, Firestore, Hosting, Analytics). Use when starting a new free-path app.
+description: Flutter on Firebase Spark setup. Use when starting a free-path app. Not for deploys.
 ---
 
 # Flutter + Firebase Setup (free path)

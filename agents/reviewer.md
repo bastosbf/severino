@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Independent review: correctness, security, simplicity. Never reviews own code.
+description: Independent review: correctness, security, simplicity. Not for own code.
 skills: [firebase-security-rules]
 permissions: read code/diffs, comment, approve/request changes; no direct code changes
 ---

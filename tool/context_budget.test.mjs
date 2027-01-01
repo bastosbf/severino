@@ -58,3 +58,33 @@ test('archive in load set fails closed', () => {
     JSON.stringify({ sets: { x: ['docs/archive/old.md'] } }));
   assert.equal(run(dir).code, 1);
 });
+
+test('orphan section not routed from index fails closed', () => {
+  const dir = fixture(10, 10);
+  mkdirSync(join(dir, 'docs/boundaries'), { recursive: true });
+  writeFileSync(join(dir, 'docs/boundaries.md'), 'index');
+  writeFileSync(join(dir, 'docs/boundaries/ghost.md'), 'detail');
+  writeFileSync(join(dir, 'docs/load-map.json'),
+    JSON.stringify({ sets: { x: ['docs/boundaries/ghost.md'] } }));
+  const r = run(dir);
+  assert.equal(r.code, 1); assert.match(r.out, /orphan section docs\/boundaries\/ghost\.md/);
+});
+test('routed section in no load set fails; in a set passes', () => {
+  const dir = fixture(10, 10);
+  mkdirSync(join(dir, 'docs/ux'), { recursive: true });
+  writeFileSync(join(dir, 'docs/ux-system.md'), 'load `docs/ux/a.md` when triggered');
+  writeFileSync(join(dir, 'docs/ux/a.md'), 'detail');
+  writeFileSync(join(dir, 'docs/load-map.json'), JSON.stringify({ sets: {} }));
+  const bad = run(dir);
+  assert.equal(bad.code, 1); assert.match(bad.out, /in no declared load set/);
+  writeFileSync(join(dir, 'docs/load-map.json'),
+    JSON.stringify({ sets: { ux: ['docs/ux/a.md'] } }));
+  assert.equal(run(dir).code, 0);
+});
+test('conditional module routed by trigger table passes without load set', () => {
+  const dir = fixture(10, 10);
+  mkdirSync(join(dir, 'docs/modules'), { recursive: true });
+  writeFileSync(join(dir, 'docs/modules/README.md'), '| [Mod](mod.md) | trigger |');
+  writeFileSync(join(dir, 'docs/modules/mod.md'), 'detail');
+  assert.equal(run(dir).code, 0);
+});

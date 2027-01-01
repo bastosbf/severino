@@ -1,6 +1,6 @@
 ---
 name: severinify-project
-description: Bring an existing project to Severino standards; also the feature flow. Use for existing apps or new features.
+description: Existing project to Severino standards; feature flow. Use for existing apps/features. Not for new apps.
 ---
 
 # Severinify Project

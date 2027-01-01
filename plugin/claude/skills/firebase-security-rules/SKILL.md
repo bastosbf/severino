@@ -1,6 +1,6 @@
 ---
 name: firebase-security-rules
-description: Write/test deny-by-default Firestore rules with per-user isolation. Use for Firestore features or security review.
+description: Deny-by-default Firestore rules, per-user isolation. Use for Firestore/security review. Not for UI.
 ---
 
 # Firebase Security Rules

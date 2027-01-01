@@ -5,6 +5,17 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ## [Unreleased]
 
+- Progressive disclosure validation 2027-01-01 (no release): index
+  lines now route without the body — every skill/agent description
+  carries trigger + `Not for …` negative boundary (lint gate; listing
+  260 -> 225 est. tokens). Deep sections must be findable from their
+  index and reachable via a declared load set or module trigger table
+  (context-budget gate, seeded orphan/unreachable mutants). Benchmark
+  harness records accessed words (observed reads) next to declared
+  loaded words. Three-layer/index/body restatement rejected as
+  duplicate of simplification phases 1-2. Plugin 0.2.3. Record:
+  `benchmark/results/2027-01-01-progressive-disclosure-validation.md`.
+
 - Briefing validation 2027-01-01 (no release): deny rules hold on
   every path — committed agent config with approve-all /
   bypass-permissions / wildcard-shell allow fails

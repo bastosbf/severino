@@ -1,6 +1,6 @@
 ---
 name: deploy
-description: Release engineer: app online free via Flutter + Firebase + GitHub Actions, preview per PR.
+description: Release engineer: app online free via Flutter + Firebase + GitHub Actions. Not for feature code.
 skills: [flutter-firebase-setup, firebase-security-rules, deploy-flutter-firebase]
 permissions: CI/workflows, firebase.json, rules deploys via CI; human only for irreducible account/secret acts
 ---

@@ -20,6 +20,14 @@ class Conditions(unittest.TestCase):
         self.assertLess(words["A"], words["D"])
         self.assertLess(words["D"], words["S"])
 
+    def test_accessed_words_observed_not_declared(self):
+        accessed = {}
+        run_loop.record_access(accessed, "read_file", {"path": "a.py"}, "one two three")
+        run_loop.record_access(accessed, "read_file", {"path": "a.py"}, "one two")
+        run_loop.record_access(accessed, "list_files", {}, "a.py b.py")
+        self.assertEqual(accessed, {"a.py": {"reads": 2, "words": 5}})
+        self.assertEqual(run_loop.accessed_words(accessed), 5)
+
     def test_listing_is_current_eight(self):
         listing = run_loop.skill_listing(REPO)
         self.assertEqual(len(listing.splitlines()), 8)

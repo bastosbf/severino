@@ -1,6 +1,6 @@
 ---
 name: retro-spec-pr
-description: Turn escaped defects into an anonymized generic Severino spec. Use after owner/Judge/Tester finds a hole.
+description: Escaped defect to generic Severino spec. Use after a hole is found. Not for features.
 ---
 
 # Retro Spec PR
