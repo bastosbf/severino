@@ -1,45 +1,8 @@
 {
- "version": 1,
- "rule": "Utility per tier, never blended. Light = simple task, index+gates. Boundary = product/UX/PII/deploy, full boundary load. Numbers carry asOf; stale looks stale.",
- "tiers": {
-  "light": {
-   "route": "tier-light load set only, <=300 loaded words, deterministic gates",
-   "evidence": "S-tier rounds 2-3: S/D equal-or-below A on score, +43-88% tokens"
-  },
-  "boundary": {
-   "route": "declared load sets per signal (tool/tier_route.mjs REQUIRED_SETS), Judge blind, smoke",
-   "evidence": "product briefs 2026-12-25: completeness +38-49% vs pure agent, official 0-0 hard fails"
-  }
- },
- "metrics": {
-  "escapeRepeatedGate": {
-   "value": "65.0% (13/20)",
-   "asOf": "2026-12-31"
-  },
-  "escapeRepeatedOwner": {
-   "value": "70.0% (14/20)",
-   "asOf": "2026-12-31"
-  },
-  "hardFailRepeated": {
-   "value": 1,
-   "asOf": "2026-12-31"
-  },
-  "utilityEstimateVsPure": {
-   "value": "~125% blended estimate, superseded by per-tier reporting",
-   "asOf": "2026-12-31"
-  },
-  "lightTierTokenPremium": {
-   "value": "+56%/+88% S vs A, +78%/+43% D vs A (n=1-2 cells)",
-   "asOf": "2027-01-01"
-  },
-  "burdenScoredRuns": {
-   "value": "0 questions, 0 human steps",
-   "asOf": "2027-01-01"
-  },
-  "mcpServed": {
-   "value": "declared-only incomplete (gate); served = initialize+tools/read/unauthorized proof <=30d",
-   "asOf": "2027-01-01"
-  }
+ "cadence": {
+  "quotaRule": "experiment order resumes where it stopped (next: run 205), hard stop on first 429, no retry, no model switch mid-round",
+  "release": "publish lots only with owner approval, no tag/release unless release criteria or explicit waiver",
+  "routines": "existing briefing/article/audit feed the queue; no new cron \u2014 queue items advance on routine runs and owner approvals"
  },
  "components": [
   {
@@ -58,9 +21,50 @@
    "retireWhen": "never by prose argument; gate retires only when its escape class is impossible by construction"
   }
  ],
- "cadence": {
-  "quotaRule": "experiment order resumes where it stopped (next: run 205), hard stop on first 429, no retry, no model switch mid-round",
-  "routines": "existing briefing/article/audit feed the queue; no new cron \u2014 queue items advance on routine runs and owner approvals",
-  "release": "publish lots only with owner approval, no tag/release unless release criteria or explicit waiver"
- }
+ "metrics": {
+  "briefing20270102": {
+   "asOf": "2027-01-02",
+   "value": "5 items: 5 entered executable as gate tightening (dated price+measured cache, telemetry vendor inventory+sensitive fields, agent publication contract, shell allow scope, incident owner/deadline/report); duplicates named per item"
+  },
+  "burdenScoredRuns": {
+   "asOf": "2027-01-01",
+   "value": "0 questions, 0 human steps"
+  },
+  "escapeRepeatedGate": {
+   "asOf": "2026-12-31",
+   "value": "65.0% (13/20)"
+  },
+  "escapeRepeatedOwner": {
+   "asOf": "2026-12-31",
+   "value": "70.0% (14/20)"
+  },
+  "hardFailRepeated": {
+   "asOf": "2026-12-31",
+   "value": 1
+  },
+  "lightTierTokenPremium": {
+   "asOf": "2027-01-01",
+   "value": "+56%/+88% S vs A, +78%/+43% D vs A (n=1-2 cells)"
+  },
+  "mcpServed": {
+   "asOf": "2027-01-01",
+   "value": "declared-only incomplete (gate); served = initialize+tools/read/unauthorized proof <=30d"
+  },
+  "utilityEstimateVsPure": {
+   "asOf": "2026-12-31",
+   "value": "~125% blended estimate, superseded by per-tier reporting"
+  }
+ },
+ "rule": "Utility per tier, never blended. Light = simple task, index+gates. Boundary = product/UX/PII/deploy, full boundary load. Numbers carry asOf; stale looks stale.",
+ "tiers": {
+  "boundary": {
+   "evidence": "product briefs 2026-12-25: completeness +38-49% vs pure agent, official 0-0 hard fails",
+   "route": "declared load sets per signal (tool/tier_route.mjs REQUIRED_SETS), Judge blind, smoke"
+  },
+  "light": {
+   "evidence": "S-tier rounds 2-3: S/D equal-or-below A on score, +43-88% tokens",
+   "route": "tier-light load set only, <=300 loaded words, deterministic gates"
+  }
+ },
+ "version": 1
 }

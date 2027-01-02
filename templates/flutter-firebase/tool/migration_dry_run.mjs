@@ -31,7 +31,7 @@ import { fileURLToPath } from 'node:url';
 
 // Bump on any gate change that adds/renames a required declaration or
 // changes what a declaration must contain. Date + sequence.
-export const GATE_VERSION = '2027-01-01.2';
+export const GATE_VERSION = '2027-01-02.1';
 export const STAMP_FILE = '.severino/gate-version.json';
 
 // Every .severino/*.json the gates read. `required: true` = the gate
@@ -58,6 +58,7 @@ export const DECLARATIONS = [
   { file: 'footer-opt-out.json', required: false, trigger: null, why: 'owner footer opt-out decision' },
   { file: 'copy-allowlist.json', required: false, trigger: null, why: 'objective-copy allowlist with reasons' },
   { file: 'gate-version.json', required: false, trigger: null, why: 'gate generation stamp (this file)' },
+  { file: 'publication.json', required: false, trigger: /auto[-_]?publish|agent[-_]?publish/i, why: 'agent publication destinations/review/kill-switch/incident route' },
   { file: 'prepush.json', required: false, trigger: null, why: 'prepush evidence bound to tree hash' },
 ];
 

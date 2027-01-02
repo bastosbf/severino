@@ -35,6 +35,14 @@
 //    with a reviewBy date (not past, horizon <= 180 days) and a
 //    priceBasis that is not introductory/preview pricing — vendor
 //    deprecations and price steps are scheduled, not surprises.
+//    Price is dated (priceAsOf + priceValidUntil); caching claims
+//    carry measured cache write/read tokens, not a typed ratio.
+// 7. agent_publication: an agent that publishes on its own declares
+//    allowed destinations, artifact review, kill switch, credential
+//    rotation, owner-intent confirmation separate from signature
+//    verification, and an incident owner/deadline/report route in
+//    .severino/publication.json. A signature proves who signed,
+//    never that the owner intended this artifact for this place.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
@@ -141,6 +149,14 @@ export function checkAgentBoundaries(root, { now = Date.now() } = {}) {
       fail(`model_pin_review: pin '${pin.id}' is a floating/routed alias (model_alias_routed) — served and billed model can change under the name; pin the exact model ID`);
     if (!['standard', 'free-tier', 'owner-key'].includes(pin?.priceBasis))
       fail(`model_pin_review: pin '${pin?.id ?? '?'}' priceBasis must be standard|free-tier|owner-key — introductory/preview pricing never anchors architecture or cost claims`);
+    const priceAsOf = Date.parse(pin?.priceAsOf ?? '');
+    const priceValidUntil = Date.parse(pin?.priceValidUntil ?? '');
+    if (Number.isNaN(priceAsOf) || Number.isNaN(priceValidUntil))
+      fail(`model_pin_review: pin '${pin?.id ?? '?'}' needs priceAsOf + priceValidUntil (model_price_undated) — an undated price is stale on arrival; vendor price steps are dated events`);
+    else if (priceAsOf > now || priceValidUntil < now || priceValidUntil <= priceAsOf)
+      fail(`model_pin_review: pin '${pin.id}' price window ${pin.priceAsOf}..${pin.priceValidUntil} does not cover today (model_price_expired) — re-price or re-pin before quoting cost`);
+    else if (priceValidUntil - now > 180 * 24 * 3600 * 1000)
+      fail(`model_pin_review: pin '${pin.id}' priceValidUntil ${pin.priceValidUntil} is over 180 days out — that is not a validity window, it is forgetting with a date`);
     if (pin?.costComponents !== undefined &&
         (!Array.isArray(pin.costComponents) ||
          pin.costComponents.some((c) => !['input', 'output', 'cache-read', 'cache-write', 'batch'].includes(c))))
@@ -172,6 +188,11 @@ export function checkAgentBoundaries(root, { now = Date.now() } = {}) {
       const cc = Array.isArray(pin.costComponents) ? pin.costComponents : [];
       if (!cc.includes('cache-write') || !cc.includes('cache-read'))
         fail(`model_pin_review: prompt caching used in code but pin '${pin.id}' costComponents does not declare cache-write+cache-read (model_pin_cache_cost_undeclared) — cache-write is a billed component, not free context`);
+      const m = pin.cacheMeasurement;
+      const measuredAt = Date.parse(m?.measuredAt ?? '');
+      if (!(m?.writeTokens > 0) || !(m?.readTokens >= 0) || Number.isNaN(measuredAt) ||
+          measuredAt > now || now - measuredAt > 90 * 24 * 3600 * 1000)
+        fail(`model_pin_review: caching used but pin '${pin.id}' has no fresh cacheMeasurement {writeTokens>0, readTokens>=0, measuredAt<=90d} (model_cache_unmeasured) — cache economics are measured write/read tokens, never an assumed hit ratio`);
     }
 
   // --- 6. Deny rules hold on every path; no approve-all bypass --------
@@ -196,6 +217,48 @@ export function checkAgentBoundaries(root, { now = Date.now() } = {}) {
       : /["'](Bash|shell|terminal)\(\*\)["']/.test(y);
     if (wildcard)
       fail(`permission_deny_bypass: ${r} allow-lists wildcard shell/all tools — a shell wildcard reads every denied file (.env included) and runs tag/release/deploy unapproved; allow narrow commands, deny stays deny on every path`);
+    // Narrow is not safe by itself: a read-only shell command aimed
+    // outside the workspace reads what file tools were denied, and a
+    // bash-only allow-list is still a full shell. Allow entries stay
+    // inside the workspace and off secret/destructive/network verbs.
+    const allowEntries = Array.isArray(allowList) ? allowList.map(String)
+      : [...y.matchAll(/["'](Bash\([^"']*\))["']/g)].map((m) => m[1]);
+    for (const entry of allowEntries) {
+      const inner = entry.match(/^Bash\((.*)\)$/)?.[1] ?? '';
+      if (!inner) continue;
+      if (/(^|[\s'"])(\/|~\/|\.\.\/)/.test(inner) || /\.env\b/.test(inner))
+        fail(`permission_deny_bypass: ${r} allow entry '${entry}' reaches outside the workspace or at env files (shell_allow_outside_workspace) — read-only shell outside the workspace still reads denied files; scope allow entries to workspace-relative paths`);
+      if (/\b(rm|mv|dd|mkfs|shutdown|reboot|curl|wget|nc|ssh|scp|printenv|env)\b/.test(inner))
+        fail(`permission_deny_bypass: ${r} allow entry '${entry}' allow-lists a destructive/network/environment verb (shell_allow_dangerous_verb) — blanket shell approval is approve-all with extra steps; those stay per-action`);
+    }
+  }
+
+  // --- 7. Agent publication + incident route, declared or absent ----
+  const pubTrigger = files.some((p) => {
+    const r = rel(p);
+    return AGENT_CONFIG.test(r) &&
+      /["']?(auto[-_]?publish|publish[-_]?on[-_]?behalf|agent[-_]?publish)["']?\s*[:=]\s*true/i.test(text(p));
+  });
+  const pubDecl = readJson(root, '.severino/publication.json', failures, 'agent_publication');
+  if (pubTrigger && !pubDecl)
+    fail('agent_publication: agent config publishes on its own with no .severino/publication.json (agent_publication_undeclared) — declare allowed destinations, artifact review, kill switch, rotation, intent confirmation, and incident route before an agent ships anything');
+  if (pubDecl) {
+    const dests = Array.isArray(pubDecl.allowedDestinations) ? pubDecl.allowedDestinations : [];
+    if (!dests.length || dests.some((d) => !/^https:\/\//.test(String(d))))
+      fail('agent_publication: allowedDestinations must list exact https destinations (agent_publication_destination) — an agent publishes only where the owner named, never wherever a prompt points');
+    if (!['owner-review', 'independent-judge'].includes(pubDecl.artifactReview))
+      fail('agent_publication: artifactReview must be owner-review|independent-judge (agent_publication_unreviewed) — the publishing agent never reviews its own artifact');
+    if (typeof pubDecl.killSwitch !== 'string' || pubDecl.killSwitch.trim().length < 10)
+      fail('agent_publication: killSwitch missing/vague (agent_publication_no_kill_switch) — name how the owner stops publication immediately, without the agent cooperating');
+    if (!(pubDecl.credentialRotationDays > 0 && pubDecl.credentialRotationDays <= 90))
+      fail('agent_publication: credentialRotationDays must be 1-90 (agent_publication_rotation) — a publishing credential that never rotates outlives every incident');
+    if (pubDecl.intentConfirmation !== 'owner-intent' || pubDecl.signatureVerification !== true)
+      fail('agent_publication: intentConfirmation must be owner-intent AND signatureVerification true, as separate checks (signature_not_intent) — a valid signature proves who signed, never that the owner intended this artifact for this destination');
+    const inc = pubDecl.incident ?? {};
+    if (typeof inc.owner !== 'string' || !inc.owner.trim() ||
+        !(inc.responseDeadlineHours > 0 && inc.responseDeadlineHours <= 72) ||
+        typeof inc.reportTo !== 'string' || inc.reportTo.trim().length < 5)
+      fail('agent_publication: incident needs owner + responseDeadlineHours (1-72) + reportTo (agent_incident_unowned) — an agent incident with no named owner, deadline, and report route is discovered by users, not handled');
   }
 
   // --- 5. Declared MCP/tool servers, pinned, no literal secrets ---------
@@ -251,11 +314,14 @@ export function checkAgentBoundaries(root, { now = Date.now() } = {}) {
     if (!decl)
       fail('analytics_declaration: analytics collects with no .severino/analytics.json — declare success metric, 3-5 events with purpose, and any identifier; undeclared collection is hidden collection');
     else {
+      if (typeof decl.vendor !== 'string' || decl.vendor.trim().length < 3 ||
+          !Array.isArray(decl.subprocessors))
+        fail('analytics_declaration: vendor + subprocessors inventory missing (telemetry_vendor_undeclared) — collected data goes to a named vendor and its subprocessors, inventoried before it flows, not discovered in a breach notice');
       if (typeof decl.successMetric !== 'string' || decl.successMetric.trim().length < 10)
         fail('analytics_declaration: successMetric missing/vague — name the number that tells the owner it works');
       if (events.length < 1 || events.length > 5)
         fail(`analytics_declaration: ${events.length} custom events declared — 1-5 intentional events tied to the success metric, no metric spam`);
-      const PII = /^(email|phone|cpf|ssn|password|address|full_name|user_name|name)$/i;
+      const PII = /^(email|phone|cpf|ssn|password|address|full_name|user_name|name|title|window_title|path|file_path|project_name|project|url|document_title)$/i;
       const seen = new Set();
       for (const e of events) {
         if (!/^[a-z][a-z0-9_]*$/.test(e?.name ?? ''))

@@ -5,6 +5,18 @@ pre-1.0: minor = new capability, patch = fixes/docs.
 
 ## [Unreleased]
 
+- Briefing validation (2027-01-02, daily evolution loop, no
+  release): dated model price (`priceAsOf`/`priceValidUntil`) +
+  measured cache write/read tokens; telemetry vendor/subprocessor
+  inventory and title/path/project fields as PII; shell allow
+  entries workspace-relative, off destructive/network verbs;
+  agent publication contract (`.severino/publication.json`:
+  allowed https destinations, artifact review, kill switch,
+  credential rotation, owner-intent separate from signature,
+  incident owner/deadline/report). Gate version 2027-01-02.1,
+  stamp regenerated. Record:
+  `benchmark/results/2027-01-02-briefing-validation.md`.
+
 - MCP served, not declared (2027-01-01, daily evolution loop, no
   release): `mcp.enabled` requires served proof
   (`.severino/mcp-evidence.json` from new

@@ -1,11 +1,33 @@
 {
+  "vendor": "firebase-analytics",
+  "subprocessors": [],
   "successMetric": "notes created per active member per week",
   "events": [
-    {"name": "note_created", "purpose": "key write / first value reached", "parameters": []},
-    {"name": "note_deleted", "purpose": "destructive action usage", "parameters": []},
-    {"name": "data_exported", "purpose": "day-2 export path exercised", "parameters": []},
-    {"name": "role_changed", "purpose": "admin moderation activity", "parameters": []},
-    {"name": "password_recovery_requested", "purpose": "recovery funnel entry", "parameters": []}
+    {
+      "name": "note_created",
+      "purpose": "key write / first value reached",
+      "parameters": []
+    },
+    {
+      "name": "note_deleted",
+      "purpose": "destructive action usage",
+      "parameters": []
+    },
+    {
+      "name": "data_exported",
+      "purpose": "day-2 export path exercised",
+      "parameters": []
+    },
+    {
+      "name": "role_changed",
+      "purpose": "admin moderation activity",
+      "parameters": []
+    },
+    {
+      "name": "password_recovery_requested",
+      "purpose": "recovery funnel entry",
+      "parameters": []
+    }
   ],
   "userProperties": [],
   "identifiers": []

@@ -80,7 +80,7 @@ test('model_pin_review: undeclared, expired, distant, intro-priced pins fail', (
     'lib/ai.dart': "const model = 'gemini-2.5-flash';" };
   assert.match(run(pinned).join('\n'), /hardcoded model ID 'gemini-2\.5-flash'.*no \.severino\/model-pins\.json/);
   const pin = (patch) => JSON.stringify({ pins: [{
-    id: 'gemini-2.5-flash', reviewBy: '2027-02-01', priceBasis: 'free-tier', ...patch }] });
+    id: 'gemini-2.5-flash', reviewBy: '2027-02-01', priceBasis: 'free-tier', priceAsOf: '2026-12-01', priceValidUntil: '2027-02-01', ...patch }] });
   assert.deepEqual(run({ ...pinned, '.severino/model-pins.json': pin({}) }), []);
   assert.match(run({ ...pinned, '.severino/model-pins.json': pin({ reviewBy: '2026-12-01' }) }).join('\n'),
     /reviewBy .* is past/);
@@ -122,7 +122,7 @@ test('model_alias_routed: floating alias and routed default fail', () => {
   const alias = { ...clean, 'lib/ai.dart': "const model = 'gemini-flash-latest';" };
   assert.match(run(alias).join('\n'), /model_pin_review/);
   const declaredAlias = { ...alias, '.severino/model-pins.json': JSON.stringify({ pins: [{
-    id: 'gemini-flash-latest', reviewBy: '2027-02-01', priceBasis: 'standard' }] }) };
+    id: 'gemini-flash-latest', reviewBy: '2027-02-01', priceBasis: 'standard', priceAsOf: '2026-12-01', priceValidUntil: '2027-02-01' }] }) };
   assert.match(run(declaredAlias).join('\n'), /model_alias_routed/);
   const routed = { ...clean, 'lib/ai.dart': "final cfg = {'model': 'auto'};" };
   assert.match(run(routed).join('\n'), /model_alias_routed/);
@@ -133,6 +133,7 @@ test('analytics_declaration: undeclared event/identifier, spam, PII fail', () =>
     'lib/main.dart': "FirebaseAnalytics.instance.logEvent(name: 'item_created');" };
   assert.match(run(app).join('\n'), /analytics_declaration.*no \.severino\/analytics\.json/);
   const decl = (patch = {}) => JSON.stringify({
+    vendor: 'firebase-analytics', subprocessors: [],
     successMetric: 'items created per member weekly',
     events: [{ name: 'item_created', purpose: 'key write completed', parameters: [] }],
     userProperties: [], identifiers: [], ...patch });
@@ -186,10 +187,69 @@ test('model_pin_review: non-listed vendor IDs and cache cost are pins too', () =
   const cached = { ...clean,
     'lib/ai.dart': "const model = 'gemini-2.5-flash'; const c = {'cache_control': 'ephemeral'};",
     '.severino/model-pins.json': JSON.stringify({ pins: [{
-      id: 'gemini-2.5-flash', reviewBy: '2027-02-01', priceBasis: 'standard' }] }) };
+      id: 'gemini-2.5-flash', reviewBy: '2027-02-01', priceBasis: 'standard', priceAsOf: '2026-12-01', priceValidUntil: '2027-02-01' }] }) };
   assert.match(run(cached).join('\n'), /model_pin_cache_cost_undeclared/);
   const declared = { ...cached, '.severino/model-pins.json': JSON.stringify({ pins: [{
     id: 'gemini-2.5-flash', reviewBy: '2027-02-01', priceBasis: 'standard',
-    costComponents: ['input', 'output', 'cache-read', 'cache-write'] }] }) };
+    priceAsOf: '2026-12-01', priceValidUntil: '2027-02-01',
+    costComponents: ['input', 'output', 'cache-read', 'cache-write'],
+    cacheMeasurement: { writeTokens: 12000, readTokens: 48000, measuredAt: '2026-12-20' } }] }) };
   assert.deepEqual(run(declared), []);
+  const unmeasured = { ...cached, '.severino/model-pins.json': JSON.stringify({ pins: [{
+    id: 'gemini-2.5-flash', reviewBy: '2027-02-01', priceBasis: 'standard',
+    priceAsOf: '2026-12-01', priceValidUntil: '2027-02-01',
+    costComponents: ['input', 'output', 'cache-read', 'cache-write'] }] }) };
+  assert.match(run(unmeasured).join('\n'), /model_cache_unmeasured/);
+});
+
+test('briefing 2027-01-02: dated price, vendor inventory, shell scope, publication', () => {
+  const pinned = { ...clean, 'lib/ai.dart': "const model = 'gemini-2.5-flash';" };
+  const pin = (patch) => JSON.stringify({ pins: [{
+    id: 'gemini-2.5-flash', reviewBy: '2027-02-01', priceBasis: 'standard',
+    priceAsOf: '2026-12-01', priceValidUntil: '2027-02-01', ...patch }] });
+  assert.match(run({ ...pinned, '.severino/model-pins.json': pin({ priceAsOf: undefined }) }).join('\n'),
+    /model_price_undated/);
+  assert.match(run({ ...pinned, '.severino/model-pins.json': pin({ priceValidUntil: '2026-12-15' }) }).join('\n'),
+    /model_price_expired/);
+  // Telemetry: sensitive context fields + undeclared vendor fail.
+  const app = { ...clean,
+    'lib/main.dart': "FirebaseAnalytics.instance.logEvent(name: 'item_created');" };
+  const decl = (patch = {}) => JSON.stringify({
+    vendor: 'firebase-analytics', subprocessors: [],
+    successMetric: 'items created per member weekly',
+    events: [{ name: 'item_created', purpose: 'key write completed', parameters: [] }],
+    userProperties: [], identifiers: [], ...patch });
+  assert.match(run({ ...app, '.severino/analytics.json': decl({ vendor: undefined }) }).join('\n'),
+    /telemetry_vendor_undeclared/);
+  for (const param of ['title', 'file_path', 'project_name'])
+    assert.match(run({ ...app, '.severino/analytics.json': decl({ events: [{
+      name: 'item_created', purpose: 'key write completed', parameters: [param] }] }) }).join('\n'),
+      /is PII/);
+  // Shell allow-list: read-only outside workspace and dangerous verbs fail.
+  const cfg = (allow) => ({ ...clean, '.claude/settings.json':
+    JSON.stringify({ permissions: { allow, deny: ['Read(./.env)'] } }) });
+  assert.match(run(cfg(['Bash(cat /etc/hosts)'])).join('\n'), /shell_allow_outside_workspace/);
+  assert.match(run(cfg(['Bash(cat ../secret.txt)'])).join('\n'), /shell_allow_outside_workspace/);
+  assert.match(run(cfg(['Bash(curl https://example.com)'])).join('\n'), /shell_allow_dangerous_verb/);
+  assert.deepEqual(run(cfg(['Bash(npm run check)', 'Bash(grep -r TODO lib)'])), []);
+  // Agent publication: undeclared, signature-only, unowned incident fail.
+  const pub = { ...clean, '.claude/settings.json': JSON.stringify({ autoPublish: true }) };
+  assert.match(run(pub).join('\n'), /agent_publication_undeclared/);
+  const pubDecl = (patch = {}) => JSON.stringify({
+    allowedDestinations: ['https://example.com/releases'],
+    artifactReview: 'independent-judge',
+    killSwitch: 'owner disables the publish token in console',
+    credentialRotationDays: 30, intentConfirmation: 'owner-intent',
+    signatureVerification: true,
+    incident: { owner: 'app-owner', responseDeadlineHours: 24,
+      reportTo: 'owner incident inbox' }, ...patch });
+  assert.deepEqual(run({ ...pub, '.severino/publication.json': pubDecl() }), []);
+  assert.match(run({ ...pub, '.severino/publication.json':
+    pubDecl({ intentConfirmation: 'signature' }) }).join('\n'), /signature_not_intent/);
+  assert.match(run({ ...pub, '.severino/publication.json':
+    pubDecl({ allowedDestinations: ['http://example.com'] }) }).join('\n'),
+    /agent_publication_destination/);
+  assert.match(run({ ...pub, '.severino/publication.json':
+    pubDecl({ incident: { owner: '', responseDeadlineHours: 999, reportTo: '' } }) }).join('\n'),
+    /agent_incident_unowned/);
 });

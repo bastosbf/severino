@@ -19,7 +19,7 @@ function fixture(overrides = {}) {
     'analysis_options.yaml': 'include: package:flutter_lints/flutter.yaml\n',
     'lib/firebase_options.dart': "measurementId: 'G-ABC123XYZ', projectId: 'real-app'",
     'lib/main.dart': 'FirebaseAnalytics.instance.logAppOpen(); /* Built with Severino */',
-    '.severino/analytics.json': JSON.stringify({ successMetric: 'items created per member weekly',
+    '.severino/analytics.json': JSON.stringify({ vendor: 'firebase-analytics', subprocessors: [], successMetric: 'items created per member weekly',
       events: [{ name: 'item_created', purpose: 'key write completed', parameters: [] }],
       userProperties: [], identifiers: [] }),
     // Clean app = theme pins 48dp for every control family

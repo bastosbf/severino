@@ -7,7 +7,9 @@
       "costComponents": [
         "input",
         "output"
-      ]
+      ],
+      "priceAsOf": "2027-01-01",
+      "priceValidUntil": "2027-03-01"
     }
   ]
 }
